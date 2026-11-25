@@ -1,26 +1,50 @@
-# alphaXiv Scroll
+# Research Feed
 
-> Repository: `alphaxiv-doomscroll`. App name in the UI: **alphaXiv Scroll**.
+A personalised, source-linked feed for research papers, articles, newsletters and ongoing stories.
+You can open the original source for every item, read an explanation if one exists, and in later
+versions follow topics, people, sources and specific stories as they develop.
 
-A mobile-first, TikTok-style vertical feed of the **video explainers** for papers on
-[alphaXiv](https://www.alphaxiv.org). Swipe up for the next paper. Each video autoplays
-muted (tap "Tap for sound" to hear it), and tapping the video pauses it, Reels-style. Every slide links back to the paper, its authors and its
-discussion on alphaXiv.
+The project started from [alphaXiv Scroll](https://github.com/m3ghajoshi/alphaxiv-doomscroll) by
+m3ghajoshi (MIT licence). That app's vertical feed, video playback, windowed rendering and paging
+are the base this project builds on.
 
-- **Hot first, then Most liked.** Papers come from alphaXiv's Hot list (30 days) in Hot order, then
-  from its all-time Most liked list. Both lists are configurable.
-- **Explainers only.** Papers without an alphaXiv video explainer are skipped. Explainers are rare
-  (on 2026-11-24, 14 of the top 121 Hot papers and 5 of the top 550 liked papers had one), so the
-  app scans several pages of each list.
-- **Horizontal videos in a vertical frame.** The 16:9 player sits in the middle of the frame. A
-  blurred, zoomed copy of the same video fills the space behind it, so nothing gets cropped.
-- **TikTok-style overlay.** Rank (e.g. "#3 on Hot"), title, clickable author tags, an explainer badge and a two-line
-  summary you can expand. The right-hand rail has upvotes, discussion, share, captions and **Read**.
-- **Fast as the feed gets long.** Only the slides near the current one mount a `<video>`. The slide
-  right after the current one preloads its metadata, and new pages are fetched before you reach the
-  end of the list.
-- **Works on phones.** Sized with `100dvh` and safe-area insets, uses `playsinline`, and has been
-  tested at iPhone and Pixel viewport sizes.
+## Status
+
+Early. The feed has one source so far, alphaXiv, and a general item model that other sources
+will plug into.
+
+What works today:
+
+- **One feed for papers with and without video.** Papers with an alphaXiv video explainer play in
+  the vertical video player. Papers without one appear as text cards with the title, authors,
+  publisher, date, summary, topics and a **Read original** button.
+- **Original first.** Every item links to its original source. Papers with an arXiv ID link to
+  arxiv.org, and others link to their alphaXiv page.
+- **Source labels.** Each item shows its source type (Paper, Article, Blog, Newsletter, Update),
+  its status (for example Preprint or Peer reviewed) and a short reason it is in the feed, such as
+  "#2 on alphaXiv Hot".
+- **Filters.** Chips at the top switch between All and Videos. A chip for each source type
+  appears once the feed contains more than one type.
+- **Fast as the feed grows.** Only slides near the current one are mounted, the next video
+  preloads, and new pages load before you reach the end.
+- **Works on phones.** Swipe, tap to pause, hold for 2x speed, captions, sideways mode and
+  keyboard controls on desktop.
+
+## Roadmap
+
+Work is planned in this order. Each step should be usable before the next one starts.
+
+1. **Generalise the feed.** Optional video, text cards, source labels and filters. Done.
+2. **More sources.** OpenAlex, arXiv and Crossref for papers, RSS and Atom for articles, blogs and
+   newsletters, and de-duplication by DOI, arXiv ID and canonical URL.
+3. **Personal feed.** Follow topics and sources, save items, hide and mute controls, a simple
+   ranking with variety rules, and a visible reason for every item.
+4. **Story tracking.** Create a story from one or more sources, attach new sources to it, show a
+   timeline, and write short cited updates that report only what changed.
+5. **Research explainers.** Structured, evidence-linked explanations at easy, medium and
+   technical levels, then diagrams and charts, and short reels only once the visuals are reliable.
+
+Public comments, follower counts, native apps and payments are out of scope for now.
 
 ## Tech stack
 
@@ -28,78 +52,76 @@ discussion on alphaXiv.
 | ---------- | ------------------------------------------------------------------------ |
 | Framework  | Next.js 16 (App Router, React 19, TypeScript, strict mode)               |
 | Styling    | Tailwind CSS v4                                                          |
-| Data       | alphaXiv's public feed API (`api.alphaxiv.org/papers/v3/feed`), with alphaXiv MCP (`get_hot_feed`) as a fallback |
-| Validation | zod, for environment variables and upstream payloads                     |
-| Tests      | Vitest, run against fixtures modelled on real alphaXiv responses           |
+| Data       | alphaXiv's public feed API, with alphaXiv MCP (`get_hot_feed`) as a fallback |
+| Validation | zod, for environment variables, query parameters and upstream payloads   |
+| Tests      | Vitest, run against fixtures modelled on real alphaXiv responses          |
 
-## How the data works (and why it runs on the server)
+## How the data works
 
-alphaXiv's own website loads its home feed from a public JSON endpoint,
-`https://api.alphaxiv.org/papers/v3/feed`. Every paper in it includes a `video_explainer` field
-(`videoUrl`, `videoThumbnailUrl`, `videoCaptionUrl`, `durationSeconds`, or `null`), so one request
-returns a whole page of papers along with their explainers. That endpoint only allows CORS for
-`https://www.alphaxiv.org`, and the MCP endpoint refuses browsers entirely. Because of that,
-**every request to alphaXiv goes through this app's server**, and the browser only ever calls
-`/api/feed`.
+Every source is converted into the same `FeedItem` shape, defined in
+[`src/lib/feed/types.ts`](src/lib/feed/types.ts). The main fields are `sourceType`,
+`sourceStatus`, `title`, `summary`, `authors`, `publisher`, `publishedAt`, `canonicalUrl`,
+`topics` and `whyRecommended`. `explainer` (a video) and `community` (likes, views and a
+discussion link on the source's own site) are optional. `entities` and `storyIds` are in place for
+story tracking and are empty for now.
+
+The alphaXiv source works like this:
 
 ```
-Browser ──► /api/feed?cursor=N ──► src/lib/alphaxiv/feed.ts  (cached for CACHE_TTL_SECONDS)
-                                     │
-                                     ├─ For each list in FEED_LISTS (default Hot:30 Days, Likes:All time)
-                                     │     GET /papers/v3/feed?sort=…&interval=…&pageNum=0..N&pageSize=100
-                                     │     (pages fetched 4 at a time; a failed page is skipped)
-                                     │
-                                     ├─ Keep papers whose video_explainer is set, de-duplicated across lists
-                                     │
-                                     └─ Fallback when the feed API fails and ALPHAXIV_API_KEY is set:
-                                           MCP get_hot_feed → each paper's /abs/<id> page
-                                           (JSON-LD metadata + <video aria-label="Video explainer">)
+Browser > /api/feed?cursor=N&type=&video= > src/lib/alphaxiv/feed.ts (cached for CACHE_TTL_SECONDS)
+  1. For each list in FEED_LISTS (default Hot:30 Days, then Likes:All time),
+     read pages 0 to FEED_MAX_PAGES-1 of api.alphaxiv.org/papers/v3/feed.
+     Pages are fetched 4 at a time, and a failed page is skipped.
+  2. Convert every paper to a FeedItem, de-duplicated across lists.
+     Papers keep their video explainer when they have one.
+  3. Apply the requested filter and return one page.
+  Fallback, when the feed API fails and ALPHAXIV_API_KEY is set:
+     MCP get_hot_feed, then each paper's /abs/<id> page.
 ```
 
-- **The feed API is undocumented.** alphaXiv could change it without notice. The parser is lenient:
-  it ignores unknown fields, skips papers that don't fit, and fails loudly (with a test to show what
-  changed) only if the paper list itself disappears. The documented MCP route is the fallback.
-- **No `/?sort=` scraping.** alphaXiv's robots.txt disallows `/?` URLs, so the app never reads the
-  home page. `api.alphaxiv.org` has no robots.txt, and `/abs/<id>` pages are allowed.
-- The videos stream straight from `explainers.assets.alphaxiv.org` to the browser. This app never
-  proxies them.
-- Authors link to their alphaXiv profiles (`/@slug`) when alphaXiv has a researcher profile for them.
-  Upvotes come from `public_total_votes` and views from `visits_count.all`, the same numbers the site
-  shows. The feed has no comment count, so the comment button reads **Discuss**.
-
-**About model attribution:** alphaXiv doesn't publish which model generated an explainer. The badge
-on each slide therefore just says "alphaXiv Video Explainer" and makes no claim about the model.
+- **The feed API is undocumented.** alphaXiv could change it without notice, so it is kept inside
+  its own adapter in `src/lib/alphaxiv/`. The parser ignores unknown fields, skips papers that
+  don't fit, and only fails if the paper list itself disappears.
+- **All alphaXiv requests go through the server.** The feed API only allows CORS for
+  alphaxiv.org, and the MCP endpoint refuses browsers. The browser only calls `/api/feed`.
+- **No home page scraping.** alphaXiv's robots.txt disallows `/?` URLs, so the app never reads
+  them. `/abs/<id>` pages are allowed.
+- **Videos stream directly** from `explainers.assets.alphaxiv.org` to the browser. They are never
+  proxied.
+- alphaXiv does not publish which model made an explainer, so the badge only says "Video
+  explainer".
 
 ## Directory structure
 
 ```
-.
-├── .github/workflows/ci.yml     # lint, typecheck, tests and build on every push and PR
-├── src/
-│   ├── app/
-│   │   ├── api/feed/route.ts    # GET /api/feed?cursor=&limit=  (JSON, validated params)
-│   │   ├── globals.css          # Tailwind, scroll-snap, dvh, safe-area helpers
-│   │   ├── layout.tsx           # viewport-fit=cover, theme color, metadata
-│   │   └── page.tsx             # server-renders the first page of the feed
-│   ├── components/
-│   │   ├── Feed.tsx             # snap scroller, windowed rendering, paging, keyboard, toasts
-│   │   ├── Slide.tsx            # one full-screen entry
-│   │   ├── VideoStage.tsx       # blurred backdrop, centered 16:9 player, tap-to-pause, controls, progress
-│   │   ├── Overlay.tsx          # rank, title, author tags, badge, summary
-│   │   ├── ActionBar.tsx        # upvotes, discussion, share, CC, read paper
-│   │   ├── ExpandableText.tsx   # two-line clamp with more/less
-│   │   └── icons.tsx
-│   ├── hooks/useActiveIndex.ts  # IntersectionObserver for the slide in view
-│   └── lib/
-│       ├── config.ts            # zod-validated environment variables
-│       ├── format.ts            # compact counts, LaTeX-to-plain-text
-│       └── alphaxiv/
-│           ├── feed.ts          # puts it together: lists → explainers → feed pages
-│           ├── feed-api.ts      # papers/v3/feed client and lenient parser
-│           ├── mcp.ts           # MCP client for get_hot_feed
-│           ├── paper-page.ts    # /abs/<id> parser (MCP fallback)
-│           ├── html.ts, schema.ts, ids.ts, http.ts, cache.ts, types.ts
-└── tests/                       # Vitest and fixtures captured from alphaxiv.org
+.github/workflows/ci.yml      lint, typecheck, tests and build on every push and PR
+src/
+  app/
+    api/feed/route.ts         GET /api/feed with validated cursor, limit, type and video
+    page.tsx                  server-renders the first page of the feed
+    layout.tsx, globals.css
+  components/
+    Feed.tsx                  snap scroller, windowed rendering, paging, filters, keyboard
+    Slide.tsx                 one entry: video slide or text card
+    SourceCard.tsx            text card for items without a video
+    VideoStage.tsx            video player, blurred backdrop, tap to pause, controls
+    Overlay.tsx               labels, title, authors and summary over a video
+    ActionBar.tsx             upvote, discuss, share, captions, read original
+    ExpandableText.tsx, icons.tsx
+  hooks/useActiveIndex.ts     tracks the slide in view
+  lib/
+    feed/
+      types.ts                FeedItem, FeedPage, source types and statuses
+      filter.ts               parse and apply feed filters
+    alphaxiv/
+      feed.ts                 builds the alphaXiv catalog and serves feed pages
+      feed-api.ts             feed API client and lenient parser
+      item.ts                 converts an alphaXiv paper to a FeedItem
+      mcp.ts, paper-page.ts   MCP fallback
+      html.ts, schema.ts, ids.ts, http.ts, cache.ts, types.ts
+    config.ts                 zod-validated environment variables
+    format.ts                 counts, dates and plain-text helpers
+tests/                        Vitest tests and fixtures
 ```
 
 ## Getting started
@@ -107,15 +129,15 @@ on each slide therefore just says "alphaXiv Video Explainer" and makes no claim 
 Requirements: Node.js 20.9 or newer (22 recommended) and npm.
 
 ```bash
-git clone https://github.com/m3ghajoshi/alphaxiv-doomscroll.git
-cd alphaxiv-doomscroll
+git clone https://github.com/Shreenandbhattad/research-feed.git
+cd research-feed
 npm install
-cp .env.example .env.local    # optional, since everything has a default
+cp .env.example .env.local    # optional, every setting has a default
 npm run dev                   # http://localhost:3000
 ```
 
-To try it on your phone, run `npm run dev -- -H 0.0.0.0` and open `http://<your-computer-ip>:3000`
-from a phone on the same Wi-Fi network.
+To try it on your phone, run `npm run dev -- -H 0.0.0.0` and open
+`http://<your-computer-ip>:3000` from a phone on the same Wi-Fi network.
 
 ### Scripts
 
@@ -134,142 +156,128 @@ Every variable is optional. See [`.env.example`](.env.example).
 
 | Variable            | Default                           | Purpose |
 | ------------------- | --------------------------------- | ------- |
-| `FEED_LISTS`        | `Hot:30 Days,Likes:All time`      | Lists to read, in order. Sorts: Hot, Likes, Views, Comments, GitHub, Recent. Intervals: 3 Days, 7 Days, 30 Days, 90 Days, All time |
-| `FEED_PAGE_SIZE`    | `100`                             | Papers per feed request (5 to 100) |
-| `FEED_MAX_PAGES`    | `4`                               | Pages read per list (1 to 20) |
-| `FEED_SOURCE`       | `auto`                            | `auto` uses the feed API, falling back to MCP if a key is set. `feed-api` or `mcp` forces one source |
+| `FEED_LISTS`        | `Hot:30 Days,Likes:All time`      | alphaXiv lists to read, in order. Sorts: Hot, Likes, Views, Comments, GitHub, Recent. Intervals: 3 Days, 7 Days, 30 Days, 90 Days, All time |
+| `FEED_PAGE_SIZE`    | `100`                             | Papers per alphaXiv request (5 to 100) |
+| `FEED_MAX_PAGES`    | `4`                               | Pages read per list (1 to 20). Every paper is now kept, so 1 or 2 pages is usually enough |
+| `FEED_SOURCE`       | `auto`                            | `auto` uses the feed API and falls back to MCP if a key is set. `feed-api` or `mcp` forces one |
 | `ALPHAXIV_API_URL`  | `https://api.alphaxiv.org`        | Feed API base URL |
-| `ALPHAXIV_API_KEY`  | none                              | alphaXiv MCP key, only needed for the MCP fallback. **Server-only.** |
+| `ALPHAXIV_API_KEY`  | none                              | alphaXiv MCP key, only needed for the MCP fallback. Server only |
 | `ALPHAXIV_MCP_URL`  | `https://api.alphaxiv.org/mcp/v1` | MCP endpoint (streamable HTTP) |
 | `ALPHAXIV_BASE_URL` | `https://www.alphaxiv.org`        | Where `/abs/<id>` pages are read from (MCP fallback) |
-| `HOT_FEED_LIMIT`    | `60`                              | Papers the MCP fallback scans (1 to 200) |
-| `CACHE_TTL_SECONDS` | `1800`                            | How long the server keeps the built feed before re-reading alphaXiv. Feed pages are large (up to ~5 MB each with full author profiles), so a rebuild downloads roughly 20-40 MB |
+| `HOT_FEED_LIMIT`    | `60`                              | Papers the MCP fallback reads (1 to 200) |
+| `CACHE_TTL_SECONDS` | `1800`                            | How long the server keeps the built catalog. alphaXiv feed pages can be up to about 5 MB each |
 
-### MCP configuration (optional fallback)
+### MCP fallback (optional)
 
-The feed works without any key. Add one only if you want the documented MCP route as a fallback
-for when the feed API is unavailable.
-
-1. Sign in to alphaXiv and open **Settings → MCP/API**. Create an API key there.
-2. Put it in `.env.local` (or in your host's secret store):
-   ```bash
-   ALPHAXIV_API_KEY=axk_...
-   ```
-3. Restart the server. To force the MCP route, also set `FEED_SOURCE=mcp`; `/api/feed` then shows
-   `"source": "mcp"`.
-
-The app sends the key as `Authorization: Bearer <key>` over MCP streamable HTTP. The key never
-reaches the browser.
-
-If you'd like to look at the same server from Claude Code, use:
-
-```bash
-claude mcp add --transport http alphaxiv https://api.alphaxiv.org/mcp/v1 \
-  --header "Authorization: Bearer <key>"
-```
+The feed works without a key. To add the MCP fallback, create a key in alphaXiv under
+**Settings, MCP/API**, put it in `.env.local` as `ALPHAXIV_API_KEY`, and restart the server. To
+force the MCP route, also set `FEED_SOURCE=mcp`. The key is sent as a bearer token from the server
+and never reaches the browser.
 
 ## API
 
-`GET /api/feed?cursor=0&limit=5`
+`GET /api/feed?cursor=0&limit=5&type=paper&video=1`
+
+| Parameter | Default | Meaning |
+| --------- | ------- | ------- |
+| `cursor`  | `0`     | Position to start from (0 to 10000) |
+| `limit`   | `5`     | Items per page (1 to 20) |
+| `type`    | all     | Comma list of `paper`, `article`, `blog`, `newsletter`, `update` |
+| `video`   | `0`     | `1` returns only items with a video explainer |
+
+Invalid values return a 400 with an error message.
 
 ```jsonc
 {
   "items": [
     {
-      "id": "2611.24778",
+      "id": "alphaxiv:2611.24778",
+      "sourceType": "paper",
+      "sourceStatus": "preprint",
       "title": "Counterfactual World Models: JEPAs That Reason About \"What If\"",
-      "summary": "World models operate in a world they cannot fully observe…",
-      "authors": [{ "name": "Yann LeCun", "profileUrl": "https://www.alphaxiv.org/@yann-lecun", "affiliation": "…" }],
-      "views": 7696, "likes": 414, "comments": null,
-      "paperUrl": "https://www.alphaxiv.org/abs/2611.24778",
-      "discussionUrl": "https://www.alphaxiv.org/abs/2611.24778#discussion",
-      "collection": { "sort": "Hot", "interval": "30 Days", "label": "Hot" },
-      "rank": 3,
-      "explainer": { "src": "https://explainers.assets.alphaxiv.org/….mp4", "poster": "….jpg", "captions": "….vtt" }
+      "summary": "Summary of the paper.",
+      "authors": [{ "name": "Yann LeCun", "profileUrl": "https://www.alphaxiv.org/@yann-lecun", "affiliation": "NYU" }],
+      "publisher": "arXiv",
+      "publishedAt": "2026-11-18T17:24:00.000Z",
+      "canonicalUrl": "https://arxiv.org/abs/2611.24778",
+      "topics": ["cs.LG"],
+      "entities": [],
+      "thumbnailUrl": "https://explainers.assets.alphaxiv.org/<hash>.jpg",
+      "explainer": {
+        "src": "https://explainers.assets.alphaxiv.org/<hash>.mp4",
+        "poster": "https://explainers.assets.alphaxiv.org/<hash>.jpg",
+        "captions": "https://explainers.assets.alphaxiv.org/<hash>.vtt"
+      },
+      "storyIds": [],
+      "whyRecommended": "#2 on alphaXiv Hot",
+      "origin": { "provider": "alphaxiv", "label": "Hot", "rank": 2 },
+      "community": {
+        "name": "alphaXiv",
+        "url": "https://www.alphaxiv.org/abs/2611.24778",
+        "discussionUrl": "https://www.alphaxiv.org/abs/2611.24778#discussion",
+        "views": 7696,
+        "likes": 414,
+        "comments": null
+      }
     }
   ],
-  "nextCursor": 5,      // pass back to get the next page; null means you've reached the end
-  "scanned": 780,       // unique papers scanned across all lists
-  "total": 19,          // explainers found
+  "nextCursor": 5,          // pass back to get the next page, null at the end
+  "scanned": 800,           // unique items read from all lists
+  "total": 800,             // items that match the filter
+  "sourceTypes": ["paper"], // source types present in the catalog
   "source": "feed-api"
 }
 ```
 
-`comments` is `null` when alphaXiv doesn't provide a count, which is always the case for the feed
-API. In that case the UI shows **Discuss**.
+`explainer` and `thumbnailUrl` are `null` for items without a video, and `community` is `null` for
+sources that have no community page. `comments` is `null` when the source gives no count, and the
+UI then shows **Discuss**.
 
 ## Controls
 
-| Gesture or key           | Action                                   |
-| ------------------------ | ---------------------------------------- |
-| Swipe / scroll, `↑` `↓` `j` `k` | Previous or next video            |
-| Tap the video, `space`   | Pause, showing mute, play and rotate buttons; tap again (or play) to resume and hide them |
-| "Tap for sound", `m`     | Mute or unmute (applies to the whole feed) |
-| Press and hold the video | Play at 2x speed until you let go        |
-| Rotate (circular arrows, shown while paused) | Sideways mode: the feed turns 90° so you can hold your phone sideways. Swiping still moves between videos. Turning the phone itself also switches to the landscape layout |
-| Tap the progress bar     | Seek                                     |
-| CC                       | Captions on or off (alphaXiv provides WebVTT) |
-| more / less              | Expand the summary                       |
+| Gesture or key                  | Action |
+| ------------------------------- | ------ |
+| Swipe or scroll, arrow keys, `j` `k` | Previous or next item |
+| Tap a video, `space`            | Pause or resume, showing the mute, play and rotate buttons while paused |
+| "Tap for sound", `m`            | Mute or unmute the whole feed |
+| Press and hold a video          | Play at 2x speed until you let go |
+| Rotate button (while paused)    | Sideways mode for holding the phone horizontally |
+| Tap the progress bar            | Seek |
+| CC                              | Captions on or off |
+| more, less                      | Expand or collapse a summary |
+| Filter chips                    | Switch between All, Videos and each source type |
 
-The first video starts playing (muted) as soon as the page loads. If the browser blocks that, it
-starts on your first touch, click or key press anywhere. Browsers only allow sound after
-you tap, so if sound is blocked the feed switches back to muted autoplay rather than stopping. If a
-device blocks even muted autoplay (iOS Low Power Mode, for example), the play button appears and the
-next tap anywhere starts the video; each tap also unlocks the next few videos so they can autoplay.
+The first video starts muted as soon as the page loads, or on your first tap if the browser blocks
+autoplay. Browsers only allow sound after a tap, so if sound is blocked the feed falls back to
+muted playback instead of stopping.
+
+## Development workflow
+
+- Branch from `staging`, and open pull requests into `staging`, not `main`.
+- CI runs lint, typecheck, tests and build on every push and pull request.
+- Keep each source in its own adapter that outputs `FeedItem`, and add tests with fixtures for it.
 
 ## Deployment
-
-### Vercel (recommended)
-
-```bash
-npm i -g vercel
-vercel                      # link the project
-vercel env add ALPHAXIV_API_KEY   # optional
-vercel --prod
-```
-
-You can also import the GitHub repo at <https://vercel.com/new>. The defaults work without changes.
-The feed is rendered at request time, so builds never need to reach alphaXiv.
-
-### Any Node host or Docker
 
 ```bash
 npm ci && npm run build
 PORT=3000 npm start
 ```
 
-The server's network needs outbound HTTPS access to `api.alphaxiv.org`, and to
-`www.alphaxiv.org` if you use the MCP fallback.
+Vercel works with the default settings, and so does any Node host. The feed is built at request
+time, so builds never need network access to alphaXiv. The server needs outbound HTTPS to
+`api.alphaxiv.org`, and to `www.alphaxiv.org` if the MCP fallback is used. The catalog cache is in
+memory, so each server instance builds its own.
 
-## Creating the GitHub repository
+## Content and sources
 
-With the [GitHub CLI](https://cli.github.com/):
-
-```bash
-gh auth login
-gh repo create m3ghajoshi/alphaxiv-doomscroll --public \
-  --description "TikTok-style vertical feed of alphaXiv video explainers for trending papers" \
-  --source . --remote origin --push
-```
-
-With the REST API (needs a token that has the `repo` scope):
-
-```bash
-curl -X POST https://api.github.com/user/repos \
-  -H "Authorization: Bearer $GITHUB_TOKEN" \
-  -H "Accept: application/vnd.github+json" \
-  -d '{"name":"alphaxiv-doomscroll","private":false,"description":"TikTok-style vertical feed of alphaXiv video explainers for trending papers"}'
-git remote add origin https://github.com/m3ghajoshi/alphaxiv-doomscroll.git
-git push -u origin main
-```
-
-## Notes
-
-- Videos, abstracts, author names and counts belong to alphaXiv and the paper authors. This app
-  links back to the source for every one of them and doesn't copy any of them.
-- The caches live in memory. On serverless hosts each instance warms its own cache, which is fine at
-  this scale.
+Videos, abstracts, author names and counts belong to alphaXiv, the publishers and the authors.
+The app links to the original for every item and does not republish full text. New sources should
+use documented APIs or RSS and Atom feeds, and respect each source's terms, rate limits and
+licences.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Based on [alphaXiv Scroll](https://github.com/m3ghajoshi/alphaxiv-doomscroll),
+copyright (c) 2026 m3ghajoshi. The original copyright and licence notice are kept in
+[LICENSE](LICENSE).
