@@ -2,10 +2,10 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 
-type Props = { text: string; lines?: number; className?: string };
+type Props = { text: string; lines?: number; className?: string; tone?: "light" | "dark" };
 
 /** Clamps text to N lines with a "more"/"less" toggle that only appears when needed. */
-export function ExpandableText({ text, lines = 2, className = "" }: Props) {
+export function ExpandableText({ text, lines = 2, className = "", tone = "light" }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
   const ref = useRef<HTMLParagraphElement>(null);
@@ -26,7 +26,7 @@ export function ExpandableText({ text, lines = 2, className = "" }: Props) {
     <div className={className}>
       <p
         ref={ref}
-        className={`text-[13px] leading-snug text-white/90 ${
+        className={`text-[13px] leading-snug ${tone === "light" ? "text-white/90" : "text-black/85"} ${
           expanded ? "max-h-[32dvh] overflow-y-auto overscroll-contain pr-1" : ""
         }`}
         style={
@@ -49,7 +49,7 @@ export function ExpandableText({ text, lines = 2, className = "" }: Props) {
             event.stopPropagation();
             setExpanded((value) => !value);
           }}
-          className="mt-0.5 text-[13px] font-semibold text-white"
+          className={`mt-0.5 text-[13px] font-semibold ${tone === "light" ? "text-white" : "text-mute"}`}
           aria-expanded={expanded}
         >
           {expanded ? "less" : "more"}

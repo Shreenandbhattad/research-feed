@@ -82,9 +82,17 @@ export type FeedItem = {
 export type FeedFilter = {
   sourceTypes: SourceType[];
   videoOnly: boolean;
+  topic: string | null;
 };
 
-export const EMPTY_FILTER: FeedFilter = { sourceTypes: [], videoOnly: false };
+export const EMPTY_FILTER: FeedFilter = { sourceTypes: [], videoOnly: false, topic: null };
+
+export const VIDEO_FILTER: FeedFilter = { sourceTypes: [], videoOnly: true, topic: null };
+
+export type TopicCount = {
+  name: string;
+  count: number;
+};
 
 export type FeedPage = {
   items: FeedItem[];
@@ -95,5 +103,6 @@ export type FeedPage = {
   /** Total explainers found. */
   total: number;
   sourceTypes: SourceType[];
+  topics: TopicCount[];
   source: "feed-api" | "mcp";
 };

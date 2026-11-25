@@ -59,20 +59,40 @@ describe("getFeedPage (feed API)", () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
+  it("reports the most common topics in the catalog", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: string | URL) => respond(new URL(String(input)))));
+    const { getFeedPage } = await import("@/lib/alphaxiv/feed");
+    const page = await getFeedPage(0, 1);
+    expect(page.topics[0]).toEqual({ name: "cs.LG", count: 4 });
+  });
+
+  it("starts a page at a given item and falls back to the start", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: string | URL) => respond(new URL(String(input)))));
+    const { getFeedPageAt } = await import("@/lib/alphaxiv/feed");
+    const videos = { sourceTypes: [], videoOnly: true, topic: null };
+
+    const page = await getFeedPageAt("alphaxiv:2611.glm-5", 1, videos);
+    expect(page.items.map((item) => item.id)).toEqual(["alphaxiv:2611.glm-5"]);
+    expect(page.nextCursor).toBe(2);
+
+    const missing = await getFeedPageAt("alphaxiv:nope", 1, videos);
+    expect(missing.items.map((item) => item.id)).toEqual(["alphaxiv:2611.24778"]);
+  });
+
   it("pages through a filtered view of the catalog", async () => {
     vi.stubGlobal("fetch", vi.fn(async (input: string | URL) => respond(new URL(String(input)))));
     const { getFeedPage } = await import("@/lib/alphaxiv/feed");
 
-    const videos = await getFeedPage(0, 2, { sourceTypes: [], videoOnly: true });
+    const videos = await getFeedPage(0, 2, { sourceTypes: [], videoOnly: true, topic: null });
     expect(videos.total).toBe(3);
     expect(videos.items.map((item) => item.id)).toEqual(["alphaxiv:2611.24778", "alphaxiv:2611.glm-5"]);
     expect(videos.nextCursor).toBe(2);
 
-    const last = await getFeedPage(2, 2, { sourceTypes: [], videoOnly: true });
+    const last = await getFeedPage(2, 2, { sourceTypes: [], videoOnly: true, topic: null });
     expect(last.items.map((item) => item.id)).toEqual(["alphaxiv:2611.23001"]);
     expect(last.nextCursor).toBeNull();
 
-    const articles = await getFeedPage(0, 5, { sourceTypes: ["article"], videoOnly: false });
+    const articles = await getFeedPage(0, 5, { sourceTypes: ["article"], videoOnly: false, topic: null });
     expect(articles.items).toEqual([]);
     expect(articles.total).toBe(0);
     expect(articles.sourceTypes).toEqual(["paper"]);

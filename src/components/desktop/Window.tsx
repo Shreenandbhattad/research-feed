@@ -1,0 +1,38 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+
+type Props = {
+  title: string;
+  closeHref?: string;
+  children: React.ReactNode;
+};
+
+export function Window({ title, closeHref, children }: Props) {
+  const [zoomed, setZoomed] = useState(false);
+
+  return (
+    <section
+      aria-label={title}
+      className={`mac-win h-full w-full min-w-0 transition-[max-width] ${zoomed ? "max-w-[1100px]" : "max-w-[600px]"}`}
+    >
+      <div className="mac-tbar">
+        {closeHref ? (
+          <Link href={closeHref} className="mac-box block" aria-label="Close window" />
+        ) : (
+          <button type="button" className="mac-box" aria-label="Close window" disabled />
+        )}
+        <h1 className="mac-title">{title}</h1>
+        <button
+          type="button"
+          className="mac-box mac-box-zoom ml-auto max-sm:hidden"
+          aria-label={zoomed ? "Restore window size" : "Zoom window"}
+          aria-pressed={zoomed}
+          onClick={() => setZoomed((value) => !value)}
+        />
+      </div>
+      <div className="mac-body">{children}</div>
+    </section>
+  );
+}

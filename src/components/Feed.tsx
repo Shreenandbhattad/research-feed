@@ -1,23 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { filterToSearchParams, sameFilter } from "@/lib/feed/filter";
-import {
-  EMPTY_FILTER,
-  SOURCE_TYPE_LABELS,
-  type FeedFilter,
-  type FeedItem,
-  type FeedPage,
-  type SourceType,
-} from "@/lib/feed/types";
+import { fetchFeedPage } from "@/lib/client/api";
+import type { FeedFilter, FeedItem, FeedPage } from "@/lib/feed/types";
 import { useActiveIndex } from "@/hooks/useActiveIndex";
 import { Slide } from "./Slide";
-import { VolumeOffIcon } from "./icons";
+import { BackIcon, VolumeOffIcon } from "./icons";
 
 type Props = {
   initialPage: FeedPage | null;
   initialError: string | null;
   pageSize: number;
+  filter: FeedFilter;
 };
 
 /** Slides within this distance of the active one mount their video; the rest are empty shells. */
@@ -37,41 +32,7 @@ function useMediaQuery(query: string, serverValue: boolean) {
   return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => serverValue);
 }
 
-type FilterOption = { label: string; filter: FeedFilter };
-
-const VIDEO_FILTER: FeedFilter = { sourceTypes: [], videoOnly: true };
-
-function filterOptions(sourceTypes: SourceType[]): FilterOption[] {
-  const options: FilterOption[] = [
-    { label: "All", filter: EMPTY_FILTER },
-    { label: "Videos", filter: VIDEO_FILTER },
-  ];
-  if (sourceTypes.length > 1) {
-    for (const type of sourceTypes) {
-      options.push({ label: SOURCE_TYPE_LABELS[type], filter: { sourceTypes: [type], videoOnly: false } });
-    }
-  }
-  return options;
-}
-
-async function fetchPage(
-  cursor: number,
-  limit: number,
-  filter: FeedFilter,
-  signal?: AbortSignal,
-): Promise<FeedPage> {
-  const params = filterToSearchParams(filter);
-  params.set("cursor", String(cursor));
-  params.set("limit", String(limit));
-  const response = await fetch(`/api/feed?${params.toString()}`, { signal });
-  const body = (await response.json().catch(() => null)) as (FeedPage & { error?: string }) | null;
-  if (!response.ok || !body) {
-    throw new Error(body?.error ?? `Feed request failed (${response.status})`);
-  }
-  return body;
-}
-
-export function Feed({ initialPage, initialError, pageSize }: Props) {
+export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const { activeIndex, observe } = useActiveIndex(scrollerRef);
 
@@ -81,8 +42,6 @@ export function Feed({ initialPage, initialError, pageSize }: Props) {
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
-  const [filter, setFilter] = useState<FeedFilter>(EMPTY_FILTER);
-  const [sourceTypes, setSourceTypes] = useState<SourceType[]>(initialPage?.sourceTypes ?? []);
   const [muted, setMuted] = useState(true);
   const [captionsOn, setCaptionsOn] = useState(false);
   const isPortrait = useMediaQuery("(orientation: portrait)", true);
@@ -146,17 +105,16 @@ export function Feed({ initialPage, initialError, pageSize }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const page = await fetchPage(nextCursor, pageSize, filter, controller.signal);
+      const page = await fetchFeedPage(nextCursor, pageSize, filter, controller.signal);
       if (controller.signal.aborted) return;
       setItems((current) => {
         const seen = new Set(current.map((item) => item.id));
         return [...current, ...page.items.filter((item) => !seen.has(item.id))];
       });
       setNextCursor(page.nextCursor);
-      setSourceTypes(page.sourceTypes);
     } catch (loadError) {
       if (controller.signal.aborted) return;
-      setError(loadError instanceof Error ? loadError.message : "Could not load more items");
+      setError(loadError instanceof Error ? loadError.message : "Could not load more videos");
     } finally {
       if (request.current === controller) {
         request.current = null;
@@ -164,21 +122,6 @@ export function Feed({ initialPage, initialError, pageSize }: Props) {
       }
     }
   }, [nextCursor, pageSize, filter]);
-
-  const changeFilter = useCallback(
-    (next: FeedFilter) => {
-      if (sameFilter(next, filter)) return;
-      request.current?.abort();
-      request.current = null;
-      setFilter(next);
-      setItems([]);
-      setNextCursor(0);
-      setError(null);
-      setLoading(false);
-      scrollerRef.current?.scrollTo({ top: 0 });
-    },
-    [filter],
-  );
 
   useEffect(() => () => request.current?.abort(), []);
 
@@ -251,8 +194,6 @@ export function Feed({ initialPage, initialError, pageSize }: Props) {
   const autoplayBlocked = useCallback(() => setMuted(true), []);
   const notify = useCallback((message: string) => setToast(message), []);
 
-  const options = useMemo(() => filterOptions(sourceTypes), [sourceTypes]);
-  const filtered = !sameFilter(filter, EMPTY_FILTER);
   const activeHasVideo = items[activeIndex]?.explainer != null;
   const exhausted = nextCursor === null && !loading;
   const showEndCard = items.length > 0 && exhausted;
@@ -311,78 +252,61 @@ export function Feed({ initialPage, initialError, pageSize }: Props) {
 
   return (
     <main
-      className={
-          `no-callout touch-manipulation select-none ${
-            rotated
-              ? "rotated-shell bg-black"
-              : landscape
-                ? "safe-x relative h-dvh w-full bg-black"
-                : "relative mx-auto h-dvh w-full max-w-[calc(100dvh*9/16)] bg-black sm:border-x sm:border-white/10"
-          }`
-      }
+      className={`no-callout touch-manipulation text-white select-none ${
+        rotated
+          ? "rotated-shell bg-black"
+          : landscape
+            ? "safe-x relative h-dvh w-full bg-black"
+            : "relative mx-auto h-dvh w-full max-w-[calc(100dvh*9/16)] bg-black sm:border-x-2 sm:border-black sm:shadow-[6px_0_0_#000]"
+      }`}
       onContextMenu={(event) => event.preventDefault()}
       style={{ "--feed-h": rotated ? "100vw" : "100dvh" } as React.CSSProperties}
     >
-      <header className="safe-top pointer-events-none absolute inset-x-0 top-0 z-40 bg-gradient-to-b from-black/70 to-transparent">
-        <div className="flex items-center justify-between px-4 py-3">
-          <h1 className="text-[15px] font-extrabold tracking-tight">
-            alpha<span className="text-accent">X</span>iv <span className="font-medium text-white/70">Scroll</span>
-          </h1>
-        </div>
-        {!landscape && (
-          <nav className="pointer-events-auto flex gap-2 overflow-x-auto px-4 pb-2" aria-label="Feed filters">
-            {options.map((option) => {
-              const selected = sameFilter(option.filter, filter);
-              return (
-                <button
-                  key={option.label}
-                  type="button"
-                  onClick={() => changeFilter(option.filter)}
-                  aria-pressed={selected}
-                  className={`shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold backdrop-blur ${
-                    selected ? "bg-white text-black" : "bg-black/45 text-white ring-1 ring-white/20"
-                  }`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </nav>
-        )}
-        {muted && activeHasVideo && !landscape && (
-          <button
-            type="button"
-            onClick={toggleMute}
-            className="pointer-events-auto mx-auto flex w-fit items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-[12px] font-semibold backdrop-blur"
-          >
-            <VolumeOffIcon size={14} />
-            Tap for sound
-          </button>
-        )}
-      </header>
+      {landscape ? (
+        <Link
+          href="/"
+          aria-label="Back to the feed"
+          className="absolute top-3 left-3 z-40 grid size-9 place-items-center border-2 border-black bg-white text-black shadow-[2px_2px_0_#000]"
+        >
+          <BackIcon size={18} />
+        </Link>
+      ) : (
+        <header className="safe-top pointer-events-none absolute inset-x-0 top-0 z-40 bg-plat text-black">
+          <div className="mac-tbar pointer-events-auto !mx-0">
+            <Link href="/" className="mac-box block" aria-label="Close Reels" />
+            <h1 className="mac-title">Reels</h1>
+          </div>
+        </header>
+      )}
+      {muted && activeHasVideo && !landscape && (
+        <button
+          type="button"
+          onClick={toggleMute}
+          className="safe-top absolute top-9 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1.5 border-2 border-black bg-white px-3 py-0.5 font-pixel text-[13px] font-semibold text-black shadow-[2px_2px_0_#000]"
+        >
+          <VolumeOffIcon size={14} />
+          Tap for sound
+        </button>
+      )}
 
       <div ref={scrollerRef} className="feed-scroller" aria-live="polite">
         {slides}
 
         {loading && (
-          <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center">
-            <div className="flex flex-col items-center gap-3 text-sm text-white/70">
-              <span className="size-9 animate-spin rounded-full border-2 border-white/25 border-t-white" />
-              Loading the feed
+          <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8">
+            <div className="mac-card flex w-full max-w-[260px] flex-col items-center gap-3 p-4 text-black" role="status">
+              <p className="font-pixel text-[15px] font-semibold">Loading reels</p>
+              <div className="mac-progress w-full" />
             </div>
           </div>
         )}
 
         {error && !loading && (
-          <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8 text-center">
-            <div className="flex max-w-sm flex-col items-center gap-3">
-              <p className="text-base font-semibold">Could not load the feed</p>
-              <p className="text-sm text-white/65">{error}</p>
-              <button
-                type="button"
-                onClick={() => void loadMore()}
-                className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-black"
-              >
+          <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8">
+            <div className="mac-card flex max-w-sm flex-col gap-3 p-4 text-black" role="alert">
+              <p className="font-pixel text-[17px] font-bold">Could not load reels</p>
+              <p className="text-[13px] text-mute">{error}</p>
+              <button type="button" onClick={() => void loadMore()} className="mac-btn mac-btn-default w-fit">
                 Try again
               </button>
             </div>
@@ -390,41 +314,30 @@ export function Feed({ initialPage, initialError, pageSize }: Props) {
         )}
 
         {isEmpty && (
-          <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8 text-center">
-            <div className="flex max-w-sm flex-col gap-2">
-              <p className="text-base font-semibold">Nothing to show right now</p>
-              <p className="text-sm text-white/65">
-                {filtered
-                  ? "No items match this filter right now. Try another filter."
-                  : "None of the sources returned any items right now. Check back soon."}
-              </p>
+          <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8">
+            <div className="mac-card flex max-w-sm flex-col gap-2 p-4 text-black">
+              <p className="font-pixel text-[17px] font-bold">No reels right now</p>
+              <p className="text-[13px] text-mute">None of the sources have a video explainer right now. Check back soon.</p>
+              <Link href="/" className="mac-btn w-fit">
+                Back to the feed
+              </Link>
             </div>
           </div>
         )}
 
         {showEndCard && (
-          <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8 text-center">
-            <div className="flex max-w-sm flex-col items-center gap-3">
-              <p className="text-lg font-bold">You&apos;re all caught up</p>
-              <p className="text-sm text-white/65">
-                That&apos;s everything in your feed right now.
-              </p>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={restart}
-                  className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-black"
-                >
-                  Back to top
+          <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8">
+            <div className="mac-card flex max-w-sm flex-col items-center gap-3 p-5 text-center text-black">
+              <span className="mac-rainbow-v block h-6 w-7 border-2 border-black" aria-hidden="true" />
+              <p className="font-pixel text-[17px] font-bold">You are all caught up</p>
+              <p className="text-[13px] text-mute">That is every reel we have right now.</p>
+              <div className="flex gap-3">
+                <button type="button" onClick={restart} className="mac-btn">
+                  Watch again
                 </button>
-                <a
-                  href="https://www.alphaxiv.org/?sort=Hot"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full border border-white/30 px-5 py-2 text-sm font-semibold"
-                >
-                  Browse alphaXiv
-                </a>
+                <Link href="/" className="mac-btn">
+                  Back to the feed
+                </Link>
               </div>
             </div>
           </div>
@@ -434,7 +347,7 @@ export function Feed({ initialPage, initialError, pageSize }: Props) {
       {toast && (
         <div
           role="status"
-          className="absolute top-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-black shadow-lg"
+          className="absolute top-20 left-1/2 z-50 -translate-x-1/2 border-2 border-black bg-mac-note px-3 py-1 font-pixel text-[14px] font-semibold text-black shadow-[3px_3px_0_#000]"
         >
           {toast}
         </div>

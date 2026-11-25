@@ -1,4 +1,5 @@
-import { Feed } from "@/components/Feed";
+import { Desktop } from "@/components/desktop/Desktop";
+import { HomeFeed } from "@/components/feed/HomeFeed";
 import { getFeedPage } from "@/lib/alphaxiv/feed";
 import type { FeedPage } from "@/lib/feed/types";
 
@@ -6,7 +7,7 @@ import type { FeedPage } from "@/lib/feed/types";
 // so builds never depend on alphaXiv being reachable.
 export const dynamic = "force-dynamic";
 
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 6;
 
 export default async function Home() {
   let initialPage: FeedPage | null = null;
@@ -17,5 +18,9 @@ export default async function Home() {
     initialError = error instanceof Error ? error.message : "Could not load the feed";
   }
 
-  return <Feed initialPage={initialPage} initialError={initialError} pageSize={PAGE_SIZE} />;
+  return (
+    <Desktop title="For You" active="home">
+      <HomeFeed initialPage={initialPage} initialError={initialError} pageSize={PAGE_SIZE} />
+    </Desktop>
+  );
 }

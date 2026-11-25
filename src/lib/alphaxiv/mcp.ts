@@ -62,7 +62,7 @@ export async function fetchHotFeedViaMcp(options: {
   const transport = new StreamableHTTPClientTransport(new URL(options.mcpUrl), {
     requestInit: { headers: { Authorization: `Bearer ${options.apiKey}` } },
   });
-  const client = new Client({ name: "alphaxiv-doomscroll", version: "0.1.0" });
+  const client = new Client({ name: "research-feed", version: "0.1.0" });
   try {
     await client.connect(transport);
     const result = await client.callTool(

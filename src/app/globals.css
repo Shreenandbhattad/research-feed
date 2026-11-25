@@ -3,15 +3,32 @@
 @theme {
   --color-accent: #ff4d6d;
   --color-accent-soft: #ff8fa3;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, sans-serif;
+  --color-plat: #dddddd;
+  --color-plat-dark: #cbcbcb;
+  --color-mute: #6b6b6b;
+  --color-mac-cyan: #2ec8e6;
+  --color-mac-pink: #ff5fa2;
+  --color-mac-yellow: #ffd12a;
+  --color-mac-green: #3cc45a;
+  --color-mac-orange: #ff8a1f;
+  --color-mac-purple: #9b6bff;
+  --color-mac-red: #ff3b30;
+  --color-mac-blue: #3a7bff;
+  --color-mac-note: #ffffcc;
+}
+
+@theme inline {
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-pixel: var(--font-pix), ui-monospace, monospace;
+  --font-mono: Monaco, "SF Mono", ui-monospace, Menlo, monospace;
 }
 
 html,
 body {
   height: 100%;
-  background: #000;
-  color: #fff;
+  background: #2aa5c7;
+  color: #000;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
@@ -119,5 +136,359 @@ video::cue {
   }
   .animate-pop {
     animation-duration: 1ms;
+  }
+}
+
+.mac-wall {
+  position: fixed;
+  inset: 0;
+  background-size: cover;
+}
+
+.mac-win {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-plat);
+  border: 2px solid #000;
+  padding: 0 3px 3px;
+  box-shadow:
+    3px 3px 0 #000,
+    inset 1px 1px 0 #fff,
+    inset -1px -1px 0 #888;
+  animation: mac-open 0.18s steps(4);
+}
+
+@keyframes mac-open {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mac-tbar {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  margin: 0 -3px;
+  padding: 0 4px;
+  background: repeating-linear-gradient(180deg, #fff 0 1px, #9c9c9c 1px 2px);
+  background-clip: content-box;
+  background-color: var(--color-plat);
+  border-bottom: 2px solid #000;
+  user-select: none;
+}
+
+.mac-title {
+  position: absolute;
+  left: 50%;
+  max-width: calc(100% - 96px);
+  overflow: hidden;
+  transform: translateX(-50%);
+  padding: 0 12px;
+  background: var(--color-plat);
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.mac-box {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: 2px solid #000;
+  background: linear-gradient(135deg, #fff, #bdbdbd);
+}
+.mac-box:active {
+  background: #000;
+}
+.mac-box:disabled {
+  border-color: #888;
+  background: var(--color-plat);
+}
+.mac-box-zoom::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid #000;
+}
+
+.mac-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  border: 2px solid #000;
+  border-top: 0;
+}
+.mac-body::-webkit-scrollbar {
+  width: 17px;
+}
+.mac-body::-webkit-scrollbar-track {
+  background: repeating-conic-gradient(#fff 0 25%, #c8c8c8 0 50%) 0 0 / 4px 4px;
+  border-left: 2px solid #000;
+}
+.mac-body::-webkit-scrollbar-thumb {
+  background: var(--color-plat);
+  border: 2px solid #000;
+  box-shadow:
+    inset 1px 1px 0 #fff,
+    inset -1px -1px 0 #888;
+}
+
+.mac-card {
+  background: #fff;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.mac-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border: 2px solid #000;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #fff, #cfcfcf);
+  box-shadow:
+    inset 1px 1px 0 #fff,
+    inset -1px -1px 0 #8a8a8a,
+    2px 2px 0 #000;
+  color: #000;
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mac-btn:hover {
+  background: linear-gradient(180deg, #fff, #e6e6e6);
+}
+.mac-btn:active {
+  transform: translate(2px, 2px);
+  background: #000;
+  box-shadow: none;
+  color: #fff;
+}
+.mac-btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.mac-btn-default {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
+.mac-chip {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid #000;
+  background: #fff;
+  box-shadow: 1px 1px 0 #000;
+  color: #000;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.mac-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+}
+.mac-icon-btn:hover {
+  border-color: #000;
+  background: var(--color-mac-note);
+}
+.mac-icon-btn:active {
+  transform: translate(1px, 1px);
+}
+
+.mac-rainbow-v {
+  background: linear-gradient(
+    180deg,
+    #3cc45a 0 16.6%,
+    #ffd12a 16.6% 33.3%,
+    #ff8a1f 33.3% 50%,
+    #ff3b30 50% 66.6%,
+    #9b6bff 66.6% 83.3%,
+    #2ec8e6 83.3% 100%
+  );
+}
+.mac-rainbow-h {
+  background: linear-gradient(
+    90deg,
+    #3cc45a 0 16.6%,
+    #ffd12a 16.6% 33.3%,
+    #ff8a1f 33.3% 50%,
+    #ff3b30 50% 66.6%,
+    #9b6bff 66.6% 83.3%,
+    #2ec8e6 83.3% 100%
+  );
+}
+.mac-rainbow-ring {
+  background: conic-gradient(#3cc45a, #ffd12a, #ff8a1f, #ff3b30, #9b6bff, #2ec8e6, #3cc45a);
+}
+
+.mac-dither {
+  background-image: repeating-conic-gradient(rgb(0 0 0 / 0.1) 0 25%, transparent 0 50%);
+  background-size: 4px 4px;
+}
+.mac-scanlines {
+  background-image: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 3px);
+}
+
+.mac-progress {
+  height: 16px;
+  border: 2px solid #000;
+  background: repeating-linear-gradient(-45deg, #000 0 6px, #fff 6px 12px);
+  background-size: 17px 17px;
+  box-shadow: 2px 2px 0 #000;
+  animation: mac-barber 0.6s steps(4) infinite;
+}
+@keyframes mac-barber {
+  to {
+    background-position: 17px 0;
+  }
+}
+
+.mac-tab {
+  position: relative;
+  padding: 3px 14px;
+  border: 2px solid #000;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--color-plat-dark);
+  color: #333;
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mac-tab[aria-pressed="true"],
+.mac-tab[aria-selected="true"] {
+  padding-bottom: 5px;
+  background: #fff;
+  color: #000;
+}
+
+.mac-menu {
+  position: absolute;
+  z-index: 60;
+  min-width: 220px;
+  padding: 2px 0;
+  border: 2px solid #000;
+  background: #fff;
+  box-shadow: 3px 3px 0 #000;
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  font-weight: 600;
+}
+.mac-menu-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 14px 3px 10px;
+  text-align: left;
+}
+.mac-menu-item:hover,
+.mac-menu-item:focus-visible {
+  background: #000;
+  color: #fff;
+  outline: none;
+}
+.mac-menu hr {
+  margin: 3px 0;
+  border: none;
+  border-top: 2px dotted #000;
+}
+
+.mac-dock {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 8px 12px 10px;
+  border: 2px solid #000;
+  background: var(--color-plat);
+  box-shadow:
+    3px 3px 0 #000,
+    inset 2px 2px 0 #fff,
+    inset -2px -2px 0 #888;
+}
+.mac-dock-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid #000;
+  border-radius: 7px;
+  box-shadow:
+    2px 2px 0 #000,
+    inset 2px 2px 0 rgb(255 255 255 / 0.65),
+    inset -2px -2px 0 rgb(0 0 0 / 0.18);
+  color: #000;
+}
+.mac-dock-item:active .mac-dock-icon {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.mac-dock-tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 8px;
+  border: 1px solid #000;
+  background: var(--color-mac-note);
+  box-shadow: 2px 2px 0 #000;
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.mac-dock-item:hover .mac-dock-tip,
+.mac-dock-item:focus-visible .mac-dock-tip {
+  opacity: 1;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pixel-shadow {
+  text-shadow: 2px 2px 0 #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mac-win,
+  .mac-progress {
+    animation: none;
   }
 }

@@ -12,7 +12,7 @@ export class UpstreamError extends Error {
 }
 
 const USER_AGENT =
-  "alphaxiv-doomscroll/0.1 (server-side feed reader)";
+  "research-feed/0.1 (server-side feed reader)";
 
 type FetchTextOptions = {
   accept?: string;

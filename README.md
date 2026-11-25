@@ -13,22 +13,24 @@ are the base this project builds on.
 Early. The feed has one source so far, alphaXiv, and a general item model that other sources
 will plug into.
 
+The app looks like a classic Macintosh desktop: a menu bar, Platinum windows with pinstripe title
+bars, a colourful dock and changeable desktop pictures.
+
 What works today:
 
-- **One feed for papers with and without video.** Papers with an alphaXiv video explainer play in
-  the vertical video player. Papers without one appear as text cards with the title, authors,
-  publisher, date, summary, topics and a **Read original** button.
+- **For You.** An Instagram-style feed of post cards. Papers with a video show their poster and
+  open in Reels. Papers without one get a generated pixel cover. Each card has like, discuss,
+  share, save and hide, and double tapping a cover likes it.
+- **Topic stories.** A row of topic bubbles at the top filters the feed to one topic, built from
+  the most common topics in the catalog. Tabs switch between all posts and videos.
+- **Reels.** A full-screen vertical video feed with swipe, tap to pause, hold for 2x speed,
+  captions, sideways mode, and like and save on the side rail.
+- **Saved.** A grid of everything you saved or liked. The library is stored in the browser for now.
+- **Settings.** Desktop pictures, library controls, and an About section with a Founders page.
 - **Original first.** Every item links to its original source. Papers with an arXiv ID link to
   arxiv.org, and others link to their alphaXiv page.
-- **Source labels.** Each item shows its source type (Paper, Article, Blog, Newsletter, Update),
-  its status (for example Preprint or Peer reviewed) and a short reason it is in the feed, such as
-  "#2 on alphaXiv Hot".
-- **Filters.** Chips at the top switch between All and Videos. A chip for each source type
-  appears once the feed contains more than one type.
-- **Fast as the feed grows.** Only slides near the current one are mounted, the next video
-  preloads, and new pages load before you reach the end.
-- **Works on phones.** Swipe, tap to pause, hold for 2x speed, captions, sideways mode and
-  keyboard controls on desktop.
+- **Source labels.** Each item shows its source type, its status (for example Preprint) and a
+  short reason it is in the feed, such as "#2 on alphaXiv Hot".
 
 ## Roadmap
 
@@ -97,22 +99,30 @@ Browser > /api/feed?cursor=N&type=&video= > src/lib/alphaxiv/feed.ts (cached for
 .github/workflows/ci.yml      lint, typecheck, tests and build on every push and PR
 src/
   app/
-    api/feed/route.ts         GET /api/feed with validated cursor, limit, type and video
-    page.tsx                  server-renders the first page of the feed
-    layout.tsx, globals.css
+    api/feed/route.ts         GET /api/feed with validated cursor, limit, type, video and topic
+    page.tsx                  For You
+    reels/page.tsx            Reels, optionally starting at ?start=<item id>
+    saved/page.tsx            Saved
+    settings/page.tsx         Settings, with settings/founders/page.tsx
+    layout.tsx, globals.css   fonts and the Platinum theme classes
   components/
-    Feed.tsx                  snap scroller, windowed rendering, paging, filters, keyboard
-    Slide.tsx                 one entry: video slide or text card
-    SourceCard.tsx            text card for items without a video
-    VideoStage.tsx            video player, blurred backdrop, tap to pause, controls
-    Overlay.tsx               labels, title, authors and summary over a video
-    ActionBar.tsx             upvote, discuss, share, captions, read original
+    desktop/                  menu bar, window, dock, wallpaper and toast alerts
+    feed/                     For You feed, post card, generated cover, topic stories row
+    library/SavedView.tsx     saved and liked grid
+    settings/                 settings panels
+    Feed.tsx                  Reels: snap scroller, windowed rendering, paging, keyboard
+    Slide.tsx, VideoStage.tsx, Overlay.tsx, ActionBar.tsx
     ExpandableText.tsx, icons.tsx
   hooks/useActiveIndex.ts     tracks the slide in view
   lib/
     feed/
       types.ts                FeedItem, FeedPage, source types and statuses
       filter.ts               parse and apply feed filters
+      topics.ts               top topics and readable topic names
+      schema.ts               zod schema for stored items
+    library/state.ts          likes, saves and hidden items as pure functions
+    client/                   browser stores for the library and wallpaper, and the API client
+    palette.ts                colours, initials and generated cover blocks
     alphaxiv/
       feed.ts                 builds the alphaXiv catalog and serves feed pages
       feed-api.ts             feed API client and lenient parser
@@ -184,6 +194,7 @@ and never reaches the browser.
 | `limit`   | `5`     | Items per page (1 to 20) |
 | `type`    | all     | Comma list of `paper`, `article`, `blog`, `newsletter`, `update` |
 | `video`   | `0`     | `1` returns only items with a video explainer |
+| `topic`   | none    | Only items tagged with this topic, for example `cs.LG` |
 
 Invalid values return a 400 with an error message.
 

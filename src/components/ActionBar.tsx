@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { libraryActions, useLibrary } from "@/lib/client/library";
 import { formatCount } from "@/lib/format";
 import type { FeedItem } from "@/lib/feed/types";
-import { CaptionsIcon, CommentIcon, PaperIcon, ShareIcon, UpvoteIcon } from "./icons";
+import { BookmarkIcon, CaptionsIcon, CommentIcon, HeartIcon, PaperIcon, ShareIcon } from "./icons";
 
 type Props = {
   item: FeedItem;
@@ -15,9 +16,9 @@ type Props = {
 };
 
 const buttonClass =
-  "flex flex-col items-center gap-1 text-[11px] font-semibold text-white drop-shadow focus-visible:outline-2 focus-visible:outline-white rounded-xl";
+  "flex flex-col items-center gap-1 font-pixel text-[12px] font-semibold text-white [text-shadow:1px_1px_0_#000] focus-visible:outline-2 focus-visible:outline-white";
 const bubbleClass =
-  "grid size-10 place-items-center rounded-full bg-black/35 ring-1 ring-white/15 backdrop-blur transition active:scale-90";
+  "grid size-10 place-items-center rounded-[8px] border-2 border-black bg-white text-black shadow-[2px_2px_0_#000] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none";
 
 /** Right-hand action column: upvotes, discussion, share, captions, read paper. */
 export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions, onNotify }: Props) {
@@ -25,6 +26,9 @@ export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions,
   const label = (text: string) => (compact ? null : text);
   const [sharing, setSharing] = useState(false);
   const community = item.community;
+  const { liked, saved } = useLibrary();
+  const isLiked = item.id in liked;
+  const isSaved = item.id in saved;
 
   const share = useCallback(async () => {
     if (sharing) return;
@@ -54,20 +58,18 @@ export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions,
       className={`pointer-events-auto flex flex-col items-center ${compact ? "gap-2" : "gap-3"}`}
       aria-label="Item actions"
     >
-      {community && (
-        <a
-          href={community.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonClass}
-          aria-label={`Upvote on ${community.name}${community.likes !== null ? ` (${community.likes} upvotes)` : ""}`}
-        >
-          <span className={bubble}>
-            <UpvoteIcon size={22} />
-          </span>
-          {community.likes !== null ? formatCount(community.likes) : "Upvote"}
-        </a>
-      )}
+      <button
+        type="button"
+        onClick={() => libraryActions.toggleLike(item)}
+        className={buttonClass}
+        aria-pressed={isLiked}
+        aria-label={isLiked ? "Unlike" : "Like"}
+      >
+        <span className={`${bubble} ${isLiked ? "!bg-mac-red !text-white" : ""}`}>
+          <HeartIcon size={22} filled={isLiked} />
+        </span>
+        {label(isLiked ? "Liked" : "Like")}
+      </button>
 
       {community?.discussionUrl && (
         <a
@@ -93,6 +95,22 @@ export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions,
         {label("Share")}
       </button>
 
+      <button
+        type="button"
+        onClick={() => {
+          libraryActions.toggleSave(item);
+          onNotify(isSaved ? "Removed from Saved" : "Saved");
+        }}
+        className={buttonClass}
+        aria-pressed={isSaved}
+        aria-label={isSaved ? "Remove from Saved" : "Save"}
+      >
+        <span className={`${bubble} ${isSaved ? "!bg-mac-yellow" : ""}`}>
+          <BookmarkIcon size={20} filled={isSaved} />
+        </span>
+        {label("Save")}
+      </button>
+
       {item.explainer?.captions && (
         <button
           type="button"
@@ -101,7 +119,7 @@ export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions,
           aria-pressed={captionsOn}
           aria-label={captionsOn ? "Hide captions" : "Show captions"}
         >
-          <span className={`${bubble} ${captionsOn ? "bg-white text-black" : ""}`}>
+          <span className={`${bubble} ${captionsOn ? "!bg-black !text-white" : ""}`}>
             <CaptionsIcon size={20} />
           </span>
           {label("CC")}
@@ -115,7 +133,7 @@ export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions,
         className={buttonClass}
         aria-label="Read the original source"
       >
-        <span className="grid size-10 place-items-center rounded-full bg-accent ring-1 ring-white/30 transition active:scale-90">
+        <span className={`${bubble} !bg-mac-cyan`}>
           <PaperIcon size={20} />
         </span>
         {label("Read")}

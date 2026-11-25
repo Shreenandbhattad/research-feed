@@ -109,3 +109,90 @@ export const RotateIcon = (props: IconProps) => (
     <path d="M18.5 2v4h-4M5.5 22v-4h4" />
   </Svg>
 );
+
+export const HeartIcon = ({ filled = false, ...props }: IconProps & { filled?: boolean }) => (
+  <Svg {...props}>
+    <path
+      d="M12 20.5s-8-4.7-8-10.6A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 8 2.5c0 5.9-8 10.6-8 10.6Z"
+      fill={filled ? "currentColor" : "none"}
+    />
+  </Svg>
+);
+
+export const BookmarkIcon = ({ filled = false, ...props }: IconProps & { filled?: boolean }) => (
+  <Svg {...props}>
+    <path d="M6 3.5h12v17l-6-4.5-6 4.5z" fill={filled ? "currentColor" : "none"} />
+  </Svg>
+);
+
+export const BubbleIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12Z" />
+  </Svg>
+);
+
+export const SendIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M21 3 3 10.5l7 3 3 7z" />
+    <path d="m10 13.5 4.5-4.5" />
+  </Svg>
+);
+
+export const HomeIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+  </Svg>
+);
+
+export const ReelsIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <rect x="3" y="3" width="18" height="18" rx="4" />
+    <path d="M3 8h18M8 3l3 5M14 3l3 5" />
+    <path d="M10 11.5v6l5-3z" fill="currentColor" stroke="none" />
+  </Svg>
+);
+
+export const GearIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M4 8h9M17 8h3M4 16h3M11 16h9" />
+    <circle cx="15" cy="8" r="2" />
+    <circle cx="9" cy="16" r="2" />
+  </Svg>
+);
+
+export const CloseIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="m6 6 12 12M18 6 6 18" />
+  </Svg>
+);
+
+export const BackIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M15 5 8 12l7 7" />
+  </Svg>
+);
+
+export const ChevronIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="m9 5 7 7-7 7" />
+  </Svg>
+);
+
+export const GridIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <rect x="3.5" y="3.5" width="7" height="7" />
+    <rect x="13.5" y="3.5" width="7" height="7" />
+    <rect x="3.5" y="13.5" width="7" height="7" />
+    <rect x="13.5" y="13.5" width="7" height="7" />
+  </Svg>
+);
+
+export const GitHubIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path
+      d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"
+      fill="currentColor"
+      stroke="none"
+    />
+  </Svg>
+);

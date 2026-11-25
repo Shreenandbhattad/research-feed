@@ -1,68 +1,61 @@
 import { describe, expect, it } from "vitest";
-import { applyFeedFilter, parseFeedFilter, sourceTypesIn } from "@/lib/feed/filter";
-import type { FeedItem } from "@/lib/feed/types";
+import { applyFeedFilter, parseFeedFilter, sameFilter, sourceTypesIn } from "@/lib/feed/filter";
+import { EMPTY_FILTER, type FeedItem } from "@/lib/feed/types";
+import { makeItem } from "./make-item";
 
-function item(id: string, sourceType: FeedItem["sourceType"], withVideo: boolean): FeedItem {
-  return {
-    id,
-    sourceType,
-    sourceStatus: "unknown",
-    title: id,
-    summary: "",
-    authors: [],
-    publisher: null,
-    publishedAt: null,
-    canonicalUrl: `https://example.com/${id}`,
-    topics: [],
-    entities: [],
-    thumbnailUrl: null,
-    explainer: withVideo ? { src: "https://example.com/v.mp4", poster: null, captions: null } : null,
-    storyIds: [],
-    whyRecommended: null,
-    origin: { provider: "test", label: "Test", rank: null },
-    community: null,
-  };
-}
-
-const ITEMS = [item("a", "paper", true), item("b", "paper", false), item("c", "article", false)];
+const ITEMS: FeedItem[] = [
+  makeItem("a", { sourceType: "paper", video: true, topics: ["cs.LG"] }),
+  makeItem("b", { sourceType: "paper", topics: ["cs.RO", "cs.LG"] }),
+  makeItem("c", { sourceType: "article", topics: ["Policy"] }),
+];
 
 describe("parseFeedFilter", () => {
   it("defaults to everything", () => {
-    expect(parseFeedFilter(new URLSearchParams())).toEqual({ sourceTypes: [], videoOnly: false });
+    expect(parseFeedFilter(new URLSearchParams())).toEqual(EMPTY_FILTER);
   });
 
-  it("reads source types and the video flag", () => {
-    expect(parseFeedFilter(new URLSearchParams("type=paper,article&video=1"))).toEqual({
+  it("reads source types, the video flag and a topic", () => {
+    expect(parseFeedFilter(new URLSearchParams("type=paper,article&video=1&topic=cs.LG"))).toEqual({
       sourceTypes: ["paper", "article"],
       videoOnly: true,
+      topic: "cs.LG",
     });
-    expect(parseFeedFilter(new URLSearchParams("video=0"))).toEqual({ sourceTypes: [], videoOnly: false });
+    expect(parseFeedFilter(new URLSearchParams("video=0&topic=%20"))).toEqual(EMPTY_FILTER);
   });
 
   it("removes repeated types", () => {
     expect(parseFeedFilter(new URLSearchParams("type=paper,paper"))?.sourceTypes).toEqual(["paper"]);
   });
 
-  it("rejects unknown types and video values", () => {
+  it("rejects unknown types, bad video values and overlong topics", () => {
     expect(parseFeedFilter(new URLSearchParams("type=podcast"))).toBeNull();
     expect(parseFeedFilter(new URLSearchParams("video=yes"))).toBeNull();
+    expect(parseFeedFilter(new URLSearchParams(`topic=${"x".repeat(101)}`))).toBeNull();
   });
 });
 
 describe("applyFeedFilter", () => {
+  const ids = (filter: Parameters<typeof applyFeedFilter>[1]) =>
+    applyFeedFilter(ITEMS, filter).map((entry) => entry.id);
+
   it("keeps every item when the filter is empty", () => {
-    expect(applyFeedFilter(ITEMS, { sourceTypes: [], videoOnly: false })).toEqual(ITEMS);
+    expect(applyFeedFilter(ITEMS, EMPTY_FILTER)).toEqual(ITEMS);
   });
 
-  it("filters by source type and by video", () => {
-    const ids = (filter: Parameters<typeof applyFeedFilter>[1]) =>
-      applyFeedFilter(ITEMS, filter).map((entry) => entry.id);
-    expect(ids({ sourceTypes: ["article"], videoOnly: false })).toEqual(["c"]);
-    expect(ids({ sourceTypes: [], videoOnly: true })).toEqual(["a"]);
-    expect(ids({ sourceTypes: ["article"], videoOnly: true })).toEqual([]);
+  it("filters by source type, video and topic", () => {
+    expect(ids({ ...EMPTY_FILTER, sourceTypes: ["article"] })).toEqual(["c"]);
+    expect(ids({ ...EMPTY_FILTER, videoOnly: true })).toEqual(["a"]);
+    expect(ids({ ...EMPTY_FILTER, sourceTypes: ["article"], videoOnly: true })).toEqual([]);
+    expect(ids({ ...EMPTY_FILTER, topic: "cs.LG" })).toEqual(["a", "b"]);
+    expect(ids({ ...EMPTY_FILTER, topic: "cs.LG", videoOnly: true })).toEqual(["a"]);
   });
 
   it("lists the source types present in order of first appearance", () => {
     expect(sourceTypesIn(ITEMS)).toEqual(["paper", "article"]);
+  });
+
+  it("compares filters by value", () => {
+    expect(sameFilter({ ...EMPTY_FILTER, topic: "x" }, { ...EMPTY_FILTER, topic: "x" })).toBe(true);
+    expect(sameFilter({ ...EMPTY_FILTER, topic: "x" }, EMPTY_FILTER)).toBe(false);
   });
 });

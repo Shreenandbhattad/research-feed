@@ -4,7 +4,6 @@ import { memo } from "react";
 import type { FeedItem } from "@/lib/feed/types";
 import { ActionBar } from "./ActionBar";
 import { Overlay } from "./Overlay";
-import { SourceCard } from "./SourceCard";
 import { VideoStage } from "./VideoStage";
 
 type Props = {
@@ -36,22 +35,7 @@ export const Slide = memo(function Slide({
   onAutoplayBlocked,
   onNotify,
 }: Props) {
-  if (!item.explainer) {
-    return (
-      <>
-        <SourceCard item={item} compact={landscape} />
-        <div className="safe-bottom pointer-events-none absolute right-0 bottom-0 z-20 px-3 pb-5">
-          <ActionBar
-            item={item}
-            compact={landscape}
-            captionsOn={captionsOn}
-            onToggleCaptions={onToggleCaptions}
-            onNotify={onNotify}
-          />
-        </div>
-      </>
-    );
-  }
+  if (!item.explainer) return null;
 
   return (
     <>

@@ -1,6 +1,7 @@
 import "server-only";
 import { getConfig, type AppConfig } from "../config";
 import { applyFeedFilter, sourceTypesIn } from "../feed/filter";
+import { topTopics } from "../feed/topics";
 import { EMPTY_FILTER, type FeedFilter, type FeedItem, type FeedPage } from "../feed/types";
 import { toPlainText } from "../format";
 import { TtlCache } from "./cache";
@@ -165,10 +166,30 @@ export async function getFeedPage(
   limit = 5,
   filter: FeedFilter = EMPTY_FILTER,
 ): Promise<FeedPage> {
+  const catalog = await getCatalog();
+  return pageOf(catalog, applyFeedFilter(catalog.items, filter), cursor, limit);
+}
+
+export async function getFeedPageAt(
+  id: string,
+  limit = 5,
+  filter: FeedFilter = EMPTY_FILTER,
+): Promise<FeedPage> {
+  const catalog = await getCatalog();
+  const items = applyFeedFilter(catalog.items, filter);
+  const index = items.findIndex((item) => item.id === id);
+  return pageOf(catalog, items, Math.max(0, index), limit);
+}
+
+const TOPIC_LIMIT = 12;
+
+function getCatalog(): Promise<Catalog> {
   const config = getConfig();
   catalogCache ??= new TtlCache<Catalog>(config.cacheTtlMs, 2);
-  const catalog = await catalogCache.get("catalog", () => loadCatalog(config));
-  const items = applyFeedFilter(catalog.items, filter);
+  return catalogCache.get("catalog", () => loadCatalog(config));
+}
+
+function pageOf(catalog: Catalog, items: FeedItem[], cursor: number, limit: number): FeedPage {
   const start = Math.max(0, cursor);
   const end = start + limit;
   return {
@@ -177,6 +198,7 @@ export async function getFeedPage(
     scanned: catalog.scanned,
     total: items.length,
     sourceTypes: sourceTypesIn(catalog.items),
+    topics: topTopics(catalog.items, TOPIC_LIMIT),
     source: catalog.source,
   };
 }

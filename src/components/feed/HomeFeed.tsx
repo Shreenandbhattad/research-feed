@@ -1,0 +1,214 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { fetchFeedPage } from "@/lib/client/api";
+import { useLibrary } from "@/lib/client/library";
+import { sameFilter } from "@/lib/feed/filter";
+import { topicLabel } from "@/lib/feed/topics";
+import {
+  EMPTY_FILTER,
+  SOURCE_TYPE_LABELS,
+  VIDEO_FILTER,
+  type FeedFilter,
+  type FeedItem,
+  type FeedPage,
+  type SourceType,
+  type TopicCount,
+} from "@/lib/feed/types";
+import { PostCard } from "./PostCard";
+import { StoriesRow } from "./StoriesRow";
+
+type Props = {
+  initialPage: FeedPage | null;
+  initialError: string | null;
+  pageSize: number;
+};
+
+type Tab = { label: string; filter: Omit<FeedFilter, "topic"> };
+
+function tabsFor(sourceTypes: SourceType[]): Tab[] {
+  const tabs: Tab[] = [
+    { label: "All posts", filter: EMPTY_FILTER },
+    { label: "Videos", filter: VIDEO_FILTER },
+  ];
+  if (sourceTypes.length > 1) {
+    for (const type of sourceTypes) {
+      tabs.push({ label: SOURCE_TYPE_LABELS[type], filter: { sourceTypes: [type], videoOnly: false } });
+    }
+  }
+  return tabs;
+}
+
+export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
+  const [filter, setFilter] = useState<FeedFilter>(EMPTY_FILTER);
+  const [items, setItems] = useState<FeedItem[]>(initialPage?.items ?? []);
+  const [nextCursor, setNextCursor] = useState<number | null>(initialPage ? initialPage.nextCursor : 0);
+  const [topics, setTopics] = useState<TopicCount[]>(initialPage?.topics ?? []);
+  const [sourceTypes, setSourceTypes] = useState<SourceType[]>(initialPage?.sourceTypes ?? []);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(initialError);
+  const request = useRef<AbortController | null>(null);
+  const topRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const { hiddenSet } = useLibrary();
+
+  const visible = useMemo(() => items.filter((item) => !hiddenSet.has(item.id)), [items, hiddenSet]);
+  const tabs = useMemo(() => tabsFor(sourceTypes), [sourceTypes]);
+
+  const loadMore = useCallback(async () => {
+    if (request.current || nextCursor === null) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setLoading(true);
+    setError(null);
+    try {
+      const page = await fetchFeedPage(nextCursor, pageSize, filter, controller.signal);
+      if (controller.signal.aborted) return;
+      setItems((current) => {
+        const seen = new Set(current.map((item) => item.id));
+        return [...current, ...page.items.filter((item) => !seen.has(item.id))];
+      });
+      setNextCursor(page.nextCursor);
+      setTopics(page.topics);
+      setSourceTypes(page.sourceTypes);
+    } catch (loadError) {
+      if (controller.signal.aborted) return;
+      setError(loadError instanceof Error ? loadError.message : "Could not load more posts");
+    } finally {
+      if (request.current === controller) {
+        request.current = null;
+        setLoading(false);
+      }
+    }
+  }, [nextCursor, pageSize, filter]);
+
+  const loadMoreRef = useRef(loadMore);
+  useEffect(() => {
+    loadMoreRef.current = loadMore;
+  }, [loadMore]);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel || error || nextCursor === null) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) void loadMoreRef.current();
+      },
+      { rootMargin: "600px 0px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [error, nextCursor, visible.length]);
+
+  useEffect(() => () => request.current?.abort(), []);
+
+  const changeFilter = useCallback(
+    (next: FeedFilter) => {
+      if (sameFilter(next, filter)) return;
+      request.current?.abort();
+      request.current = null;
+      setFilter(next);
+      setItems([]);
+      setNextCursor(0);
+      setError(null);
+      setLoading(false);
+      topRef.current?.scrollIntoView({ block: "start" });
+    },
+    [filter],
+  );
+
+  const selectTopic = useCallback((topic: string | null) => changeFilter({ ...filter, topic }), [changeFilter, filter]);
+
+  const exhausted = nextCursor === null && !loading;
+  const filtered = !sameFilter(filter, EMPTY_FILTER);
+
+  return (
+    <div className="flex min-h-full flex-col">
+      <div ref={topRef} />
+      <StoriesRow topics={topics} active={filter.topic} onSelect={selectTopic} />
+
+      <div role="tablist" aria-label="Post types" className="flex gap-1 overflow-x-auto border-b-2 border-black bg-plat px-3 pt-2 no-scrollbar">
+        {tabs.map((tab) => {
+          const next = { ...tab.filter, topic: filter.topic };
+          const selected = sameFilter(next, filter);
+          return (
+            <button
+              key={tab.label}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => changeFilter(next)}
+              className="mac-tab -mb-[2px]"
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mac-dither flex flex-1 flex-col gap-6 bg-[#e9e9e9] px-3 py-5 sm:px-6">
+        {filter.topic && (
+          <div className="mac-card flex items-center justify-between gap-3 bg-mac-note px-3 py-2">
+            <p className="font-pixel text-[15px] font-semibold">Showing #{topicLabel(filter.topic)}</p>
+            <button type="button" className="mac-btn !py-0.5 !text-[13px]" onClick={() => selectTopic(null)}>
+              Clear
+            </button>
+          </div>
+        )}
+
+        {visible.map((item) => (
+          <PostCard key={item.id} item={item} onTopic={selectTopic} />
+        ))}
+
+        <div ref={sentinelRef} aria-hidden="true" />
+
+        {loading && (
+          <div className="mac-card mx-auto flex w-full max-w-[280px] flex-col items-center gap-3 px-5 py-4" role="status">
+            <p className="font-pixel text-[15px] font-semibold">Fetching posts</p>
+            <div className="mac-progress w-full" />
+          </div>
+        )}
+
+        {error && !loading && (
+          <div className="mac-card flex flex-col gap-3 p-4" role="alert">
+            <p className="font-pixel text-[17px] font-bold">Could not load the feed</p>
+            <p className="text-[13px] text-mute">{error}</p>
+            <button type="button" className="mac-btn mac-btn-default w-fit" onClick={() => void loadMore()}>
+              Try again
+            </button>
+          </div>
+        )}
+
+        {exhausted && !error && (
+          <div className="mac-card flex flex-col items-center gap-3 p-5 text-center">
+            <span className="mac-rainbow-v block h-6 w-7 border-2 border-black" aria-hidden="true" />
+            <p className="font-pixel text-[17px] font-bold">
+              {visible.length === 0 ? "Nothing here yet" : "You are all caught up"}
+            </p>
+            <p className="text-[13px] text-mute">
+              {visible.length === 0 && filtered
+                ? "No posts match this view right now. Try another topic or tab."
+                : "That is everything in your feed for now."}
+            </p>
+            <div className="flex gap-3">
+              {filtered && (
+                <button type="button" className="mac-btn" onClick={() => changeFilter(EMPTY_FILTER)}>
+                  Show everything
+                </button>
+              )}
+              {visible.length > 0 && (
+                <button
+                  type="button"
+                  className="mac-btn"
+                  onClick={() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                >
+                  Back to top
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
