@@ -43,7 +43,7 @@ export function applyFeedFilter(items: FeedItem[], filter: FeedFilter): FeedItem
   return items.filter(
     (item) =>
       (types.size === 0 || types.has(item.sourceType)) &&
-      (!filter.videoOnly || item.explainer !== null) &&
+      (!filter.videoOnly || item.explainer !== null || item.reel !== null) &&
       (filter.topic === null || item.topics.includes(filter.topic)),
   );
 }

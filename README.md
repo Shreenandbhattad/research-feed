@@ -27,6 +27,11 @@ What works today:
   topics. Tabs switch between all posts and videos. The fields are mixed evenly in the feed.
 - **Reels.** A full-screen vertical video feed with swipe, tap to pause, hold for 2x speed,
   captions, sideways mode, and like and save on the side rail.
+- **Generated reels.** Papers without a video can get an animated reel made from their abstract:
+  a title card, then the question, how they did it, what they found, the catch and why it matters.
+  Each scene is a Mac window with a "Show source" button that shows the exact sentence it came from,
+  and the browser reads it aloud when sound is on. For now the top `REELS_PER_FIELD` papers in each
+  field get one.
 - **Saved.** A grid of everything you saved or liked. The library is stored in the browser for now.
 - **Settings.** Desktop pictures, library controls, and an About section with a Founders page.
 - **Original first.** Every item links to its original source. Papers with an arXiv ID link to
@@ -76,6 +81,15 @@ request per catalog rebuild. Papers link to their DOI, and journal articles are 
 reviewed. The catalog takes one item from each source and field in turn, so no single field fills
 the feed, and removes duplicates by id and canonical URL. If one source fails, the others are
 still served.
+
+Generated reels are built in three steps. A rule-based writer (`src/lib/reel/rules.ts`) picks the
+abstract sentences that state the question, method, result, caveat and takeaway, using cue phrases
+such as "we study", "we exploit" and "we find", and pulls out the key figure. It only shortens
+sentences by dropping citations, asides and trailing side clauses, so every scene stays a quote. A
+checker (`src/lib/reel/verify.ts`) then drops any scene whose evidence is not in the abstract, whose
+numbers do not appear in its evidence, or (for rule scripts) whose text is not taken word for word
+from its evidence. The player (`src/components/reel/GeneratedReel.tsx`) animates the scenes in the
+browser. A Claude writer can later produce the same script format and go through the same checker.
 
 The alphaXiv source works like this:
 
@@ -189,6 +203,7 @@ Every variable is optional. See [`.env.example`](.env.example).
 | `ALPHAXIV_BASE_URL` | `https://www.alphaxiv.org`        | Where `/abs/<id>` pages are read from (MCP fallback) |
 | `HOT_FEED_LIMIT`    | `60`                              | Papers the MCP fallback reads (1 to 200) |
 | `CACHE_TTL_SECONDS` | `1800`                            | How long the server keeps the built catalog. alphaXiv feed pages can be up to about 5 MB each |
+| `REELS_PER_FIELD`   | `3`                               | How many of the top papers in each OpenAlex field get a generated reel (0 to 100) |
 | `OPENALEX_FIELDS`   | `finance,economics,politics,psychology,history` | Academic fields read from OpenAlex, in order, or `none` to turn OpenAlex off |
 | `OPENALEX_PER_FIELD`| `30`                              | Papers per field (1 to 100) |
 | `OPENALEX_DAYS`     | `120`                             | How far back to look for new papers (7 to 730 days) |

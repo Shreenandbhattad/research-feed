@@ -21,6 +21,7 @@ describe("getFeedPage (all sources)", () => {
     vi.stubEnv("FEED_MAX_PAGES", "1");
     vi.stubEnv("OPENALEX_FIELDS", "finance,history");
     vi.stubEnv("OPENALEX_API_KEY", "secret-key");
+    vi.stubEnv("REELS_PER_FIELD", "1");
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
   });
 
@@ -45,6 +46,13 @@ describe("getFeedPage (all sources)", () => {
     expect(page.providers).toEqual(["alphaxiv", "openalex"]);
     expect(page.topics[0]).toEqual({ name: "Finance", count: 2 });
     expect(page.topics.some((topic) => topic.name === "History")).toBe(false);
+
+    const reels = await getFeedPage(0, 10, { sourceTypes: [], videoOnly: true, topic: null });
+    expect(reels.items.map((item) => [item.id, item.reel?.generator ?? "video"])).toEqual([
+      ["openalex:W1825609847", "rules"],
+      ["alphaxiv:2611.24778", "video"],
+      ["alphaxiv:2611.glm-5", "video"],
+    ]);
 
     const finance = await getFeedPage(0, 10, { sourceTypes: [], videoOnly: false, topic: "Finance" });
     expect(finance.items.map((item) => item.id)).toEqual(["openalex:W1825609847", "openalex:W3196334736"]);

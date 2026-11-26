@@ -194,7 +194,7 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
   const autoplayBlocked = useCallback(() => setMuted(true), []);
   const notify = useCallback((message: string) => setToast(message), []);
 
-  const activeHasVideo = items[activeIndex]?.explainer != null;
+  const activeHasVideo = items[activeIndex]?.explainer != null || items[activeIndex]?.reel != null;
   const exhausted = nextCursor === null && !loading;
   const showEndCard = items.length > 0 && exhausted;
   const isEmpty = items.length === 0 && exhausted && !error;

@@ -9,14 +9,35 @@ import { EyeIcon, SparkIcon } from "./icons";
 const VISIBLE_AUTHORS = 3;
 
 /** Bottom-left caption: rank, title, author tags, explainer badge and summary. */
-export function Overlay({ item, compact = false }: { item: FeedItem; compact?: boolean }) {
+type Props = {
+  item: FeedItem;
+  compact?: boolean;
+  collapsed?: boolean;
+  onExpand?: () => void;
+};
+
+export function Overlay({ item, compact = false, collapsed = false, onExpand }: Props) {
   const [showAllAuthors, setShowAllAuthors] = useState(false);
   const visible = compact ? 2 : VISIBLE_AUTHORS;
   const authors = showAllAuthors ? item.authors : item.authors.slice(0, visible);
   const hiddenAuthors = item.authors.length - visible;
 
+  if (collapsed) {
+    return (
+      <button
+        type="button"
+        onClick={onExpand}
+        aria-label={`Show details for ${item.title}`}
+        className="reel-collapse pointer-events-auto flex max-w-full items-center gap-2 border-2 border-black bg-white/90 px-2 py-1 text-left text-black shadow-[2px_2px_0_#000]"
+      >
+        <span className="min-w-0 truncate font-pixel text-[13px] font-bold">{item.title}</span>
+        <span className="flex-none font-pixel text-[12px] font-semibold underline">More</span>
+      </button>
+    );
+  }
+
   return (
-    <div className="pointer-events-auto flex flex-col gap-2 pr-2">
+    <div className="reel-collapse pointer-events-auto flex flex-col gap-2 pr-2">
       <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium">
         <span className="mac-chip font-bold">{SOURCE_TYPE_LABELS[item.sourceType]}</span>
         {item.whyRecommended && <span className="mac-chip bg-mac-yellow">{item.whyRecommended}</span>}

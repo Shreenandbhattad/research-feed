@@ -77,6 +77,7 @@ const envSchema = z.object({
     emptyToUndefined,
     z.coerce.number().int().min(0).max(86_400).default(1800),
   ),
+  REELS_PER_FIELD: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).max(100).default(3)),
   OPENALEX_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   OPENALEX_FIELDS: z.preprocess(emptyToUndefined, z.string().default(DEFAULT_FIELDS)),
   OPENALEX_PER_FIELD: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(100).default(30)),
@@ -94,6 +95,7 @@ export type AppConfig = {
   maxPages: number;
   hotFeedLimit: number;
   cacheTtlMs: number;
+  reelsPerField: number;
   openAlex: {
     apiKey: string | undefined;
     fields: Field[];
@@ -126,6 +128,7 @@ export function getConfig(): AppConfig {
     maxPages: env.FEED_MAX_PAGES,
     hotFeedLimit: env.HOT_FEED_LIMIT,
     cacheTtlMs: env.CACHE_TTL_SECONDS * 1000,
+    reelsPerField: env.REELS_PER_FIELD,
     openAlex: {
       apiKey: env.OPENALEX_API_KEY,
       fields: parseFields(env.OPENALEX_FIELDS),

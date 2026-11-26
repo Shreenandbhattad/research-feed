@@ -3,6 +3,8 @@ import { TtlCache } from "../alphaxiv/cache";
 import { loadAlphaxivCatalog } from "../alphaxiv/feed";
 import { getConfig, type AppConfig } from "../config";
 import { loadOpenAlexBuckets } from "../openalex/source";
+import { rulesReel } from "../reel/rules";
+import { verifyReel } from "../reel/verify";
 import { applyFeedFilter, sourceTypesIn } from "./filter";
 import { dedupeItems, interleave } from "./merge";
 import { topTopics } from "./topics";
@@ -20,6 +22,14 @@ const TOPIC_LIMIT = 16;
 
 let catalogCache: TtlCache<Catalog> | undefined;
 
+function withReel(item: FeedItem): FeedItem {
+  if (item.explainer || item.reel) return item;
+  const draft = rulesReel(item.summary);
+  if (!draft) return item;
+  const { script } = verifyReel(draft, item.summary);
+  return script ? { ...item, reel: script } : item;
+}
+
 async function loadCatalog(config: AppConfig): Promise<Catalog> {
   const [alphaxiv, openAlex] = await Promise.all([
     loadAlphaxivCatalog(config).then(
@@ -28,7 +38,9 @@ async function loadCatalog(config: AppConfig): Promise<Catalog> {
     ),
     loadOpenAlexBuckets(config),
   ]);
-  const fieldBuckets = openAlex.filter((bucket): bucket is FeedItem[] => bucket !== null);
+  const fieldBuckets = openAlex
+    .filter((bucket): bucket is FeedItem[] => bucket !== null)
+    .map((bucket) => bucket.map((item, index) => (index < config.reelsPerField ? withReel(item) : item)));
 
   if (!alphaxiv.catalog && fieldBuckets.length === 0) {
     throw alphaxiv.error instanceof Error ? alphaxiv.error : new Error("No source could be loaded");

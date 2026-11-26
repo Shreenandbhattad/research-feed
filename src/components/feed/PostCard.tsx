@@ -122,6 +122,17 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
       ) : (
         <div className="relative aspect-square border-b-2 border-black select-none" onClick={onCoverTap}>
           <Cover item={item} />
+          {item.reel && (
+            <Link
+              href={`/reels?start=${encodeURIComponent(item.id)}`}
+              onClick={(event) => event.stopPropagation()}
+              className="absolute top-5 right-3 flex items-center gap-1.5 rounded-[7px] border-2 border-black bg-white px-2.5 py-1 font-pixel text-[13px] font-bold shadow-[2px_2px_0_#000] hover:bg-mac-yellow active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+              aria-label={`Watch the reel for ${item.title}`}
+            >
+              <PlayIcon size={14} />
+              Watch reel
+            </Link>
+          )}
           {burst > 0 && (
             <span key={burst} aria-hidden="true" className="animate-pop pointer-events-none absolute top-1/2 left-1/2 text-mac-red">
               <HeartIcon filled size={104} strokeWidth={1.5} className="drop-shadow-[4px_4px_0_#000]" />

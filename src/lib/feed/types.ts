@@ -1,3 +1,5 @@
+import type { ReelScript } from "../reel/types";
+
 export const SOURCE_TYPES = ["paper", "article", "blog", "newsletter", "update"] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
@@ -73,6 +75,7 @@ export type FeedItem = {
   entities: string[];
   thumbnailUrl: string | null;
   explainer: VideoExplainer | null;
+  reel: ReelScript | null;
   storyIds: string[];
   whyRecommended: string | null;
   origin: Origin;

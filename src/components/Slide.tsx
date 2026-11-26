@@ -1,9 +1,10 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import type { FeedItem } from "@/lib/feed/types";
 import { ActionBar } from "./ActionBar";
 import { Overlay } from "./Overlay";
+import { GeneratedReel } from "./reel/GeneratedReel";
 import { VideoStage } from "./VideoStage";
 
 type Props = {
@@ -21,6 +22,8 @@ type Props = {
   onNotify: (message: string) => void;
 };
 
+const COLLAPSE_AFTER_MS = 5000;
+
 /** One full-screen feed entry: video stage plus TikTok-style overlays. */
 export const Slide = memo(function Slide({
   item,
@@ -35,29 +38,49 @@ export const Slide = memo(function Slide({
   onAutoplayBlocked,
   onNotify,
 }: Props) {
-  if (!item.explainer) return null;
+  const [collapsed, setCollapsed] = useState(false);
+  const [wasActive, setWasActive] = useState(active);
+  if (wasActive !== active) {
+    setWasActive(active);
+    setCollapsed(false);
+  }
+
+  useEffect(() => {
+    if (!active || collapsed) return;
+    const timer = setTimeout(() => setCollapsed(true), COLLAPSE_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [active, collapsed]);
+
+  const expand = useCallback(() => setCollapsed(false), []);
+
+  if (!item.explainer && !item.reel) return null;
+  const generated = !item.explainer;
 
   return (
     <>
-      <VideoStage
-        explainer={item.explainer}
-        title={item.title}
-        paperUrl={item.community?.url ?? item.canonicalUrl}
-        active={active}
-        preload={preload}
-        muted={muted}
-        captionsOn={captionsOn}
-        landscape={landscape}
-        onToggleMute={onToggleMute}
-        onToggleLandscape={onToggleLandscape}
-        onAutoplayBlocked={onAutoplayBlocked}
-      />
+      {item.explainer ? (
+        <VideoStage
+          explainer={item.explainer}
+          title={item.title}
+          paperUrl={item.community?.url ?? item.canonicalUrl}
+          active={active}
+          preload={preload}
+          muted={muted}
+          captionsOn={captionsOn}
+          landscape={landscape}
+          onToggleMute={onToggleMute}
+          onToggleLandscape={onToggleLandscape}
+          onAutoplayBlocked={onAutoplayBlocked}
+        />
+      ) : (
+        item.reel && <GeneratedReel item={item} script={item.reel} active={active} muted={muted} />
+      )}
 
       {/* Legibility gradient behind the overlays. */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-transparent ${
-          landscape ? "h-[40%]" : "h-[55%]"
+          collapsed ? "h-[22%]" : landscape || generated ? "h-[40%]" : "h-[55%]"
         }`}
       />
 
@@ -67,7 +90,7 @@ export const Slide = memo(function Slide({
         }`}
       >
         <div className={`min-w-0 flex-1 ${landscape ? "max-w-[60%]" : ""}`}>
-          <Overlay item={item} compact={landscape} />
+          <Overlay item={item} compact={landscape || generated} collapsed={collapsed} onExpand={expand} />
         </div>
         <div className="ml-auto shrink-0 pb-1">
           <ActionBar

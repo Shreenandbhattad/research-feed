@@ -29,7 +29,7 @@ type Tab = { label: string; filter: Omit<FeedFilter, "topic"> };
 function tabsFor(sourceTypes: SourceType[]): Tab[] {
   const tabs: Tab[] = [
     { label: "All posts", filter: EMPTY_FILTER },
-    { label: "Videos", filter: VIDEO_FILTER },
+    { label: "Reels", filter: VIDEO_FILTER },
   ];
   if (sourceTypes.length > 1) {
     for (const type of sourceTypes) {

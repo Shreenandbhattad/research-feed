@@ -54,6 +54,13 @@ describe("library state", () => {
     expect(parseLibrary(JSON.stringify({ liked: 4 }))).toEqual(EMPTY_LIBRARY);
   });
 
+  it("keeps items saved before reels existed", () => {
+    const old: Record<string, unknown> = { ...A };
+    delete old.reel;
+    const raw = JSON.stringify({ liked: { a: old }, saved: {}, hidden: [] });
+    expect(parseLibrary(raw).liked.a).toEqual(A);
+  });
+
   it("drops stored items that no longer match the item shape", () => {
     const raw = JSON.stringify({ liked: { a: A, x: { id: "x" } }, saved: {}, hidden: ["z"] });
     expect(parseLibrary(raw)).toEqual({ liked: { a: A }, saved: {}, hidden: ["z"] });
