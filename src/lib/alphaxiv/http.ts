@@ -22,6 +22,24 @@ type FetchTextOptions = {
   revalidateSeconds?: number | null;
 };
 
+export function redact(url: string): string {
+  try {
+    const parsed = new URL(url);
+    if (parsed.searchParams.has("api_key")) parsed.searchParams.set("api_key", "REDACTED");
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return "The upstream server";
+  }
+}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -51,9 +69,9 @@ export async function fetchText(
       if (response.ok) return await response.text();
       const retryable = response.status === 429 || response.status >= 500;
       lastError = new UpstreamError(
-        `alphaXiv responded ${response.status} for ${url}`,
+        `${hostOf(url)} responded ${response.status} for ${redact(url)}`,
         response.status,
-        url,
+        redact(url),
       );
       if (!retryable) break;
     } catch (error) {
@@ -63,9 +81,9 @@ export async function fetchText(
   }
   if (lastError instanceof UpstreamError) throw lastError;
   throw new UpstreamError(
-    `Could not reach ${url}: ${lastError instanceof Error ? lastError.message : String(lastError)}`,
+    `Could not reach ${redact(url)}: ${lastError instanceof Error ? lastError.message : String(lastError)}`,
     null,
-    url,
+    redact(url),
   );
 }
 
@@ -79,7 +97,7 @@ export async function fetchJson(
   try {
     return JSON.parse(text);
   } catch {
-    throw new UpstreamError(`alphaXiv returned invalid JSON for ${url}`, null, url);
+    throw new UpstreamError(`${hostOf(url)} returned invalid JSON for ${redact(url)}`, null, redact(url));
   }
 }
 

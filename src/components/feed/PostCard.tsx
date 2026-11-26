@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { memo, useCallback, useRef, useState } from "react";
 import { libraryActions, useLibrary } from "@/lib/client/library";
-import { topicLabel } from "@/lib/feed/topics";
+import { isBroadTopic, topicLabel } from "@/lib/feed/topics";
 import { SOURCE_STATUS_LABELS, type FeedItem } from "@/lib/feed/types";
 import { formatCount, formatDate } from "@/lib/format";
 import { initials, pickColor } from "@/lib/palette";
@@ -180,7 +180,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
           {item.whyRecommended && <span className="mac-chip bg-mac-yellow">{item.whyRecommended}</span>}
           <span className="mac-chip">{SOURCE_STATUS_LABELS[item.sourceStatus]}</span>
           {item.topics
-            .filter((topic) => topic.includes(".") || topic.includes("-"))
+            .filter((topic) => !isBroadTopic(topic))
             .slice(0, VISIBLE_TOPICS)
             .map((topic) => (
               <button

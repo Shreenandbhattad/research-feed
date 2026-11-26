@@ -6,7 +6,6 @@ const BROAD_TOPICS = new Set([
   "Physics",
   "Statistics",
   "Biology",
-  "Economics",
   "Electrical Engineering and Systems Science",
   "Quantitative Biology",
   "Quantitative Finance",
@@ -44,18 +43,28 @@ const CATEGORY_NAMES: Record<string, string> = {
   "stat.ML": "Stat ML",
 };
 
-export function topTopics(items: FeedItem[], limit: number): TopicCount[] {
+export function isBroadTopic(topic: string): boolean {
+  return BROAD_TOPICS.has(topic);
+}
+
+export function topTopics(items: FeedItem[], limit: number, pinned: string[] = []): TopicCount[] {
+  const pinnedSet = new Set(pinned);
   const counts = new Map<string, number>();
   for (const item of items) {
     for (const topic of new Set(item.topics)) {
-      if (BROAD_TOPICS.has(topic)) continue;
+      if (BROAD_TOPICS.has(topic) && !pinnedSet.has(topic)) continue;
       counts.set(topic, (counts.get(topic) ?? 0) + 1);
     }
   }
-  return [...counts]
+  const first = pinned.flatMap((name) => {
+    const count = counts.get(name);
+    return count ? [{ name, count }] : [];
+  });
+  const rest = [...counts]
+    .filter(([name]) => !pinnedSet.has(name))
     .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, limit);
+    .sort((a, b) => b.count - a.count);
+  return [...first, ...rest].slice(0, limit);
 }
 
 export function topicLabel(topic: string): string {

@@ -8,6 +8,18 @@ export function hashString(value: string): number {
   return hash;
 }
 
+const FIELD_COLORS: Record<string, string> = {
+  Finance: "#3cc45a",
+  Economics: "#ffd12a",
+  Politics: "#ff3b30",
+  Psychology: "#9b6bff",
+  History: "#ff8a1f",
+};
+
+export function coverColor(provider: string, label: string, id: string): string {
+  return (provider === "openalex" && FIELD_COLORS[label]) || pickColor(id);
+}
+
 export function pickColor(seed: string, offset = 0): string {
   return PALETTE[(hashString(seed) + offset) % PALETTE.length]!;
 }

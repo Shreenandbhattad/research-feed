@@ -1,10 +1,7 @@
 import "server-only";
-import { getConfig, type AppConfig } from "../config";
-import { applyFeedFilter, sourceTypesIn } from "../feed/filter";
-import { topTopics } from "../feed/topics";
-import { EMPTY_FILTER, type FeedFilter, type FeedItem, type FeedPage } from "../feed/types";
+import type { AppConfig } from "../config";
+import type { FeedItem } from "../feed/types";
 import { toPlainText } from "../format";
-import { TtlCache } from "./cache";
 import { buildFeedUrl, feedPaperToItem, parseFeedResponse } from "./feed-api";
 import { fetchJson, fetchText, mapWithConcurrency, UpstreamError } from "./http";
 import { alphaxivPaperToItem } from "./item";
@@ -12,11 +9,11 @@ import { fetchHotFeedViaMcp } from "./mcp";
 import { parsePaperPage } from "./paper-page";
 import type { Collection, HotCandidate } from "./types";
 
-type Catalog = { items: FeedItem[]; scanned: number; source: FeedPage["source"] };
+export type AlphaxivCatalog = { items: FeedItem[]; scanned: number; source: "feed-api" | "mcp" };
+
+type Catalog = AlphaxivCatalog;
 
 const PAPER_PAGE_CONCURRENCY = 6;
-
-let catalogCache: TtlCache<Catalog> | undefined;
 
 const FEED_PAGE_CONCURRENCY = 4;
 
@@ -141,7 +138,7 @@ async function loadPaperItem(
   }
 }
 
-async function loadCatalog(config: AppConfig): Promise<Catalog> {
+export async function loadAlphaxivCatalog(config: AppConfig): Promise<Catalog> {
   if (config.feedSource === "mcp") return loadFromMcp(config);
   if (config.feedSource === "feed-api" || !config.apiKey) return loadFromFeedApi(config);
   try {
@@ -154,51 +151,4 @@ async function loadCatalog(config: AppConfig): Promise<Catalog> {
     );
     return loadFromMcp(config);
   }
-}
-
-/**
- * Returns one page of the feed. The full list of explainers is small (tens of
- * videos), so it is built once per cache period and paged in memory; `cursor`
- * is an index into it.
- */
-export async function getFeedPage(
-  cursor = 0,
-  limit = 5,
-  filter: FeedFilter = EMPTY_FILTER,
-): Promise<FeedPage> {
-  const catalog = await getCatalog();
-  return pageOf(catalog, applyFeedFilter(catalog.items, filter), cursor, limit);
-}
-
-export async function getFeedPageAt(
-  id: string,
-  limit = 5,
-  filter: FeedFilter = EMPTY_FILTER,
-): Promise<FeedPage> {
-  const catalog = await getCatalog();
-  const items = applyFeedFilter(catalog.items, filter);
-  const index = items.findIndex((item) => item.id === id);
-  return pageOf(catalog, items, Math.max(0, index), limit);
-}
-
-const TOPIC_LIMIT = 12;
-
-function getCatalog(): Promise<Catalog> {
-  const config = getConfig();
-  catalogCache ??= new TtlCache<Catalog>(config.cacheTtlMs, 2);
-  return catalogCache.get("catalog", () => loadCatalog(config));
-}
-
-function pageOf(catalog: Catalog, items: FeedItem[], cursor: number, limit: number): FeedPage {
-  const start = Math.max(0, cursor);
-  const end = start + limit;
-  return {
-    items: items.slice(start, end),
-    nextCursor: end < items.length ? end : null,
-    scanned: catalog.scanned,
-    total: items.length,
-    sourceTypes: sourceTypesIn(catalog.items),
-    topics: topTopics(catalog.items, TOPIC_LIMIT),
-    source: catalog.source,
-  };
 }

@@ -1,6 +1,6 @@
 import { Desktop } from "@/components/desktop/Desktop";
 import { HomeFeed } from "@/components/feed/HomeFeed";
-import { getFeedPage } from "@/lib/alphaxiv/feed";
+import { getFeedPage } from "@/lib/feed/catalog";
 import type { FeedPage } from "@/lib/feed/types";
 
 // The feed is read from alphaXiv at request time (with an in-memory cache),

@@ -10,8 +10,9 @@ are the base this project builds on.
 
 ## Status
 
-Early. The feed has one source so far, alphaXiv, and a general item model that other sources
-will plug into.
+Early. The feed has two sources: alphaXiv for computer science and AI papers (with video
+explainers), and OpenAlex for recent journal research in finance, economics, politics, psychology
+and history. Both are converted into one general item model that later sources will plug into.
 
 The app looks like a classic Macintosh desktop: a menu bar, Platinum windows with pinstripe title
 bars, a colourful dock and changeable desktop pictures.
@@ -21,8 +22,9 @@ What works today:
 - **For You.** An Instagram-style feed of post cards. Papers with a video show their poster and
   open in Reels. Papers without one get a generated pixel cover. Each card has like, discuss,
   share, save and hide, and double tapping a cover likes it.
-- **Topic stories.** A row of topic bubbles at the top filters the feed to one topic, built from
-  the most common topics in the catalog. Tabs switch between all posts and videos.
+- **Fields and topics.** A row of bubbles at the top filters the feed. The academic fields come
+  first (Finance, Economics, Politics, Psychology, History, Computer Science), then the most common
+  topics. Tabs switch between all posts and videos. The fields are mixed evenly in the feed.
 - **Reels.** A full-screen vertical video feed with swipe, tap to pause, hold for 2x speed,
   captions, sideways mode, and like and save on the side rail.
 - **Saved.** A grid of everything you saved or liked. The library is stored in the browser for now.
@@ -54,7 +56,7 @@ Public comments, follower counts, native apps and payments are out of scope for 
 | ---------- | ------------------------------------------------------------------------ |
 | Framework  | Next.js 16 (App Router, React 19, TypeScript, strict mode)               |
 | Styling    | Tailwind CSS v4                                                          |
-| Data       | alphaXiv's public feed API, with alphaXiv MCP (`get_hot_feed`) as a fallback |
+| Data       | alphaXiv's public feed API (MCP `get_hot_feed` as a fallback) and the OpenAlex works API |
 | Validation | zod, for environment variables, query parameters and upstream payloads   |
 | Tests      | Vitest, run against fixtures modelled on real alphaXiv responses          |
 
@@ -66,6 +68,14 @@ Every source is converted into the same `FeedItem` shape, defined in
 `topics` and `whyRecommended`. `explainer` (a video) and `community` (likes, views and a
 discussion link on the source's own site) are optional. `entities` and `storyIds` are in place for
 story tracking and are empty for now.
+
+The OpenAlex source asks for the most cited papers published in the last `OPENALEX_DAYS` days in
+each field, limited to English articles with an abstract from core journals (the CWTS list of
+established, international journals). That filter keeps out low-quality outlets. Each field is one
+request per catalog rebuild. Papers link to their DOI, and journal articles are labelled peer
+reviewed. The catalog takes one item from each source and field in turn, so no single field fills
+the feed, and removes duplicates by id and canonical URL. If one source fails, the others are
+still served.
 
 The alphaXiv source works like this:
 
@@ -120,6 +130,9 @@ src/
       filter.ts               parse and apply feed filters
       topics.ts               top topics and readable topic names
       schema.ts               zod schema for stored items
+      catalog.ts              loads every source, mixes them and serves feed pages
+      merge.ts                round-robin mixing and de-duplication
+    openalex/                 OpenAlex fields, works query and parser, and loader
     library/state.ts          likes, saves and hidden items as pure functions
     client/                   browser stores for the library and wallpaper, and the API client
     palette.ts                colours, initials and generated cover blocks
@@ -176,6 +189,10 @@ Every variable is optional. See [`.env.example`](.env.example).
 | `ALPHAXIV_BASE_URL` | `https://www.alphaxiv.org`        | Where `/abs/<id>` pages are read from (MCP fallback) |
 | `HOT_FEED_LIMIT`    | `60`                              | Papers the MCP fallback reads (1 to 200) |
 | `CACHE_TTL_SECONDS` | `1800`                            | How long the server keeps the built catalog. alphaXiv feed pages can be up to about 5 MB each |
+| `OPENALEX_FIELDS`   | `finance,economics,politics,psychology,history` | Academic fields read from OpenAlex, in order, or `none` to turn OpenAlex off |
+| `OPENALEX_PER_FIELD`| `30`                              | Papers per field (1 to 100) |
+| `OPENALEX_DAYS`     | `120`                             | How far back to look for new papers (7 to 730 days) |
+| `OPENALEX_API_KEY`  | none                              | Free OpenAlex key from openalex.org/settings/api. Without it, requests share a small daily budget per IP address. Server only |
 
 ### MCP fallback (optional)
 

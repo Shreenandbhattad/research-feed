@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Wallpaper } from "@/components/desktop/Wallpaper";
 import { Feed } from "@/components/Feed";
-import { getFeedPage, getFeedPageAt } from "@/lib/alphaxiv/feed";
+import { getFeedPage, getFeedPageAt } from "@/lib/feed/catalog";
 import { VIDEO_FILTER, type FeedPage } from "@/lib/feed/types";
 
 export const dynamic = "force-dynamic";

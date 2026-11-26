@@ -1,6 +1,6 @@
-import { topicLabel } from "@/lib/feed/topics";
+import { isBroadTopic, topicLabel } from "@/lib/feed/topics";
 import { SOURCE_TYPE_LABELS, type FeedItem } from "@/lib/feed/types";
-import { pickColor, pixelBlocks } from "@/lib/palette";
+import { coverColor, pixelBlocks } from "@/lib/palette";
 
 type Props = {
   item: FeedItem;
@@ -9,10 +9,10 @@ type Props = {
 
 export function Cover({ item, compact = false }: Props) {
   const blocks = pixelBlocks(item.id, compact ? 3 : 6);
-  const topic = item.topics.find((name) => name.includes(".") || name.includes("-")) ?? item.topics[0];
+  const topic = item.topics.find((name) => !isBroadTopic(name));
 
   return (
-    <div className="relative h-full w-full overflow-hidden" style={{ backgroundColor: pickColor(item.id) }}>
+    <div className="relative h-full w-full overflow-hidden" style={{ backgroundColor: coverColor(item.origin.provider, item.origin.label, item.id) }}>
       {blocks.map((block, index) => (
         <span
           key={index}

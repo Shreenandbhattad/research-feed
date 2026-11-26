@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getFeedPage } from "@/lib/alphaxiv/feed";
+import { getFeedPage } from "@/lib/feed/catalog";
 import { UpstreamError } from "@/lib/alphaxiv/http";
 import { parseFeedFilter } from "@/lib/feed/filter";
 import { SOURCE_TYPES } from "@/lib/feed/types";

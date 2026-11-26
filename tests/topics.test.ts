@@ -18,6 +18,19 @@ describe("topTopics", () => {
     expect(topTopics(items, 1)).toEqual([{ name: "cs.LG", count: 3 }]);
   });
 
+  it("puts pinned topics first, even broad ones, and only when present", () => {
+    const items = [
+      makeItem("a", { topics: ["Computer Science", "cs.LG"] }),
+      makeItem("b", { topics: ["cs.LG"] }),
+      makeItem("c", { topics: ["Finance"] }),
+    ];
+    expect(topTopics(items, 10, ["Finance", "History", "Computer Science"])).toEqual([
+      { name: "Finance", count: 1 },
+      { name: "Computer Science", count: 1 },
+      { name: "cs.LG", count: 2 },
+    ]);
+  });
+
   it("counts a topic once per item", () => {
     expect(topTopics([makeItem("a", { topics: ["cs.LG", "cs.LG"] })], 5)).toEqual([{ name: "cs.LG", count: 1 }]);
   });

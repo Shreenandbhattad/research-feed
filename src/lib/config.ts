@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import type { Collection } from "./alphaxiv/types";
+import { DEFAULT_FIELDS, parseFields, type Field } from "./openalex/fields";
 
 const SORT_LABELS: Record<string, string> = {
   Hot: "Hot",
@@ -76,6 +77,10 @@ const envSchema = z.object({
     emptyToUndefined,
     z.coerce.number().int().min(0).max(86_400).default(1800),
   ),
+  OPENALEX_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  OPENALEX_FIELDS: z.preprocess(emptyToUndefined, z.string().default(DEFAULT_FIELDS)),
+  OPENALEX_PER_FIELD: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(100).default(30)),
+  OPENALEX_DAYS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(7).max(730).default(120)),
 });
 
 export type AppConfig = {
@@ -89,6 +94,12 @@ export type AppConfig = {
   maxPages: number;
   hotFeedLimit: number;
   cacheTtlMs: number;
+  openAlex: {
+    apiKey: string | undefined;
+    fields: Field[];
+    perField: number;
+    days: number;
+  };
 };
 
 let cached: AppConfig | undefined;
@@ -115,6 +126,12 @@ export function getConfig(): AppConfig {
     maxPages: env.FEED_MAX_PAGES,
     hotFeedLimit: env.HOT_FEED_LIMIT,
     cacheTtlMs: env.CACHE_TTL_SECONDS * 1000,
+    openAlex: {
+      apiKey: env.OPENALEX_API_KEY,
+      fields: parseFields(env.OPENALEX_FIELDS),
+      perField: env.OPENALEX_PER_FIELD,
+      days: env.OPENALEX_DAYS,
+    },
   };
   return cached;
 }

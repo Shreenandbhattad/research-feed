@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initials, PALETTE, pickColor, pixelBlocks } from "@/lib/palette";
+import { coverColor, initials, PALETTE, pickColor, pixelBlocks } from "@/lib/palette";
 
 describe("palette helpers", () => {
   it("picks the same palette colour for the same seed", () => {
@@ -24,5 +24,13 @@ describe("palette helpers", () => {
     expect(initials("Yann LeCun")).toBe("YL");
     expect(initials("arXiv")).toBe("AR");
     expect(initials("  ")).toBe("?");
+  });
+});
+
+describe("coverColor", () => {
+  it("gives each OpenAlex field its own colour and falls back to the id", () => {
+    expect(coverColor("openalex", "Finance", "x")).not.toBe(coverColor("openalex", "History", "x"));
+    expect(coverColor("openalex", "Finance", "a")).toBe(coverColor("openalex", "Finance", "b"));
+    expect(coverColor("alphaxiv", "Hot", "alphaxiv:1")).toBe(pickColor("alphaxiv:1"));
   });
 });

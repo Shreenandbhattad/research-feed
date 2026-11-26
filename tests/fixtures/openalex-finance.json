@@ -1,0 +1,1017 @@
+{
+ "results": [
+  {
+   "id": "https://openalex.org/W1825609847",
+   "doi": "https://doi.org/10.1111/fima.70074",
+   "title": "A Century of Stock Market Liquidity and Trading Costs",
+   "publication_date": "2026-10-27",
+   "type": "article",
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5103117433",
+      "display_name": "Charles M. Jones",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-3376-4755",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-3376-4755"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I78577930",
+       "display_name": "Columbia University",
+       "ror": "https://ror.org/00hj8s172",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I78577930"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "Charles M. Jones",
+     "raw_affiliation_strings": [
+      "Columbia Business School Columbia University  New York New York USA",
+      "Columbia University"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Columbia Business School Columbia University  New York New York USA",
+       "institution_ids": [
+        "https://openalex.org/I78577930"
+       ]
+      },
+      {
+       "raw_affiliation_string": "Columbia University",
+       "institution_ids": [
+        "https://openalex.org/I78577930"
+       ]
+      }
+     ]
+    }
+   ],
+   "primary_location": {
+    "id": "doi:10.1111/fima.70074",
+    "doi": "https://doi.org/10.1111/fima.70074",
+    "is_oa": true,
+    "landing_page_url": "https://doi.org/10.1111/fima.70074",
+    "pdf_url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1111/fima.70074",
+    "source": {
+     "id": "https://openalex.org/S157946625",
+     "display_name": "Financial Management",
+     "issn_l": "0046-3892",
+     "issn": [
+      "0046-3892",
+      "1755-053X"
+     ],
+     "is_oa": false,
+     "is_in_doaj": false,
+     "is_core": true,
+     "listed_in": [
+      "abdc-a-star",
+      "anvur-class-a",
+      "anvur-scientific",
+      "cwts-core",
+      "erih-plus",
+      "fnege-2",
+      "jufo-2",
+      "norway-2",
+      "poland-100",
+      "russia-white-list-1",
+      "vabb-shw"
+     ],
+     "host_organization": "https://openalex.org/P4310320595",
+     "host_organization_name": "Wiley",
+     "host_organization_lineage": [
+      "https://openalex.org/P4310320595"
+     ],
+     "host_organization_lineage_names": [
+      "Wiley"
+     ],
+     "type": "journal"
+    },
+    "license": null,
+    "license_id": null,
+    "version": "publishedVersion",
+    "is_accepted": true,
+    "is_published": true,
+    "raw_source_name": "Financial Management",
+    "raw_type": "journal-article"
+   },
+   "primary_topic": {
+    "id": "https://openalex.org/T10047",
+    "display_name": "Financial Markets and Investment Strategies",
+    "score": 1.0,
+    "subfield": {
+     "id": "https://openalex.org/subfields/2003",
+     "display_name": "Finance"
+    },
+    "field": {
+     "id": "https://openalex.org/fields/20",
+     "display_name": "Economics, Econometrics and Finance"
+    },
+    "domain": {
+     "id": "https://openalex.org/domains/2",
+     "display_name": "Social Sciences"
+    }
+   },
+   "abstract_inverted_index": {
+    "I": [
+     0,
+     78,
+     98
+    ],
+    "assemble": [
+     1
+    ],
+    "and": [
+     2,
+     19,
+     42,
+     55,
+     61,
+     106,
+     123
+    ],
+    "examine": [
+     3
+    ],
+    "an": [
+     4
+    ],
+    "annual": [
+     5,
+     47
+    ],
+    "time": [
+     6
+    ],
+    "series": [
+     7
+    ],
+    "of": [
+     8,
+     35,
+     40,
+     53,
+     72,
+     140
+    ],
+    "bid\u2013ask": [
+     9
+    ],
+    "spreads": [
+     10
+    ],
+    "on": [
+     11
+    ],
+    "Dow": [
+     12
+    ],
+    "Jones": [
+     13
+    ],
+    "stocks": [
+     14,
+     26
+    ],
+    "from": [
+     15
+    ],
+    "1900": [
+     16
+    ],
+    "to": [
+     17
+    ],
+    "2000": [
+     18
+    ],
+    "average": [
+     20
+    ],
+    "commission": [
+     21
+    ],
+    "rates": [
+     22
+    ],
+    "for": [
+     23,
+     113
+    ],
+    "trading": [
+     24,
+     54
+    ],
+    "NYSE": [
+     25
+    ],
+    "since": [
+     27
+    ],
+    "1925.": [
+     28
+    ],
+    "Spreads": [
+     29
+    ],
+    "are": [
+     30
+    ],
+    "cyclical,": [
+     31
+    ],
+    "especially": [
+     32
+    ],
+    "during": [
+     33
+    ],
+    "periods": [
+     34
+    ],
+    "market": [
+     36,
+     143
+    ],
+    "turmoil.": [
+     37
+    ],
+    "The": [
+     38,
+     132
+    ],
+    "sum": [
+     39
+    ],
+    "half\u2010spreads": [
+     41
+    ],
+    "one\u2010way": [
+     43
+    ],
+    "commissions,": [
+     44
+    ],
+    "multiplied": [
+     45
+    ],
+    "by": [
+     46
+    ],
+    "turnover,": [
+     48
+    ],
+    "estimates": [
+     49
+    ],
+    "the": [
+     50,
+     73,
+     81,
+     95,
+     101,
+     129
+    ],
+    "aggregate": [
+     51,
+     135
+    ],
+    "cost": [
+     52,
+     103
+    ],
+    "drives": [
+     56
+    ],
+    "a": [
+     57,
+     69,
+     111,
+     138
+    ],
+    "wedge": [
+     58
+    ],
+    "between": [
+     59
+    ],
+    "gross": [
+     60,
+     82
+    ],
+    "net": [
+     62
+    ],
+    "equity": [
+     63,
+     75,
+     83
+    ],
+    "returns.": [
+     64,
+     144
+    ],
+    "This": [
+     65
+    ],
+    "difference": [
+     66
+    ],
+    "explains": [
+     67
+    ],
+    "only": [
+     68
+    ],
+    "small": [
+     70
+    ],
+    "part": [
+     71
+    ],
+    "observed": [
+     74
+    ],
+    "premium,": [
+     76
+    ],
+    "though": [
+     77
+    ],
+    "show": [
+     79
+    ],
+    "that": [
+     80,
+     100
+    ],
+    "premium": [
+     84
+    ],
+    "is": [
+     85,
+     137
+    ],
+    "perhaps": [
+     86
+    ],
+    "1%": [
+     87
+    ],
+    "lower": [
+     88
+    ],
+    "today": [
+     89
+    ],
+    "than": [
+     90
+    ],
+    "it": [
+     91
+    ],
+    "was": [
+     92
+    ],
+    "early": [
+     93
+    ],
+    "in": [
+     94
+    ],
+    "1900's.": [
+     96
+    ],
+    "Finally,": [
+     97
+    ],
+    "find": [
+     99
+    ],
+    "transaction": [
+     102
+    ],
+    "measures": [
+     104,
+     126
+    ],
+    "(spreads": [
+     105
+    ],
+    "turnover),": [
+     107
+    ],
+    "which": [
+     108
+    ],
+    "serve": [
+     109
+    ],
+    "as": [
+     110,
+     128
+    ],
+    "proxy": [
+     112
+    ],
+    "liquidity,": [
+     114
+    ],
+    "predict": [
+     115
+    ],
+    "stock": [
+     116,
+     142
+    ],
+    "returns": [
+     117
+    ],
+    "1": [
+     118
+    ],
+    "year": [
+     119
+    ],
+    "or": [
+     120
+    ],
+    "more": [
+     121
+    ],
+    "ahead": [
+     122
+    ],
+    "dominate": [
+     124
+    ],
+    "traditional": [
+     125
+    ],
+    "such": [
+     127
+    ],
+    "dividend": [
+     130
+    ],
+    "yield.": [
+     131
+    ],
+    "evidence": [
+     133
+    ],
+    "suggests": [
+     134
+    ],
+    "liquidity": [
+     136
+    ],
+    "determinant": [
+     139
+    ],
+    "expected": [
+     141
+    ]
+   },
+   "cited_by_count": 321
+  },
+  {
+   "id": "https://openalex.org/W3196334736",
+   "doi": "https://doi.org/10.1093/rfs/hhag078",
+   "title": "Carbon Emissions and the Bank-Lending Channel",
+   "publication_date": "2026-08-20",
+   "type": "article",
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5012056505",
+      "display_name": "Marcin T. Kacperczyk",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-8395-5325",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-8395-5325"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210140326",
+       "display_name": "Centre for Economic Policy Research",
+       "ror": "https://ror.org/04jzmdh37",
+       "country_code": "GB",
+       "type": "nonprofit",
+       "lineage": [
+        "https://openalex.org/I4210140326"
+       ]
+      },
+      {
+       "id": "https://openalex.org/I47508984",
+       "display_name": "Imperial College London",
+       "ror": "https://ror.org/041kmwe10",
+       "country_code": "GB",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I47508984"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "Marcin Kacperczyk",
+     "raw_affiliation_strings": [
+      "Imperial College London, UK, CEPR, and ECGI",
+      "Centre for Economic Policy Research (CEPR)",
+      "Imperial College London - Accounting, Finance, and Macroeconomics"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Imperial College London, UK, CEPR, and ECGI",
+       "institution_ids": [
+        "https://openalex.org/I4210140326",
+        "https://openalex.org/I47508984"
+       ]
+      },
+      {
+       "raw_affiliation_string": "Centre for Economic Policy Research (CEPR)",
+       "institution_ids": [
+        "https://openalex.org/I4210140326"
+       ]
+      },
+      {
+       "raw_affiliation_string": "Imperial College London - Accounting, Finance, and Macroeconomics",
+       "institution_ids": [
+        "https://openalex.org/I47508984"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5040742000",
+      "display_name": "Jos\u00e9\u2010Luis Peydr\u00f3",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-4542-7353",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-4542-7353"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I154032705",
+       "display_name": "Einaudi Institute for Economics and Finance",
+       "ror": "https://ror.org/04e874t64",
+       "country_code": "IT",
+       "type": "facility",
+       "lineage": [
+        "https://openalex.org/I154032705"
+       ]
+      },
+      {
+       "id": "https://openalex.org/I170486558",
+       "display_name": "Universitat Pompeu Fabra",
+       "ror": "https://ror.org/04n0g0b29",
+       "country_code": "ES",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I170486558"
+       ]
+      },
+      {
+       "id": "https://openalex.org/I4210140326",
+       "display_name": "Centre for Economic Policy Research",
+       "ror": "https://ror.org/04jzmdh37",
+       "country_code": "GB",
+       "type": "nonprofit",
+       "lineage": [
+        "https://openalex.org/I4210140326"
+       ]
+      },
+      {
+       "id": "https://openalex.org/I47508984",
+       "display_name": "Imperial College London",
+       "ror": "https://ror.org/041kmwe10",
+       "country_code": "GB",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I47508984"
+       ]
+      },
+      {
+       "id": "https://openalex.org/I56441308",
+       "display_name": "Libera Universit\u00e0 Internazionale degli Studi Sociali Guido Carli",
+       "ror": "https://ror.org/01q8b6q23",
+       "country_code": "IT",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I56441308"
+       ]
+      }
+     ],
+     "countries": [
+      "ES",
+      "GB",
+      "IT"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jos\u00e9-Luis Peydr\u00f3",
+     "raw_affiliation_strings": [
+      "Luiss University, Italy, EIEF, and CEPR",
+      "Centre for Economic Policy Research (CEPR)",
+      "Imperial College London",
+      "Universitat Pompeu Fabra - Faculty of Economic and Business Sciences"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Luiss University, Italy, EIEF, and CEPR",
+       "institution_ids": [
+        "https://openalex.org/I154032705",
+        "https://openalex.org/I56441308"
+       ]
+      },
+      {
+       "raw_affiliation_string": "Centre for Economic Policy Research (CEPR)",
+       "institution_ids": [
+        "https://openalex.org/I4210140326"
+       ]
+      },
+      {
+       "raw_affiliation_string": "Imperial College London",
+       "institution_ids": [
+        "https://openalex.org/I47508984"
+       ]
+      },
+      {
+       "raw_affiliation_string": "Universitat Pompeu Fabra - Faculty of Economic and Business Sciences",
+       "institution_ids": [
+        "https://openalex.org/I170486558"
+       ]
+      }
+     ]
+    }
+   ],
+   "primary_location": {
+    "id": "doi:10.1093/rfs/hhag078",
+    "doi": "https://doi.org/10.1093/rfs/hhag078",
+    "is_oa": true,
+    "landing_page_url": "https://doi.org/10.1093/rfs/hhag078",
+    "pdf_url": null,
+    "source": {
+     "id": "https://openalex.org/S170137484",
+     "display_name": "Review of Financial Studies",
+     "issn_l": "0893-9454",
+     "issn": [
+      "0893-9454",
+      "1465-7368"
+     ],
+     "is_oa": false,
+     "is_in_doaj": false,
+     "is_core": true,
+     "listed_in": [
+      "abdc-a-star",
+      "anvur-class-a",
+      "anvur-scientific",
+      "cwts-core",
+      "erih-plus",
+      "fnege-1-star",
+      "ft50",
+      "jufo-3",
+      "norway-2",
+      "poland-200",
+      "russia-white-list-1",
+      "utd24",
+      "vabb-shw"
+     ],
+     "host_organization": "https://openalex.org/P4310311648",
+     "host_organization_name": "Oxford University Press",
+     "host_organization_lineage": [
+      "https://openalex.org/P4310311648",
+      "https://openalex.org/P4310311647"
+     ],
+     "host_organization_lineage_names": [
+      "Oxford University Press",
+      "University of Oxford"
+     ],
+     "type": "journal"
+    },
+    "license": "cc-by",
+    "license_id": "https://openalex.org/licenses/cc-by",
+    "version": "publishedVersion",
+    "is_accepted": true,
+    "is_published": true,
+    "raw_source_name": "The Review of Financial Studies",
+    "raw_type": "journal-article"
+   },
+   "primary_topic": {
+    "id": "https://openalex.org/T13146",
+    "display_name": "Sustainable Finance and Green Bonds",
+    "score": 0.98580002784729,
+    "subfield": {
+     "id": "https://openalex.org/subfields/2003",
+     "display_name": "Finance"
+    },
+    "field": {
+     "id": "https://openalex.org/fields/20",
+     "display_name": "Economics, Econometrics and Finance"
+    },
+    "domain": {
+     "id": "https://openalex.org/domains/2",
+     "display_name": "Social Sciences"
+    }
+   },
+   "abstract_inverted_index": {
+    "We": [
+     0,
+     21
+    ],
+    "study": [
+     1
+    ],
+    "how": [
+     2
+    ],
+    "firm-level": [
+     3,
+     27
+    ],
+    "carbon": [
+     4
+    ],
+    "emissions": [
+     5,
+     45
+    ],
+    "affect": [
+     6
+    ],
+    "bank": [
+     7,
+     54
+    ],
+    "lending": [
+     8,
+     30,
+     58
+    ],
+    "and": [
+     9,
+     61,
+     84
+    ],
+    "real": [
+     10
+    ],
+    "outcomes": [
+     11
+    ],
+    "in": [
+     12,
+     91
+    ],
+    "a": [
+     13,
+     66
+    ],
+    "sample": [
+     14
+    ],
+    "of": [
+     15
+    ],
+    "global": [
+     16
+    ],
+    "firms": [
+     17,
+     79
+    ],
+    "with": [
+     18,
+     43,
+     98
+    ],
+    "syndicated": [
+     19
+    ],
+    "loans.": [
+     20
+    ],
+    "exploit": [
+     22
+    ],
+    "bank-level": [
+     23
+    ],
+    "climate": [
+     24
+    ],
+    "commitments": [
+     25
+    ],
+    "as": [
+     26
+    ],
+    "shocks": [
+     28
+    ],
+    "to": [
+     29,
+     37
+    ],
+    "relationships,": [
+     31
+    ],
+    "using": [
+     32
+    ],
+    "firms'": [
+     33
+    ],
+    "prior": [
+     34
+    ],
+    "credit": [
+     35,
+     39
+    ],
+    "exposures": [
+     36
+    ],
+    "identify": [
+     38
+    ],
+    "supply": [
+     40
+    ],
+    "effects.": [
+     41
+    ],
+    "Firms": [
+     42
+    ],
+    "higher": [
+     44
+    ],
+    "that": [
+     46
+    ],
+    "previously": [
+     47
+    ],
+    "borrowed": [
+     48
+    ],
+    "from": [
+     49,
+     57,
+     70
+    ],
+    "committed": [
+     50
+    ],
+    "banks": [
+     51
+    ],
+    "receive": [
+     52
+    ],
+    "less": [
+     53
+    ],
+    "credit.": [
+     55
+    ],
+    "Evidence": [
+     56
+    ],
+    "volumes,": [
+     59
+    ],
+    "prices,": [
+     60
+    ],
+    "within-firm-time": [
+     62
+    ],
+    "loan-level": [
+     63
+    ],
+    "data": [
+     64
+    ],
+    "indicates": [
+     65
+    ],
+    "supply-side": [
+     67
+    ],
+    "shift": [
+     68
+    ],
+    "away": [
+     69
+    ],
+    "high-emission": [
+     71
+    ],
+    "firms,": [
+     72
+    ],
+    "not": [
+     73
+    ],
+    "explained": [
+     74
+    ],
+    "by": [
+     75
+    ],
+    "borrower": [
+     76
+    ],
+    "risk.": [
+     77
+    ],
+    "Affected": [
+     78
+    ],
+    "reduce": [
+     80
+    ],
+    "debt,": [
+     81
+    ],
+    "leverage,": [
+     82
+    ],
+    "size,": [
+     83
+    ],
+    "investment,": [
+     85
+    ],
+    "yet": [
+     86
+    ],
+    "we": [
+     87
+    ],
+    "find": [
+     88
+    ],
+    "no": [
+     89
+    ],
+    "reduction": [
+     90
+    ],
+    "future": [
+     92
+    ],
+    "emissions,": [
+     93
+    ],
+    "instead": [
+     94
+    ],
+    "documenting": [
+     95
+    ],
+    "evidence": [
+     96
+    ],
+    "consistent": [
+     97
+    ],
+    "greenwashing.": [
+     99
+    ]
+   },
+   "cited_by_count": 108
+  },
+  {
+   "id": "https://openalex.org/W0",
+   "title": null
+  }
+ ],
+ "group_by": []
+}

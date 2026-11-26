@@ -104,5 +104,6 @@ export type FeedPage = {
   total: number;
   sourceTypes: SourceType[];
   topics: TopicCount[];
-  source: "feed-api" | "mcp";
+  source: "feed-api" | "mcp" | null;
+  providers: string[];
 };

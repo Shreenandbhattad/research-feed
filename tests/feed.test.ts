@@ -20,6 +20,7 @@ describe("getFeedPage (feed API)", () => {
     vi.stubEnv("FEED_PAGE_SIZE", "50");
     vi.stubEnv("FEED_MAX_PAGES", "2");
     vi.stubEnv("CACHE_TTL_SECONDS", "60");
+    vi.stubEnv("OPENALEX_FIELDS", "none");
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
   });
 
@@ -36,7 +37,7 @@ describe("getFeedPage (feed API)", () => {
       return respond(url);
     });
     vi.stubGlobal("fetch", fetchMock);
-    const { getFeedPage } = await import("@/lib/alphaxiv/feed");
+    const { getFeedPage } = await import("@/lib/feed/catalog");
 
     const page = await getFeedPage(0, 2);
     expect(page.source).toBe("feed-api");
@@ -61,14 +62,14 @@ describe("getFeedPage (feed API)", () => {
 
   it("reports the most common topics in the catalog", async () => {
     vi.stubGlobal("fetch", vi.fn(async (input: string | URL) => respond(new URL(String(input)))));
-    const { getFeedPage } = await import("@/lib/alphaxiv/feed");
+    const { getFeedPage } = await import("@/lib/feed/catalog");
     const page = await getFeedPage(0, 1);
     expect(page.topics[0]).toEqual({ name: "cs.LG", count: 4 });
   });
 
   it("starts a page at a given item and falls back to the start", async () => {
     vi.stubGlobal("fetch", vi.fn(async (input: string | URL) => respond(new URL(String(input)))));
-    const { getFeedPageAt } = await import("@/lib/alphaxiv/feed");
+    const { getFeedPageAt } = await import("@/lib/feed/catalog");
     const videos = { sourceTypes: [], videoOnly: true, topic: null };
 
     const page = await getFeedPageAt("alphaxiv:2611.glm-5", 1, videos);
@@ -81,7 +82,7 @@ describe("getFeedPage (feed API)", () => {
 
   it("pages through a filtered view of the catalog", async () => {
     vi.stubGlobal("fetch", vi.fn(async (input: string | URL) => respond(new URL(String(input)))));
-    const { getFeedPage } = await import("@/lib/alphaxiv/feed");
+    const { getFeedPage } = await import("@/lib/feed/catalog");
 
     const videos = await getFeedPage(0, 2, { sourceTypes: [], videoOnly: true, topic: null });
     expect(videos.total).toBe(3);
@@ -107,7 +108,7 @@ describe("getFeedPage (feed API)", () => {
         return respond(url);
       }),
     );
-    const { getFeedPage } = await import("@/lib/alphaxiv/feed");
+    const { getFeedPage } = await import("@/lib/feed/catalog");
     const page = await getFeedPage(0, 10);
     expect(page.items.map((item) => item.id)).toEqual([
       "alphaxiv:2611.harness-cg",
@@ -118,7 +119,7 @@ describe("getFeedPage (feed API)", () => {
 
   it("errors clearly when the response format is unrecognised", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ message: "moved" }))));
-    const { getFeedPage } = await import("@/lib/alphaxiv/feed");
+    const { getFeedPage } = await import("@/lib/feed/catalog");
     await expect(getFeedPage(0, 5)).rejects.toThrow(/no paper list/);
   });
 });
