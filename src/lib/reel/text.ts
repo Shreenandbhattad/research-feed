@@ -39,6 +39,9 @@ function endWithPeriod(text: string): string {
 }
 
 const LEAD_INS = [
+  /^in the (?:present|current) (?:research|study|paper|work|article),?\s+/i,
+  /^given that [^,]{5,80},\s+/i,
+  /^to address (?:these|this|such) [^,]{3,60},\s+/i,
   /^in this (paper|study|article|work|letter|note),?\s+/i,
   /^here,?\s+/i,
   /^(moreover|furthermore|additionally|in addition|finally|overall|specifically|importantly),\s+/i,

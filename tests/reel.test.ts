@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractFigure, rulesReel } from "@/lib/reel/rules";
+import { buildReel, extractFigure, rulesReel } from "@/lib/reel/rules";
 import { isSubsequence, simplify, splitSentences } from "@/lib/reel/text";
 import type { ReelScript } from "@/lib/reel/types";
 import { verifyReel } from "@/lib/reel/verify";
@@ -96,5 +96,69 @@ describe("verifyReel", () => {
       scenes: [{ kind: "takeaway", text: "Invented.", evidence: "Not in the source at all." }],
     };
     expect(verifyReel(script, source).script).toBeNull();
+  });
+});
+
+const FLOOD = [
+  "Climate shocks may weaken bank lending, but evidence on the mechanism is thin.",
+  "We study how flood damage affects small business loans across 2,400 counties.",
+  "We combine county loan records with satellite flood maps and compare affected and unaffected counties.",
+  "Loans fall by 8% in the year after a flood and recover slowly.",
+  "The effect is limited to counties without flood insurance.",
+  "These findings suggest insurance coverage can protect local credit.",
+].join(" ");
+
+const DISTILL = [
+  "We introduce Verifiable Distillation for math reasoning, using teacher agreement within sampled responses to guide the student.",
+  "In tests on two model sizes and eight benchmarks, it averages 66.38, above the baselines, while using 16 tokens.",
+].join(" ");
+
+const JARGON = [
+  "We study how fiscal policy changes household spending in a panel of regions.",
+  "We estimate a panel model that links regional tax changes to retail sales over twelve years.",
+  "Overall, the heterogeneous distributional consequences of macroprudential interventions are characterized by substantially attenuated transmission coefficients, reducing consumption by 3%.",
+  "Spending falls by 3% after the policy change.",
+  "These results suggest tax timing matters for local demand.",
+].join(" ");
+
+describe("buildReel", () => {
+  it("assigns each abstract sentence to its best role, including the caveat", () => {
+    const built = buildReel(FLOOD);
+    expect(built?.script.scenes.map((scene) => scene.kind)).toEqual(["question", "method", "result", "caveat", "takeaway"]);
+    const result = built?.script.scenes.find((scene) => scene.kind === "result");
+    expect(result).toMatchObject({ figure: { value: "8%" }, evidence: "Loans fall by 8% in the year after a flood and recover slowly." });
+  });
+
+  it("recognises a result from its numbers even without a cue phrase", () => {
+    const built = buildReel(DISTILL);
+    expect(built?.script.scenes.map((scene) => scene.kind)).toEqual(["method", "result"]);
+  });
+
+  it("prefers the shorter, plainer sentence when two sentences fit the same role", () => {
+    const result = buildReel(JARGON)?.script.scenes.find((scene) => scene.kind === "result");
+    expect(result?.evidence).toBe("Spending falls by 3% after the policy change.");
+  });
+
+  it("scores complete abstracts with a figure above thin ones", () => {
+    const full = buildReel(FLOOD)!.quality;
+    const thin = buildReel(DISTILL)!.quality;
+    expect(full).toBeGreaterThan(thin);
+    expect(thin).toBeGreaterThan(0);
+  });
+
+  it("never reuses a sentence for two scenes", () => {
+    const evidence = buildReel(FLOOD)!.script.scenes.map((scene) => scene.evidence);
+    expect(new Set(evidence).size).toBe(evidence.length);
+  });
+
+  it("only produces scripts that pass verification", () => {
+    for (const source of [FLOOD, DISTILL, JARGON]) {
+      const built = buildReel(source)!;
+      expect(verifyReel(built.script, source).issues).toEqual([]);
+    }
+  });
+
+  it("returns null for abstracts with too little to explain", () => {
+    expect(buildReel("Too short to explain anything.")).toBeNull();
   });
 });

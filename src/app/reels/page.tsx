@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Wallpaper } from "@/components/desktop/Wallpaper";
 import { Feed } from "@/components/Feed";
 import { getFeedPage, getFeedPageAt } from "@/lib/feed/catalog";
-import { VIDEO_FILTER, type FeedPage } from "@/lib/feed/types";
+import { GENERATED_FILTER, VIDEO_FILTER, type FeedPage } from "@/lib/feed/types";
 
 export const dynamic = "force-dynamic";
 
@@ -15,14 +15,16 @@ type Props = {
 };
 
 export default async function Reels({ searchParams }: Props) {
-  const { start } = await searchParams;
+  const { start, mode } = await searchParams;
+  const generated = mode === "sandbox";
+  const filter = generated ? GENERATED_FILTER : VIDEO_FILTER;
   let initialPage: FeedPage | null = null;
   let initialError: string | null = null;
   try {
     initialPage =
       typeof start === "string" && start !== ""
-        ? await getFeedPageAt(start, PAGE_SIZE, VIDEO_FILTER)
-        : await getFeedPage(0, PAGE_SIZE, VIDEO_FILTER);
+        ? await getFeedPageAt(start, PAGE_SIZE, filter)
+        : await getFeedPage(0, PAGE_SIZE, filter);
   } catch (error) {
     initialError = error instanceof Error ? error.message : "Could not load reels";
   }
@@ -30,7 +32,13 @@ export default async function Reels({ searchParams }: Props) {
   return (
     <>
       <Wallpaper />
-      <Feed initialPage={initialPage} initialError={initialError} pageSize={PAGE_SIZE} filter={VIDEO_FILTER} />
+      <Feed
+        key={generated ? "sandbox" : "original"}
+        initialPage={initialPage}
+        initialError={initialError}
+        pageSize={PAGE_SIZE}
+        filter={filter}
+      />
     </>
   );
 }

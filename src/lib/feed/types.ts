@@ -85,12 +85,15 @@ export type FeedItem = {
 export type FeedFilter = {
   sourceTypes: SourceType[];
   videoOnly: boolean;
+  generatedOnly: boolean;
   topic: string | null;
 };
 
-export const EMPTY_FILTER: FeedFilter = { sourceTypes: [], videoOnly: false, topic: null };
+export const EMPTY_FILTER: FeedFilter = { sourceTypes: [], videoOnly: false, generatedOnly: false, topic: null };
 
-export const VIDEO_FILTER: FeedFilter = { sourceTypes: [], videoOnly: true, topic: null };
+export const VIDEO_FILTER: FeedFilter = { ...EMPTY_FILTER, videoOnly: true };
+
+export const GENERATED_FILTER: FeedFilter = { ...EMPTY_FILTER, generatedOnly: true };
 
 export type TopicCount = {
   name: string;

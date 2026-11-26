@@ -7,6 +7,7 @@ import { sameFilter } from "@/lib/feed/filter";
 import { topicLabel } from "@/lib/feed/topics";
 import {
   EMPTY_FILTER,
+  GENERATED_FILTER,
   SOURCE_TYPE_LABELS,
   VIDEO_FILTER,
   type FeedFilter,
@@ -30,10 +31,11 @@ function tabsFor(sourceTypes: SourceType[]): Tab[] {
   const tabs: Tab[] = [
     { label: "All posts", filter: EMPTY_FILTER },
     { label: "Reels", filter: VIDEO_FILTER },
+    { label: "Sandbox", filter: GENERATED_FILTER },
   ];
   if (sourceTypes.length > 1) {
     for (const type of sourceTypes) {
-      tabs.push({ label: SOURCE_TYPE_LABELS[type], filter: { sourceTypes: [type], videoOnly: false } });
+      tabs.push({ label: SOURCE_TYPE_LABELS[type], filter: { ...EMPTY_FILTER, sourceTypes: [type] } });
     }
   }
   return tabs;

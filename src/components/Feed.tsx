@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { fetchFeedPage } from "@/lib/client/api";
 import type { FeedFilter, FeedItem, FeedPage } from "@/lib/feed/types";
 import { useActiveIndex } from "@/hooks/useActiveIndex";
+import { ModeSwitch } from "./reel/ModeSwitch";
 import { Slide } from "./Slide";
 import { BackIcon, VolumeOffIcon } from "./icons";
 
@@ -263,18 +264,25 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
       style={{ "--feed-h": rotated ? "100vw" : "100dvh" } as React.CSSProperties}
     >
       {landscape ? (
-        <Link
-          href="/"
-          aria-label="Back to the feed"
-          className="absolute top-3 left-3 z-40 grid size-9 place-items-center border-2 border-black bg-white text-black shadow-[2px_2px_0_#000]"
-        >
-          <BackIcon size={18} />
-        </Link>
+        <>
+          <Link
+            href="/"
+            aria-label="Back to the feed"
+            className="absolute top-3 left-3 z-40 grid size-9 place-items-center border-2 border-black bg-white text-black shadow-[2px_2px_0_#000]"
+          >
+            <BackIcon size={18} />
+          </Link>
+          <ModeSwitch
+            sandbox={filter.generatedOnly}
+            className="absolute top-3 right-3 z-40 border-2 border-black bg-white px-2 py-1 shadow-[2px_2px_0_#000]"
+          />
+        </>
       ) : (
         <header className="safe-top pointer-events-none absolute inset-x-0 top-0 z-40 bg-plat text-black">
           <div className="mac-tbar pointer-events-auto !mx-0">
             <Link href="/" className="mac-box block" aria-label="Close Reels" />
             <h1 className="mac-title">Reels</h1>
+            <ModeSwitch sandbox={filter.generatedOnly} className="ml-auto pr-1" />
           </div>
         </header>
       )}
@@ -317,7 +325,11 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
           <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8">
             <div className="mac-card flex max-w-sm flex-col gap-2 p-4 text-black">
               <p className="font-pixel text-[17px] font-bold">No reels right now</p>
-              <p className="text-[13px] text-mute">None of the sources have a video explainer right now. Check back soon.</p>
+              <p className="text-[13px] text-mute">
+                {filter.generatedOnly
+                  ? "No sandbox reels are available right now. Check back soon."
+                  : "None of the sources have a video explainer right now. Check back soon."}
+              </p>
               <Link href="/" className="mac-btn w-fit">
                 Back to the feed
               </Link>
@@ -330,7 +342,9 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
             <div className="mac-card flex max-w-sm flex-col items-center gap-3 p-5 text-center text-black">
               <span className="mac-rainbow-v block h-6 w-7 border-2 border-black" aria-hidden="true" />
               <p className="font-pixel text-[17px] font-bold">You are all caught up</p>
-              <p className="text-[13px] text-mute">That is every reel we have right now.</p>
+              <p className="text-[13px] text-mute">
+                {filter.generatedOnly ? "That is every sandbox reel we have right now." : "That is every reel we have right now."}
+              </p>
               <div className="flex gap-3">
                 <button type="button" onClick={restart} className="mac-btn">
                   Watch again

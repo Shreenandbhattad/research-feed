@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
   const filter = parseFeedFilter(searchParams);
   if (filter === null) {
     return NextResponse.json(
-      { error: `type must be a comma list of ${SOURCE_TYPES.join(", ")}, and video must be 0 or 1` },
+      { error: `type must be a comma list of ${SOURCE_TYPES.join(", ")}, and video and generated must be 0 or 1` },
       { status: 400 },
     );
   }

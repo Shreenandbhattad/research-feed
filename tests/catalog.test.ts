@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EMPTY_FILTER, GENERATED_FILTER, VIDEO_FILTER } from "@/lib/feed/types";
 import { fixture } from "./load-fixture";
 
 function respond(url: URL): Response {
@@ -47,14 +48,16 @@ describe("getFeedPage (all sources)", () => {
     expect(page.topics[0]).toEqual({ name: "Finance", count: 2 });
     expect(page.topics.some((topic) => topic.name === "History")).toBe(false);
 
-    const reels = await getFeedPage(0, 10, { sourceTypes: [], videoOnly: true, topic: null });
-    expect(reels.items.map((item) => [item.id, item.reel?.generator ?? "video"])).toEqual([
+    const originals = await getFeedPage(0, 10, VIDEO_FILTER);
+    expect(originals.items.map((item) => item.id)).toEqual(["alphaxiv:2611.24778", "alphaxiv:2611.glm-5"]);
+    expect(originals.items.every((item) => item.reel === null)).toBe(true);
+
+    const generated = await getFeedPage(0, 10, GENERATED_FILTER);
+    expect(generated.items.map((item) => [item.id, item.reel?.generator])).toEqual([
       ["openalex:W1825609847", "rules"],
-      ["alphaxiv:2611.24778", "video"],
-      ["alphaxiv:2611.glm-5", "video"],
     ]);
 
-    const finance = await getFeedPage(0, 10, { sourceTypes: [], videoOnly: false, topic: "Finance" });
+    const finance = await getFeedPage(0, 10, { ...EMPTY_FILTER, topic: "Finance" });
     expect(finance.items.map((item) => item.id)).toEqual(["openalex:W1825609847", "openalex:W3196334736"]);
   });
 

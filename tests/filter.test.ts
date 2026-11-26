@@ -7,6 +7,7 @@ const ITEMS: FeedItem[] = [
   makeItem("a", { sourceType: "paper", video: true, topics: ["cs.LG"] }),
   makeItem("b", { sourceType: "paper", topics: ["cs.RO", "cs.LG"] }),
   makeItem("c", { sourceType: "article", topics: ["Policy"] }),
+  { ...makeItem("d"), reel: { generator: "rules", scenes: [] } },
 ];
 
 describe("parseFeedFilter", () => {
@@ -18,9 +19,15 @@ describe("parseFeedFilter", () => {
     expect(parseFeedFilter(new URLSearchParams("type=paper,article&video=1&topic=cs.LG"))).toEqual({
       sourceTypes: ["paper", "article"],
       videoOnly: true,
+      generatedOnly: false,
       topic: "cs.LG",
     });
     expect(parseFeedFilter(new URLSearchParams("video=0&topic=%20"))).toEqual(EMPTY_FILTER);
+  });
+
+  it("reads the generated flag and rejects bad values", () => {
+    expect(parseFeedFilter(new URLSearchParams("generated=1"))).toEqual({ ...EMPTY_FILTER, generatedOnly: true });
+    expect(parseFeedFilter(new URLSearchParams("generated=2"))).toBeNull();
   });
 
   it("removes repeated types", () => {
@@ -45,7 +52,9 @@ describe("applyFeedFilter", () => {
   it("filters by source type, video and topic", () => {
     expect(ids({ ...EMPTY_FILTER, sourceTypes: ["article"] })).toEqual(["c"]);
     expect(ids({ ...EMPTY_FILTER, videoOnly: true })).toEqual(["a"]);
+    expect(ids({ ...EMPTY_FILTER, generatedOnly: true })).toEqual(["d"]);
     expect(ids({ ...EMPTY_FILTER, sourceTypes: ["article"], videoOnly: true })).toEqual([]);
+    expect(ids({ ...EMPTY_FILTER, videoOnly: true, generatedOnly: true })).toEqual([]);
     expect(ids({ ...EMPTY_FILTER, topic: "cs.LG" })).toEqual(["a", "b"]);
     expect(ids({ ...EMPTY_FILTER, topic: "cs.LG", videoOnly: true })).toEqual(["a"]);
   });
