@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { VideoExplainer } from "@/lib/feed/types";
+import { useSpeed } from "@/lib/client/speed";
 import { primeVideosOnGesture } from "@/lib/media-unlock";
 import { PlayIcon, RotateIcon, VolumeOffIcon, VolumeOnIcon } from "./icons";
+import { SpeedControl } from "./SpeedControl";
 
 type Props = {
   explainer: VideoExplainer;
@@ -66,7 +68,8 @@ export function VideoStage({
   const [buffering, setBuffering] = useState(false);
   const [failed, setFailed] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [fast, setFast] = useState(false);
+  const [hold, setHold] = useState(false);
+  const speed = useSpeed();
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const holding = useRef(false);
   const userPaused = useRef(false);
@@ -203,17 +206,17 @@ export function VideoStage({
     return () => cancelAnimationFrame(frame);
   }, [active]);
 
-  const setRate = useCallback((rate: number) => {
+  useEffect(() => {
+    const rate = hold ? FAST_RATE : speed;
     if (videoRef.current) videoRef.current.playbackRate = rate;
     if (backdropRef.current) backdropRef.current.playbackRate = rate;
-    setFast(rate !== 1);
-  }, []);
+  }, [hold, speed, active]);
 
   const clearHold = useCallback(() => {
     if (holdTimer.current) clearTimeout(holdTimer.current);
     holdTimer.current = null;
-    if (holding.current) setRate(1);
-  }, [setRate]);
+    if (holding.current) setHold(false);
+  }, []);
 
   // Press and hold anywhere on the video for 2x speed; release to go back to 1x.
   const handlePointerDown = useCallback(
@@ -225,10 +228,10 @@ export function VideoStage({
         const video = videoRef.current;
         if (!video || video.paused) return;
         holding.current = true;
-        setRate(FAST_RATE);
+        setHold(true);
       }, HOLD_DELAY_MS);
     },
-    [setRate],
+    [],
   );
 
   useEffect(() => () => clearHold(), [clearHold]);
@@ -414,9 +417,15 @@ export function VideoStage({
         </div>
       )}
 
-      {fast && (
-        <div className="pointer-events-none absolute top-28 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-sm font-bold backdrop-blur">
+      {hold && (
+        <div className="pointer-events-none absolute top-[72px] left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-sm font-bold backdrop-blur">
           2x ▸▸
+        </div>
+      )}
+
+      {active && !failed && (
+        <div className="pointer-events-none absolute top-[72px] right-3 z-30">
+          <SpeedControl />
         </div>
       )}
 
