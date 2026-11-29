@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BookmarkIcon, GearIcon, HomeIcon, ReelsIcon, UserIcon } from "../icons";
+import { UnreadBadge } from "../social/UnreadBadge";
 
 export type DockKey = "home" | "reels" | "saved" | "profile" | "settings";
 
@@ -29,8 +30,9 @@ export function Dock({ active }: { active: DockKey }) {
               aria-current={active === key ? "page" : undefined}
               className="mac-dock-item relative flex flex-col items-center outline-none"
             >
-              <span className={`mac-dock-icon ${color}`}>
+              <span className={`mac-dock-icon relative ${color}`}>
                 <Icon size={26} />
+                {key === "profile" && <UnreadBadge />}
               </span>
               <span className="mac-dock-tip max-sm:hidden">{label}</span>
               <span

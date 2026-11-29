@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { libraryActions, useLibrary } from "@/lib/client/library";
 import { formatCount } from "@/lib/format";
 import type { FeedItem } from "@/lib/feed/types";
 import { BookmarkIcon, CaptionsIcon, CommentIcon, HeartIcon, PaperIcon, ShareIcon } from "./icons";
+import { ShareSheet } from "./social/ShareSheet";
 
 type Props = {
   item: FeedItem;
@@ -30,28 +31,7 @@ export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions,
   const isLiked = item.id in liked;
   const isSaved = item.id in saved;
 
-  const share = useCallback(async () => {
-    if (sharing) return;
-    setSharing(true);
-    const data = { title: item.title, text: item.title, url: item.canonicalUrl };
-    try {
-      if (typeof navigator.share === "function" && (!navigator.canShare || navigator.canShare(data))) {
-        await navigator.share(data);
-      } else if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(item.canonicalUrl);
-        onNotify("Link copied");
-      } else {
-        window.prompt("Copy this link", item.canonicalUrl);
-      }
-    } catch (error) {
-      // AbortError means the person closed the share sheet: not a failure.
-      if (!(error instanceof DOMException && error.name === "AbortError")) {
-        onNotify("Could not share this item");
-      }
-    } finally {
-      setSharing(false);
-    }
-  }, [item.canonicalUrl, item.title, onNotify, sharing]);
+  const share = () => setSharing(true);
 
   return (
     <nav
@@ -88,6 +68,7 @@ export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions,
         </a>
       )}
 
+      {sharing && <ShareSheet item={item} onClose={() => setSharing(false)} notify={onNotify} />}
       <button type="button" onClick={share} className={buttonClass} aria-label="Share">
         <span className={bubble}>
           <ShareIcon size={20} />

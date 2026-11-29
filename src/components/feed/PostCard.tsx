@@ -11,6 +11,7 @@ import { initials, pickColor } from "@/lib/palette";
 import { ExpandableText } from "../ExpandableText";
 import { useToast } from "../desktop/Toast";
 import { BookmarkIcon, BubbleIcon, CloseIcon, HeartIcon, PaperIcon, PlayIcon, SendIcon } from "../icons";
+import { ShareSheet } from "../social/ShareSheet";
 import { Cover } from "./Cover";
 
 const DOUBLE_TAP_MS = 320;
@@ -53,19 +54,8 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
     notify("Post hidden. Bring it back from Settings.");
   }, [item.id, notify]);
 
-  const share = useCallback(async () => {
-    const data = { title: item.title, url: item.canonicalUrl };
-    try {
-      if (typeof navigator.share === "function") {
-        await navigator.share(data);
-      } else {
-        await navigator.clipboard.writeText(item.canonicalUrl);
-        notify("Link copied");
-      }
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) notify("Could not share this post");
-    }
-  }, [item.canonicalUrl, item.title, notify]);
+  const [sharing, setSharing] = useState(false);
+  const share = () => setSharing(true);
 
   const onCoverTap = () => {
     const now = Date.now();
@@ -151,6 +141,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
             <BubbleIcon size={23} />
           </a>
         )}
+        {sharing && <ShareSheet item={item} onClose={() => setSharing(false)} notify={notify} />}
         <button type="button" onClick={share} className="mac-icon-btn" aria-label="Share">
           <SendIcon size={23} />
         </button>

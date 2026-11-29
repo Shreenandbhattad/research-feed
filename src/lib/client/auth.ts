@@ -112,14 +112,14 @@ export async function signOut(): Promise<void> {
   libraryStore.set(EMPTY_LIBRARY);
 }
 
-export type Profile = { displayName: string | null; avatarUrl: string | null };
+export type Profile = { displayName: string | null; avatarUrl: string | null; username: string | null };
 
 export async function loadProfile(userId: string): Promise<Profile | null> {
   const supabase = getSupabase();
   if (!supabase) return null;
-  const { data, error } = await supabase.from("profiles").select("display_name, avatar_url").eq("id", userId).maybeSingle();
+  const { data, error } = await supabase.from("profiles").select("display_name, avatar_url, username").eq("id", userId).maybeSingle();
   if (error || !data) return null;
-  return { displayName: text(data.display_name), avatarUrl: text(data.avatar_url) };
+  return { displayName: text(data.display_name), avatarUrl: text(data.avatar_url), username: text(data.username) };
 }
 
 export async function saveDisplayName(userId: string, displayName: string): Promise<string | null> {

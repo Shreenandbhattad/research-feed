@@ -35,6 +35,10 @@ What works today:
 - **Profile and sign in.** Sign in with Google or a one-time code sent by email. Your likes, saves
   and hidden posts are then stored with your account and follow you to every device. Without
   sign in, the library stays in the browser. Accounts are optional and run on Supabase.
+- **Friends and sharing.** Pick a username, find people, and follow them. Two people who follow
+  each other are friends. Share opens a sheet to send a post to friends with a note, copy the
+  link, or use the phone's share menu. Sent posts land in **Shared with you**, with an unread badge
+  on the Profile icon. Profiles live at `/u/<username>` with follower and following lists.
 - **Settings.** Desktop pictures, library controls, and an About section with a Founders page.
 - **Original first.** Every item links to its original source. Papers with an arXiv ID link to
   arxiv.org, and others link to their alphaXiv page.
@@ -124,7 +128,10 @@ src/
     reels/page.tsx            Reels, optionally starting at ?start=<item id>
     saved/page.tsx            Saved
     login/page.tsx            Sign in with Google or an email code
-    profile/page.tsx          Profile, library counts and sign out
+    profile/page.tsx          Profile, username, friends, library counts and sign out
+    u/[username]/page.tsx     Public profile with followers and following
+    people/page.tsx           Find people and follow back suggestions
+    inbox/page.tsx            Posts friends sent you
     settings/page.tsx         Settings, with settings/founders/page.tsx
     layout.tsx, globals.css   fonts and the Platinum theme classes
   components/
@@ -132,6 +139,7 @@ src/
     feed/                     For You feed, post card, generated cover, topic stories row
     library/SavedView.tsx     saved and liked grid
     account/                  login and profile views, and the library sync hook
+    social/                   avatar, follow button, share sheet, people, inbox, public profile
     settings/                 settings panels
     Feed.tsx                  Reels: snap scroller, windowed rendering, paging, keyboard
     Slide.tsx, VideoStage.tsx, Overlay.tsx, ActionBar.tsx
@@ -148,6 +156,7 @@ src/
     openalex/                 OpenAlex fields, works query and parser, and loader
     library/state.ts          likes, saves and hidden items as pure functions, and merging
     account/validate.ts       email, code, name and redirect checks
+    social/                   username rules and relative times
     sandbox/items.ts          the team's own explainer videos
     client/                   browser stores (library, wallpaper, speed), the API client,
                               the Supabase client, sign in state and library sync
@@ -161,6 +170,7 @@ src/
     config.ts                 zod-validated environment variables
     format.ts                 counts, dates and plain-text helpers
 supabase/schema.sql           profiles and libraries tables with row level security
+supabase/social.sql           usernames, follows and shares, with their security rules
 tests/                        Vitest tests and fixtures
 ```
 
@@ -221,6 +231,8 @@ rows, which the database enforces.
 1. Create a free project at [supabase.com](https://supabase.com).
 2. In **SQL Editor**, run [`supabase/schema.sql`](supabase/schema.sql). It creates `profiles` and
    `libraries`, the row level security rules, and a trigger that makes a profile for each new user.
+   Then run [`supabase/social.sql`](supabase/social.sql) for usernames, follows and shares. Both
+   files are safe to run again.
 3. **Authentication, Emails, Templates.** In both **Magic link** and **Confirm signup**, put the
    code in the email, for example `<p>Your Research Feed code is <strong>{{ .Token }}</strong></p>`.
    Without `{{ .Token }}` people get a link instead of a code.
