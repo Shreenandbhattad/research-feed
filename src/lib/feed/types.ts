@@ -1,5 +1,3 @@
-import type { ReelScript } from "../reel/types";
-
 export const SOURCE_TYPES = ["paper", "article", "blog", "newsletter", "update"] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
@@ -75,7 +73,6 @@ export type FeedItem = {
   entities: string[];
   thumbnailUrl: string | null;
   explainer: VideoExplainer | null;
-  reel: ReelScript | null;
   storyIds: string[];
   whyRecommended: string | null;
   origin: Origin;
@@ -92,6 +89,8 @@ export type FeedFilter = {
 export const EMPTY_FILTER: FeedFilter = { sourceTypes: [], videoOnly: false, generatedOnly: false, topic: null };
 
 export const VIDEO_FILTER: FeedFilter = { ...EMPTY_FILTER, videoOnly: true };
+
+export const SANDBOX_PROVIDER = "sandbox";
 
 export const GENERATED_FILTER: FeedFilter = { ...EMPTY_FILTER, generatedOnly: true };
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_FILTER, GENERATED_FILTER, VIDEO_FILTER } from "@/lib/feed/types";
+import { EMPTY_FILTER, GENERATED_FILTER, SANDBOX_PROVIDER, VIDEO_FILTER } from "@/lib/feed/types";
 import { fixture } from "./load-fixture";
 
 function respond(url: URL): Response {
@@ -22,7 +22,6 @@ describe("getFeedPage (all sources)", () => {
     vi.stubEnv("FEED_MAX_PAGES", "1");
     vi.stubEnv("OPENALEX_FIELDS", "finance,history");
     vi.stubEnv("OPENALEX_API_KEY", "secret-key");
-    vi.stubEnv("REELS_PER_FIELD", "1");
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
   });
 
@@ -50,12 +49,12 @@ describe("getFeedPage (all sources)", () => {
 
     const originals = await getFeedPage(0, 10, VIDEO_FILTER);
     expect(originals.items.map((item) => item.id)).toEqual(["alphaxiv:2611.24778", "alphaxiv:2611.glm-5"]);
-    expect(originals.items.every((item) => item.reel === null)).toBe(true);
+    expect(originals.items.every((item) => item.origin.provider !== SANDBOX_PROVIDER)).toBe(true);
 
-    const generated = await getFeedPage(0, 10, GENERATED_FILTER);
-    expect(generated.items.map((item) => [item.id, item.reel?.generator])).toEqual([
-      ["openalex:W1825609847", "rules"],
-    ]);
+    const sandbox = await getFeedPage(0, 10, GENERATED_FILTER);
+    expect(sandbox.items.map((item) => item.id)).toEqual(["sandbox:theory-of-mind", "sandbox:election-ai"]);
+    expect(sandbox.providers).toEqual([SANDBOX_PROVIDER]);
+    expect(page.items.some((item) => item.origin.provider === SANDBOX_PROVIDER)).toBe(false);
 
     const finance = await getFeedPage(0, 10, { ...EMPTY_FILTER, topic: "Finance" });
     expect(finance.items.map((item) => item.id)).toEqual(["openalex:W1825609847", "openalex:W3196334736"]);

@@ -41,7 +41,6 @@ export function alphaxivPaperToItem(paper: AlphaxivPaper, collection: Collection
     entities: [],
     thumbnailUrl: paper.explainer?.poster ?? null,
     explainer: paper.explainer,
-    reel: null,
     storyIds: [],
     whyRecommended: whyRecommended(collection, rank),
     origin: { provider: "alphaxiv", label: collection.label, rank },

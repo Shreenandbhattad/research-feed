@@ -154,7 +154,6 @@ export function workToItem(work: OpenAlexWork, field: Field, rank: number): Feed
     entities: [],
     thumbnailUrl: null,
     explainer: null,
-    reel: null,
     storyIds: [],
     whyRecommended: `#${rank} in new ${field.label} research`,
     origin: { provider: "openalex", label: field.label, rank },

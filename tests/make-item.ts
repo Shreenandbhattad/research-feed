@@ -21,7 +21,6 @@ export function makeItem(id: string, options: Options = {}): FeedItem {
     entities: [],
     thumbnailUrl: null,
     explainer: options.video ? { src: "https://example.com/v.mp4", poster: null, captions: null } : null,
-    reel: null,
     storyIds: [],
     whyRecommended: null,
     origin: { provider: "test", label: "Test", rank: null },

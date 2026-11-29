@@ -1,0 +1,151 @@
+WEBVTT
+
+00:00.100 --> 00:01.900
+Anna thinks that Ben believes that
+
+00:01.900 --> 00:04.090
+Cara knows that Dan is lying.
+
+00:04.090 --> 00:06.430
+Minds nested inside minds.
+
+00:06.430 --> 00:10.140
+Psychologists call this higher-order theory of mind.
+
+00:10.140 --> 00:11.710
+Can an AI follow it?
+
+00:11.710 --> 00:13.750
+A new study says the best models
+
+00:13.750 --> 00:16.830
+already can, almost as well as adults.
+
+00:18.000 --> 00:21.870
+The researchers built a new test called MoToMQA.
+
+00:21.870 --> 00:25.610
+Seven short stories, about 200 words each,
+
+00:25.610 --> 00:28.590
+describe everyday social situations.
+
+00:28.590 --> 00:32.440
+Each story comes with 20 true or false statements.
+
+00:32.440 --> 00:35.920
+10 test mind reading, from second to sixth order.
+
+00:35.920 --> 00:38.950
+10 are plain fact checks, as a control.
+
+00:40.133 --> 00:42.753
+Five language models took the test.
+
+00:42.753 --> 00:45.863
+LaMDA has 35,000,000,000 parameters.
+
+00:45.863 --> 00:50.153
+GPT 3.5 has 175,000,000,000.
+
+00:50.153 --> 00:54.043
+PaLM and Flan-PaLM have 540,000,000,000.
+
+00:54.043 --> 00:58.373
+And GPT-4 is estimated at 1.7 trillion.
+
+00:58.373 --> 01:00.863
+Their answers were compared with adults,
+
+01:00.863 --> 01:03.253
+who each saw just one statement.
+
+01:04.500 --> 01:06.170
+On the higher-order mind reading
+
+01:06.170 --> 01:09.630
+questions, adults got about 90% right.
+
+01:09.630 --> 01:14.880
+GPT-4 got 89%, and Flan-PaLM 84.
+
+01:14.880 --> 01:16.810
+The others were near guessing.
+
+01:16.810 --> 01:23.400
+PaLM 59%, GPT 3.5 52, and LaMDA exactly 50,
+
+01:23.400 --> 01:25.810
+because it answered true to everything.
+
+01:27.033 --> 01:28.853
+Now look at each order.
+
+01:28.853 --> 01:34.223
+GPT-4 matched adults on orders two, three, four and six.
+
+01:34.223 --> 01:37.283
+Humans pulled ahead only on order five.
+
+01:37.283 --> 01:41.553
+And on order six, GPT-4 scored higher than adults,
+
+01:41.553 --> 01:44.533
+though that gap was not statistically significant.
+
+01:45.933 --> 01:46.873
+Why?
+
+01:46.873 --> 01:50.003
+Size seems to matter, but not on its own.
+
+01:50.003 --> 01:52.303
+PaLM and Flan-PaLM have the same
+
+01:52.303 --> 01:54.603
+size and the same pretraining.
+
+01:54.603 --> 01:56.513
+The only difference is fine-tuning,
+
+01:56.513 --> 01:59.423
+and Flan-PaLM scored far higher.
+
+01:59.423 --> 02:01.643
+The authors suggest big models need
+
+02:01.643 --> 02:04.093
+fine-tuning to unlock this skill.
+
+02:05.100 --> 02:06.940
+But the authors are careful.
+
+02:06.940 --> 02:10.460
+The test is small, just 140 statements,
+
+02:10.460 --> 02:13.050
+all in English, up to sixth order.
+
+02:13.050 --> 02:14.920
+And it measures behavior.
+
+02:14.920 --> 02:18.770
+It cannot prove the model truly has a theory of mind.
+
+02:19.867 --> 02:21.247
+So the takeaway.
+
+02:21.247 --> 02:25.187
+The best models now match adults on nested mind reading.
+
+02:25.187 --> 02:28.067
+Size and fine-tuning both seem to matter.
+
+02:28.067 --> 02:30.987
+Whether it is real understanding is still open.
+
+02:30.987 --> 02:34.487
+But for social, educational and assistive AI,
+
+02:34.487 --> 02:37.857
+it brings new promise, and new ethical risks.

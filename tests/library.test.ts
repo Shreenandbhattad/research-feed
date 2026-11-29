@@ -54,9 +54,9 @@ describe("library state", () => {
     expect(parseLibrary(JSON.stringify({ liked: 4 }))).toEqual(EMPTY_LIBRARY);
   });
 
-  it("keeps items saved before reels existed", () => {
+  it("ignores the retired reel field on stored items", () => {
     const old: Record<string, unknown> = { ...A };
-    delete old.reel;
+    old.reel = { generator: "rules", scenes: [] };
     const raw = JSON.stringify({ liked: { a: old }, saved: {}, hidden: [] });
     expect(parseLibrary(raw).liked.a).toEqual(A);
   });

@@ -27,12 +27,10 @@ What works today:
   topics. Tabs switch between all posts and videos. The fields are mixed evenly in the feed.
 - **Reels.** A full-screen vertical video feed with swipe, tap to pause, hold for 2x speed,
   captions, sideways mode, and like and save on the side rail.
-- **Sandbox reels.** Papers without a video can get an animated reel made from their abstract:
-  a title card, then the question, how they did it, what they found, the catch and why it matters.
-  Each scene is a Mac window with a "Show source" button that shows the exact sentence it came from,
-  and the browser reads it aloud when sound is on. For now the best `REELS_PER_FIELD` papers in each
-  field get one. The Reels screen opens on the original videos, and the Sandbox checkbox in its
-  title bar switches to these new reels. For You has a Sandbox tab too.
+- **Sandbox.** Narrated explainer videos made by the Research Feed team, one per paper, with captions.
+  They live in `public/premade/` and are listed in `src/lib/sandbox/items.ts`. The Reels screen opens
+  on the alphaXiv videos, and the Sandbox checkbox in its title bar switches to these. For You has a
+  Sandbox tab too. The videos are made in the separate `paper-videos` project.
 - **Saved.** A grid of everything you saved or liked. The library is stored in the browser for now.
 - **Settings.** Desktop pictures, library controls, and an About section with a Founders page.
 - **Original first.** Every item links to its original source. Papers with an arXiv ID link to
@@ -83,25 +81,8 @@ reviewed. The catalog takes one item from each source and field in turn, so no s
 the feed, and removes duplicates by id and canonical URL. If one source fails, the others are
 still served.
 
-Sandbox reels are built in four steps. They are rule-based for now, and a Claude writer can replace
-step 2 later without changing the rest.
-
-1. **Choose papers.** For each OpenAlex field, the first 15 papers (most cited first) are scored by
-   how well they would work as a reel. A paper needs at least three scenes including a result.
-   `REELS_PER_FIELD` of the best are kept, so a thin or purely theoretical abstract is skipped even
-   if it is highly cited.
-2. **Write the script** (`src/lib/reel/rules.ts`). Every abstract sentence is scored for each role
-   (question, method, result, caveat, takeaway) from cue phrases such as "we study", "we exploit"
-   and "we find", from numbers and units, and from where it sits in the abstract. Short, plain
-   sentences score higher than long, jargon-heavy ones. An exact search then gives each sentence at
-   most one role and each role at most one sentence, so no sentence is used twice. Boilerplate such
-   as links, appendix notes and "open access" lines is dropped first. The key figure (a percentage,
-   multiplier, money amount or range) is pulled out for the result scene.
-3. **Shorten, never rewrite.** Sentences only lose citations, asides, lead-ins and trailing side
-   clauses, so every scene stays a quote from the abstract.
-4. **Check** (`src/lib/reel/verify.ts`). A scene is dropped if its evidence is not in the abstract,
-   if its numbers do not appear in its evidence, or if its text is not taken word for word from its
-   evidence. The player (`src/components/reel/GeneratedReel.tsx`) then animates what is left.
+To add a sandbox video, copy its `.mp4`, `.vtt` captions and `.jpg` poster into `public/premade/`
+and add one entry to `src/lib/sandbox/items.ts`. Sandbox items never mix into the other tabs.
 
 The alphaXiv source works like this:
 
@@ -215,7 +196,6 @@ Every variable is optional. See [`.env.example`](.env.example).
 | `ALPHAXIV_BASE_URL` | `https://www.alphaxiv.org`        | Where `/abs/<id>` pages are read from (MCP fallback) |
 | `HOT_FEED_LIMIT`    | `60`                              | Papers the MCP fallback reads (1 to 200) |
 | `CACHE_TTL_SECONDS` | `1800`                            | How long the server keeps the built catalog. alphaXiv feed pages can be up to about 5 MB each |
-| `REELS_PER_FIELD`   | `3`                               | How many papers in each OpenAlex field get a sandbox reel, chosen from the first 15 by reel quality (0 to 100) |
 | `OPENALEX_FIELDS`   | `finance,economics,politics,psychology,history` | Academic fields read from OpenAlex, in order, or `none` to turn OpenAlex off |
 | `OPENALEX_PER_FIELD`| `30`                              | Papers per field (1 to 100) |
 | `OPENALEX_DAYS`     | `120`                             | How far back to look for new papers (7 to 730 days) |

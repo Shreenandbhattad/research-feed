@@ -1,0 +1,39 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { feedItemSchema } from "@/lib/feed/schema";
+import { GENERATED_FILTER, SANDBOX_PROVIDER } from "@/lib/feed/types";
+import { SANDBOX_ITEMS } from "@/lib/sandbox/items";
+
+vi.mock("server-only", () => ({}));
+
+describe("sandbox items", () => {
+  it("are valid feed items from the sandbox provider with unique ids", () => {
+    for (const item of SANDBOX_ITEMS) {
+      expect(feedItemSchema.safeParse(item).success).toBe(true);
+      expect(item.origin.provider).toBe(SANDBOX_PROVIDER);
+    }
+    expect(new Set(SANDBOX_ITEMS.map((item) => item.id)).size).toBe(SANDBOX_ITEMS.length);
+  });
+
+  it("point at files that exist in public", () => {
+    for (const item of SANDBOX_ITEMS) {
+      const files = [item.explainer?.src, item.explainer?.poster, item.explainer?.captions];
+      for (const file of files) {
+        expect(file).toBeTruthy();
+        expect(existsSync(join(process.cwd(), "public", String(file)))).toBe(true);
+      }
+    }
+  });
+
+  it("are served by the sandbox filter and start at a requested id", async () => {
+    const { getFeedPage, getFeedPageAt } = await import("@/lib/feed/catalog");
+    const all = await getFeedPage(0, 10, GENERATED_FILTER);
+    expect(all.items).toHaveLength(SANDBOX_ITEMS.length);
+    expect(all.nextCursor).toBeNull();
+    const second = await getFeedPageAt("sandbox:election-ai", 10, GENERATED_FILTER);
+    expect(second.items.map((item) => item.id)).toEqual(["sandbox:election-ai"]);
+    const missing = await getFeedPageAt("sandbox:nope", 10, GENERATED_FILTER);
+    expect(missing.items[0]?.id).toBe("sandbox:theory-of-mind");
+  });
+});

@@ -3,11 +3,11 @@ import { TtlCache } from "../alphaxiv/cache";
 import { loadAlphaxivCatalog } from "../alphaxiv/feed";
 import { getConfig, type AppConfig } from "../config";
 import { loadOpenAlexBuckets } from "../openalex/source";
-import { pickReelItems } from "../reel/select";
+import { SANDBOX_ITEMS } from "../sandbox/items";
 import { applyFeedFilter, sourceTypesIn } from "./filter";
 import { dedupeItems, interleave } from "./merge";
 import { topTopics } from "./topics";
-import { EMPTY_FILTER, type FeedFilter, type FeedItem, type FeedPage } from "./types";
+import { EMPTY_FILTER, SANDBOX_PROVIDER, type FeedFilter, type FeedItem, type FeedPage } from "./types";
 
 type Catalog = {
   items: FeedItem[];
@@ -29,9 +29,7 @@ async function loadCatalog(config: AppConfig): Promise<Catalog> {
     ),
     loadOpenAlexBuckets(config),
   ]);
-  const fieldBuckets = openAlex
-    .filter((bucket): bucket is FeedItem[] => bucket !== null)
-    .map((bucket) => pickReelItems(bucket, config.reelsPerField));
+  const fieldBuckets = openAlex.filter((bucket): bucket is FeedItem[] => bucket !== null);
 
   if (!alphaxiv.catalog && fieldBuckets.length === 0) {
     throw alphaxiv.error instanceof Error ? alphaxiv.error : new Error("No source could be loaded");
@@ -83,11 +81,28 @@ function pageOf(catalog: Catalog, items: FeedItem[], cursor: number, limit: numb
  * videos), so it is built once per cache period and paged in memory; `cursor`
  * is an index into it.
  */
+function sandboxPage(filter: FeedFilter, cursor: number, limit: number, id?: string): FeedPage {
+  const items = applyFeedFilter(SANDBOX_ITEMS, filter);
+  const start = id === undefined ? Math.max(0, cursor) : Math.max(0, items.findIndex((item) => item.id === id));
+  const end = start + limit;
+  return {
+    items: items.slice(start, end),
+    nextCursor: end < items.length ? end : null,
+    scanned: items.length,
+    total: items.length,
+    sourceTypes: sourceTypesIn(items),
+    topics: [],
+    source: null,
+    providers: [SANDBOX_PROVIDER],
+  };
+}
+
 export async function getFeedPage(
   cursor = 0,
   limit = 5,
   filter: FeedFilter = EMPTY_FILTER,
 ): Promise<FeedPage> {
+  if (filter.generatedOnly) return sandboxPage(filter, cursor, limit);
   const catalog = await getCatalog();
   return pageOf(catalog, applyFeedFilter(catalog.items, filter), cursor, limit);
 }
@@ -97,6 +112,7 @@ export async function getFeedPageAt(
   limit = 5,
   filter: FeedFilter = EMPTY_FILTER,
 ): Promise<FeedPage> {
+  if (filter.generatedOnly) return sandboxPage(filter, 0, limit, id);
   const catalog = await getCatalog();
   const items = applyFeedFilter(catalog.items, filter);
   const index = items.findIndex((item) => item.id === id);

@@ -47,7 +47,7 @@ export function sameFilter(a: FeedFilter, b: FeedFilter): boolean {
 }
 
 export function applyFeedFilter(items: FeedItem[], filter: FeedFilter): FeedItem[] {
-  if (filter.sourceTypes.length === 0 && !filter.videoOnly && !filter.generatedOnly && filter.topic === null) {
+  if (filter.sourceTypes.length === 0 && !filter.videoOnly && filter.topic === null) {
     return items;
   }
   const types = new Set(filter.sourceTypes);
@@ -55,7 +55,6 @@ export function applyFeedFilter(items: FeedItem[], filter: FeedFilter): FeedItem
     (item) =>
       (types.size === 0 || types.has(item.sourceType)) &&
       (!filter.videoOnly || item.explainer !== null) &&
-      (!filter.generatedOnly || item.reel !== null) &&
       (filter.topic === null || item.topics.includes(filter.topic)),
   );
 }
