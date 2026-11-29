@@ -39,6 +39,12 @@ What works today:
   each other are friends. Share opens a sheet to send a post to friends with a note, copy the
   link, or use the phone's share menu. Sent posts land in **Shared with you**, with an unread badge
   on the Profile icon. Profiles live at `/u/<username>` with follower and following lists.
+  Usernames are unique, and the username box says live whether a name is free.
+- **Discussions.** Every post has a Reddit-style discussion at `/discuss/<item id>`: threaded
+  replies, up and down votes, Top, New and Old sorting, and research labels (Question, Critique,
+  Insight, Replication, Resource) that readers can filter by. Comments support links, `>` quotes
+  and `code`, can be edited or deleted, and each has a shareable link. Anyone can read; posting
+  needs an account. The Discuss button on posts and reels opens it and shows the comment count.
 - **Settings.** Desktop pictures, library controls, and an About section with a Founders page.
 - **Original first.** Every item links to its original source. Papers with an arXiv ID link to
   arxiv.org, and others link to their alphaXiv page.
@@ -132,6 +138,7 @@ src/
     u/[username]/page.tsx     Public profile with followers and following
     people/page.tsx           Find people and follow back suggestions
     inbox/page.tsx            Posts friends sent you
+    discuss/[id]/page.tsx     Discussion thread for one post
     settings/page.tsx         Settings, with settings/founders/page.tsx
     layout.tsx, globals.css   fonts and the Platinum theme classes
   components/
@@ -140,6 +147,7 @@ src/
     library/SavedView.tsx     saved and liked grid
     account/                  login and profile views, and the library sync hook
     social/                   avatar, follow button, share sheet, people, inbox, public profile
+    discuss/                  discussion page, threaded comment, composer, comment text
     settings/                 settings panels
     Feed.tsx                  Reels: snap scroller, windowed rendering, paging, keyboard
     Slide.tsx, VideoStage.tsx, Overlay.tsx, ActionBar.tsx
@@ -157,6 +165,7 @@ src/
     library/state.ts          likes, saves and hidden items as pure functions, and merging
     account/validate.ts       email, code, name and redirect checks
     social/                   username rules and relative times
+    discuss/                  labels, thread building and sorting, comment formatting
     sandbox/items.ts          the team's own explainer videos
     client/                   browser stores (library, wallpaper, speed), the API client,
                               the Supabase client, sign in state and library sync
@@ -171,6 +180,7 @@ src/
     format.ts                 counts, dates and plain-text helpers
 supabase/schema.sql           profiles and libraries tables with row level security
 supabase/social.sql           usernames, follows and shares, with their security rules
+supabase/discussions.sql      discussions, comments and votes, with their security rules
 tests/                        Vitest tests and fixtures
 ```
 
@@ -231,8 +241,9 @@ rows, which the database enforces.
 1. Create a free project at [supabase.com](https://supabase.com).
 2. In **SQL Editor**, run [`supabase/schema.sql`](supabase/schema.sql). It creates `profiles` and
    `libraries`, the row level security rules, and a trigger that makes a profile for each new user.
-   Then run [`supabase/social.sql`](supabase/social.sql) for usernames, follows and shares. Both
-   files are safe to run again.
+   Then run [`supabase/social.sql`](supabase/social.sql) for usernames, follows and shares, and
+   [`supabase/discussions.sql`](supabase/discussions.sql) for discussions. All three files are
+   safe to run again.
 3. **Authentication, Emails, Templates.** In both **Magic link** and **Confirm signup**, put the
    code in the email, for example `<p>Your Research Feed code is <strong>{{ .Token }}</strong></p>`.
    Without `{{ .Token }}` people get a link instead of a code.

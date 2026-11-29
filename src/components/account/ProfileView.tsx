@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { cleanDisplayName } from "@/lib/account/validate";
 import { loadProfile, saveDisplayName, signOut, useAuth, type Profile } from "@/lib/client/auth";
 import { useLibrary } from "@/lib/client/library";
-import { getCounts, listFriends, setUsername, useUnreadShares, type Counts } from "@/lib/client/social";
+import { getCounts, listFriends, setUsername, usernameAvailable, useUnreadShares, type Counts } from "@/lib/client/social";
 import { normalizeUsername, profilePath, suggestUsername, usernameProblem } from "@/lib/social/username";
 import { useToast } from "../desktop/Toast";
 import { Panel } from "../settings/Panel";
@@ -45,6 +45,7 @@ export function ProfileView() {
   const [handle, setHandle] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [availability, setAvailability] = useState<{ name: string; free: boolean | null } | null>(null);
 
   const userId = account?.id ?? null;
   useEffect(() => {
@@ -60,6 +61,38 @@ export function ProfileView() {
       cancelled = true;
     };
   }, [userId]);
+
+  const candidate = normalizeUsername(handle);
+  const currentHandle = profile?.username ?? null;
+  const needsCheck = editing && Boolean(userId) && candidate !== currentHandle && usernameProblem(candidate) === null;
+
+  useEffect(() => {
+    if (!needsCheck || !userId) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      usernameAvailable(candidate, userId).then((free) => {
+        if (!cancelled) setAvailability({ name: candidate, free });
+      });
+    }, 350);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [needsCheck, candidate, userId]);
+
+  const formatProblem = editing && candidate !== currentHandle ? usernameProblem(candidate) : null;
+  const checked = availability?.name === candidate ? availability.free : undefined;
+  const handleStatus: { text: string; tone: string } | null = !editing || candidate === currentHandle
+    ? null
+    : formatProblem
+      ? { text: formatProblem, tone: "text-mute" }
+      : checked === undefined
+        ? { text: "Checking...", tone: "text-mute" }
+        : checked === null
+          ? null
+          : checked
+            ? { text: `@${candidate} is available`, tone: "text-mac-green" }
+            : { text: `@${candidate} is taken`, tone: "text-mac-red" };
 
   if (status === "loading") {
     return (
@@ -204,12 +237,14 @@ export function ProfileView() {
                 className="mac-input"
               />
             </div>
-            <p className="text-[12px] text-mute">3 to 20 characters: letters, numbers, dots and underscores.</p>
+            <p aria-live="polite" className={`min-h-[18px] text-[13px] font-semibold ${handleStatus?.tone ?? "text-mute"}`}>
+              {handleStatus?.text ?? "3 to 20 characters: letters, numbers, dots and underscores."}
+            </p>
             <p role="alert" aria-live="polite" className="min-h-[18px] text-[13px] font-semibold text-mac-red">
               {error}
             </p>
             <div className="flex gap-3">
-              <button type="submit" disabled={busy} className="mac-btn mac-btn-default">
+              <button type="submit" disabled={busy || checked === false} className="mac-btn mac-btn-default">
                 {busy ? "Saving..." : "Save"}
               </button>
               <button type="button" onClick={() => setEditing(false)} className="mac-btn">

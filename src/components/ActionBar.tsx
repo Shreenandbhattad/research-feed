@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { useCommentCount } from "@/lib/client/discuss";
 import { libraryActions, useLibrary } from "@/lib/client/library";
+import { discussPath } from "@/lib/discuss/format";
 import { formatCount } from "@/lib/format";
 import type { FeedItem } from "@/lib/feed/types";
 import { BookmarkIcon, CaptionsIcon, CommentIcon, HeartIcon, PaperIcon, ShareIcon } from "./icons";
@@ -26,7 +29,7 @@ export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions,
   const bubble = compact ? bubbleClass.replace("size-10", "size-9") : bubbleClass;
   const label = (text: string) => (compact ? null : text);
   const [sharing, setSharing] = useState(false);
-  const community = item.community;
+  const count = useCommentCount(item.id);
   const { liked, saved } = useLibrary();
   const isLiked = item.id in liked;
   const isSaved = item.id in saved;
@@ -51,22 +54,12 @@ export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions,
         {label(isLiked ? "Liked" : "Like")}
       </button>
 
-      {community?.discussionUrl && (
-        <a
-          href={community.discussionUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonClass}
-          aria-label={`Open discussion on ${community.name}${
-            community.comments !== null ? ` (${community.comments} comments)` : ""
-          }`}
-        >
-          <span className={bubble}>
-            <CommentIcon size={20} />
-          </span>
-          {community.comments !== null ? formatCount(community.comments) : "Discuss"}
-        </a>
-      )}
+      <Link href={discussPath(item.id)} className={buttonClass} aria-label={`Discuss${count ? ` (${count} comments)` : ""}`}>
+        <span className={bubble}>
+          <CommentIcon size={20} />
+        </span>
+        {count ? formatCount(count) : label("Discuss")}
+      </Link>
 
       {sharing && <ShareSheet item={item} onClose={() => setSharing(false)} notify={onNotify} />}
       <button type="button" onClick={share} className={buttonClass} aria-label="Share">

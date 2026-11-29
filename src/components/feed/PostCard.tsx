@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { memo, useCallback, useRef, useState } from "react";
+import { useCommentCount } from "@/lib/client/discuss";
 import { libraryActions, useLibrary } from "@/lib/client/library";
+import { discussPath } from "@/lib/discuss/format";
 import { isBroadTopic, topicLabel } from "@/lib/feed/topics";
 import { SOURCE_STATUS_LABELS, type FeedItem } from "@/lib/feed/types";
 import { formatCount, formatDate } from "@/lib/format";
@@ -55,6 +57,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
   }, [item.id, notify]);
 
   const [sharing, setSharing] = useState(false);
+  const comments = useCommentCount(item.id);
   const share = () => setSharing(true);
 
   const onCoverTap = () => {
@@ -130,17 +133,10 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         >
           <HeartIcon size={24} filled={isLiked} className={isLiked ? "text-mac-red" : ""} />
         </button>
-        {item.community?.discussionUrl && (
-          <a
-            href={item.community.discussionUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mac-icon-btn"
-            aria-label={`Discuss on ${item.community.name}`}
-          >
-            <BubbleIcon size={23} />
-          </a>
-        )}
+        <Link href={discussPath(item.id)} className="mac-icon-btn flex items-center gap-1" aria-label={`Discuss${comments ? ` (${comments} comments)` : ""}`}>
+          <BubbleIcon size={23} />
+          {comments ? <span className="font-pixel text-[13px] font-bold">{formatCount(comments)}</span> : null}
+        </Link>
         {sharing && <ShareSheet item={item} onClose={() => setSharing(false)} notify={notify} />}
         <button type="button" onClick={share} className="mac-icon-btn" aria-label="Share">
           <SendIcon size={23} />

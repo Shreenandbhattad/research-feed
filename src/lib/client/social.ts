@@ -85,6 +85,18 @@ export async function setUsername(userId: string, username: string): Promise<str
   return error ? problem(error) : null;
 }
 
+export async function usernameAvailable(username: string, myId: string): Promise<boolean | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  const { count, error } = await supabase
+    .from("profiles")
+    .select("id", { count: "exact", head: true })
+    .eq("username", username)
+    .neq("id", myId);
+  if (error) return null;
+  return (count ?? 0) === 0;
+}
+
 export async function searchProfiles(query: string, excludeId: string | null): Promise<PublicProfile[]> {
   const supabase = getSupabase();
   const term = searchTerm(query);

@@ -118,3 +118,14 @@ export async function getFeedPageAt(
   const index = items.findIndex((item) => item.id === id);
   return pageOf(catalog, items, Math.max(0, index), limit);
 }
+
+export async function findItem(id: string): Promise<FeedItem | null> {
+  const sandbox = SANDBOX_ITEMS.find((item) => item.id === id);
+  if (sandbox) return sandbox;
+  try {
+    const catalog = await getCatalog();
+    return catalog.items.find((item) => item.id === id) ?? null;
+  } catch {
+    return null;
+  }
+}
