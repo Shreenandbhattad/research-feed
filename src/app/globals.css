@@ -508,3 +508,19 @@ video::cue {
     animation: none;
   }
 }
+
+.mac-input {
+  width: 100%;
+  padding: 6px 10px;
+  border: 2px solid #000;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: inset 2px 2px 0 #b5b5b5;
+  color: #000;
+  font-size: 16px;
+  outline: none;
+}
+.mac-input:focus {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}

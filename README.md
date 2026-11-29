@@ -25,13 +25,16 @@ What works today:
 - **Fields and topics.** A row of bubbles at the top filters the feed. The academic fields come
   first (Finance, Economics, Politics, Psychology, History, Computer Science), then the most common
   topics. Tabs switch between all posts and videos. The fields are mixed evenly in the feed.
-- **Reels.** A full-screen vertical video feed with swipe, tap to pause, hold for 2x speed,
-  captions, sideways mode, and like and save on the side rail.
+- **Reels.** A full-screen vertical video feed with swipe, tap to pause, hold for 2x speed, a
+  1x, 1.5x and 2x speed slider, captions, sideways mode, and like and save on the side rail.
 - **Sandbox.** Narrated explainer videos made by the Research Feed team, one per paper, with captions.
   They live in `public/premade/` and are listed in `src/lib/sandbox/items.ts`. The Reels screen opens
   on the alphaXiv videos, and the Sandbox checkbox in its title bar switches to these. For You has a
   Sandbox tab too. The videos are made in the separate `paper-videos` project.
-- **Saved.** A grid of everything you saved or liked. The library is stored in the browser for now.
+- **Saved.** A grid of everything you saved or liked.
+- **Profile and sign in.** Sign in with Google or a one-time code sent by email. Your likes, saves
+  and hidden posts are then stored with your account and follow you to every device. Without
+  sign in, the library stays in the browser. Accounts are optional and run on Supabase.
 - **Settings.** Desktop pictures, library controls, and an About section with a Founders page.
 - **Original first.** Every item links to its original source. Papers with an arXiv ID link to
   arxiv.org, and others link to their alphaXiv page.
@@ -120,12 +123,15 @@ src/
     page.tsx                  For You
     reels/page.tsx            Reels, optionally starting at ?start=<item id>
     saved/page.tsx            Saved
+    login/page.tsx            Sign in with Google or an email code
+    profile/page.tsx          Profile, library counts and sign out
     settings/page.tsx         Settings, with settings/founders/page.tsx
     layout.tsx, globals.css   fonts and the Platinum theme classes
   components/
     desktop/                  menu bar, window, dock, wallpaper and toast alerts
     feed/                     For You feed, post card, generated cover, topic stories row
     library/SavedView.tsx     saved and liked grid
+    account/                  login and profile views, and the library sync hook
     settings/                 settings panels
     Feed.tsx                  Reels: snap scroller, windowed rendering, paging, keyboard
     Slide.tsx, VideoStage.tsx, Overlay.tsx, ActionBar.tsx
@@ -140,8 +146,11 @@ src/
       catalog.ts              loads every source, mixes them and serves feed pages
       merge.ts                round-robin mixing and de-duplication
     openalex/                 OpenAlex fields, works query and parser, and loader
-    library/state.ts          likes, saves and hidden items as pure functions
-    client/                   browser stores for the library and wallpaper, and the API client
+    library/state.ts          likes, saves and hidden items as pure functions, and merging
+    account/validate.ts       email, code, name and redirect checks
+    sandbox/items.ts          the team's own explainer videos
+    client/                   browser stores (library, wallpaper, speed), the API client,
+                              the Supabase client, sign in state and library sync
     palette.ts                colours, initials and generated cover blocks
     alphaxiv/
       feed.ts                 builds the alphaXiv catalog and serves feed pages
@@ -151,6 +160,7 @@ src/
       html.ts, schema.ts, ids.ts, http.ts, cache.ts, types.ts
     config.ts                 zod-validated environment variables
     format.ts                 counts, dates and plain-text helpers
+supabase/schema.sql           profiles and libraries tables with row level security
 tests/                        Vitest tests and fixtures
 ```
 
@@ -199,7 +209,35 @@ Every variable is optional. See [`.env.example`](.env.example).
 | `OPENALEX_FIELDS`   | `finance,economics,politics,psychology,history` | Academic fields read from OpenAlex, in order, or `none` to turn OpenAlex off |
 | `OPENALEX_PER_FIELD`| `30`                              | Papers per field (1 to 100) |
 | `OPENALEX_DAYS`     | `120`                             | How far back to look for new papers (7 to 730 days) |
+| `NEXT_PUBLIC_SUPABASE_URL` | none                     | Supabase project URL. With the key below, turns on sign in and synced libraries |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | none                | Supabase anon or publishable key. Safe in the browser because row level security protects the data |
 | `OPENALEX_API_KEY`  | none                              | Free OpenAlex key from openalex.org/settings/api. Without it, requests share a small daily budget per IP address. Server only |
+
+### Accounts (optional)
+
+Sign in runs entirely in the browser with Supabase. Each user can only read and write their own
+rows, which the database enforces.
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In **SQL Editor**, run [`supabase/schema.sql`](supabase/schema.sql). It creates `profiles` and
+   `libraries`, the row level security rules, and a trigger that makes a profile for each new user.
+3. **Authentication, Emails, Templates.** In both **Magic link** and **Confirm signup**, put the
+   code in the email, for example `<p>Your Research Feed code is <strong>{{ .Token }}</strong></p>`.
+   Without `{{ .Token }}` people get a link instead of a code.
+4. **Authentication, URL Configuration.** Set Site URL to the live site. Add redirect URLs
+   `http://localhost:3000/login**` and `https://<your-domain>/login**`.
+5. **Google.** In Google Cloud Console, create an OAuth client (Web application). Add the
+   authorised redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`. Paste the client
+   ID and secret into Supabase under **Authentication, Sign In / Providers, Google**, and enable it.
+6. Put `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`, and in the
+   Vercel project's environment variables, then redeploy.
+7. Before launch, add your own email sender (for example Resend) under **Authentication, Emails,
+   SMTP Settings**. The built-in sender has a very low hourly limit.
+
+How the library syncs: the first time you sign in on a device, what is in the browser is merged
+with your account. After that the account is the source of truth: changes upload within a second,
+and the app pulls the latest copy whenever the tab comes back into view. Signing out clears the
+library from that browser.
 
 ### MCP fallback (optional)
 

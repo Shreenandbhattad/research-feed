@@ -67,6 +67,18 @@ export function parseLibrary(raw: string | null): Library {
   };
 }
 
+export function mergeLibraries(local: Library, remote: Library): Library {
+  return {
+    liked: { ...remote.liked, ...local.liked },
+    saved: { ...remote.saved, ...local.saved },
+    hidden: [...new Set([...remote.hidden, ...local.hidden])],
+  };
+}
+
+export function sameLibrary(a: Library, b: Library): boolean {
+  return serializeLibrary(a) === serializeLibrary(b);
+}
+
 export function serializeLibrary(state: Library): string {
   return JSON.stringify(state);
 }

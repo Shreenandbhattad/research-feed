@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useAuth } from "@/lib/client/auth";
 import { libraryActions, useLibrary } from "@/lib/client/library";
 import { useWallpaper, wallpaperActions, WALLPAPERS } from "@/lib/client/wallpaper";
 import { useToast } from "../desktop/Toast";
@@ -37,6 +38,7 @@ const RESEARCH = [
 
 export function SettingsView() {
   const { index } = useWallpaper();
+  const { status } = useAuth();
   const { liked, saved, hidden } = useLibrary();
   const notify = useToast();
   const savedCount = Object.keys(saved).length;
@@ -90,7 +92,13 @@ export function SettingsView() {
             </div>
           ))}
         </dl>
-        <p className="mt-4 text-[13px] text-mute">Your library is stored in this browser only.</p>
+        <p className="mt-4 text-[13px] text-mute">
+          {status === "signed-in"
+            ? "Your library is synced to your account."
+            : status === "disabled"
+              ? "Your library is stored in this browser only."
+              : "Your library is stored in this browser. Sign in to keep it on every device."}
+        </p>
         <div className="mt-3 flex flex-wrap gap-3">
           <button
             type="button"
