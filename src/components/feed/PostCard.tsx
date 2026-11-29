@@ -105,7 +105,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
       {item.explainer ? (
         <Link
           href={`/reels?start=${encodeURIComponent(item.id)}`}
-          className="group relative block aspect-video border-b-2 border-black bg-black"
+          className={`group relative block border-b-2 border-black bg-black ${item.explainer.vertical ? "aspect-[4/5]" : "aspect-video"}`}
           aria-label={`Watch the video explainer for ${item.title}`}
         >
           {poster ? (

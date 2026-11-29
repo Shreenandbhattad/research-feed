@@ -12,6 +12,7 @@ describe("sandbox items", () => {
     for (const item of SANDBOX_ITEMS) {
       expect(feedItemSchema.safeParse(item).success).toBe(true);
       expect(item.origin.provider).toBe(SANDBOX_PROVIDER);
+      expect(item.explainer?.vertical).toBe(true);
     }
     expect(new Set(SANDBOX_ITEMS.map((item) => item.id)).size).toBe(SANDBOX_ITEMS.length);
   });
@@ -34,6 +35,6 @@ describe("sandbox items", () => {
     const second = await getFeedPageAt("sandbox:election-ai", 10, GENERATED_FILTER);
     expect(second.items.map((item) => item.id)).toEqual(["sandbox:election-ai"]);
     const missing = await getFeedPageAt("sandbox:nope", 10, GENERATED_FILTER);
-    expect(missing.items[0]?.id).toBe("sandbox:theory-of-mind");
+    expect(missing.items[0]?.id).toBe("sandbox:memo");
   });
 });

@@ -270,7 +270,8 @@ export function VideoStage({
 
   const backdropImage = explainer.poster ? `url("${explainer.poster}")` : undefined;
   // Where the 16:9 frame sits: nudged up in portrait (room for the caption), centered sideways.
-  const frameTop = landscape ? "top-1/2" : "top-[30%]";
+  const tall = explainer.vertical === true;
+  const frameTop = landscape || tall ? "top-1/2" : "top-[30%]";
   const frameStyle = {
     width: landscape ? "min(100%, calc(var(--feed-h) * 16 / 9))" : "100%",
   };
@@ -315,10 +316,20 @@ export function VideoStage({
       />
 
       {/* Centered 16:9 player, nudged up so the caption overlay doesn't cover it. */}
-      <div className={`pointer-events-none absolute inset-x-0 ${frameTop} z-0 -translate-y-1/2`}>
+      <div
+        className={
+          tall
+            ? "pointer-events-none absolute inset-0 z-0"
+            : `pointer-events-none absolute inset-x-0 ${frameTop} z-0 -translate-y-1/2`
+        }
+      >
         <div
-          className="relative mx-auto aspect-video overflow-hidden shadow-2xl shadow-black/60 sm:rounded-lg"
-          style={frameStyle}
+          className={
+            tall
+              ? "relative h-full w-full overflow-hidden"
+              : "relative mx-auto aspect-video overflow-hidden shadow-2xl shadow-black/60 sm:rounded-lg"
+          }
+          style={tall ? undefined : frameStyle}
         >
           <video
             ref={videoRef}

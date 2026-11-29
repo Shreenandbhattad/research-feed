@@ -14,6 +14,28 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    slug: "memo",
+    title: "MeMo: Memory as a Model",
+    summary:
+      "Instead of searching a document database, train a small memory model on the documents and let a frozen LLM ask it questions. Same memory, a stronger LLM on top, and NarrativeQA accuracy goes from 27% to 54%.",
+    authors: [
+      "Ryan Wei Heng Quek",
+      "Sanghyuk Lee",
+      "Alfred Wei Lun Leong",
+      "Arun Verma",
+      "Alok Prakash",
+      "Nancy F. Chen",
+      "Bryan Kian Hsiang Low",
+      "Daniela Rus",
+      "Armando Solar-Lezama",
+    ],
+    publisher: "arXiv",
+    publishedAt: "2026-05-14",
+    canonicalUrl: "https://arxiv.org/abs/2605.15156",
+    sourceStatus: "preprint",
+    topics: ["Computer Science", "Artificial intelligence"],
+  },
+  {
     slug: "theory-of-mind",
     title: "LLMs achieve adult human performance on higher-order theory of mind tasks",
     summary:
@@ -65,7 +87,7 @@ function toItem(entry: Entry, rank: number): FeedItem {
     topics: entry.topics,
     entities: [],
     thumbnailUrl: `${base}.jpg`,
-    explainer: { src: `${base}.mp4`, poster: `${base}.jpg`, captions: `${base}.vtt` },
+    explainer: { src: `${base}.mp4`, poster: `${base}.jpg`, captions: `${base}.vtt`, vertical: true },
     storyIds: [],
     whyRecommended: "Explained by a Research Feed sandbox video",
     origin: { provider: SANDBOX_PROVIDER, label: "Sandbox", rank },

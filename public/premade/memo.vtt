@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00.100 --> 00:02.510
+Where should an AI keep new knowledge?
+
+00:02.510 --> 00:05.080
+Most systems search a database of documents
+
+00:05.080 --> 00:07.600
+and paste snippets into the prompt.
+
+00:07.600 --> 00:11.230
+A new paper, called MeMo, does something different.
+
+00:11.230 --> 00:14.090
+It trains a small model to be the memory.
+
+00:15.233 --> 00:17.243
+Language models are frozen after
+
+00:17.243 --> 00:19.893
+training, so their knowledge goes stale.
+
+00:19.893 --> 00:22.843
+Retraining is too expensive to do often.
+
+00:24.000 --> 00:26.090
+The usual fix is retrieval.
+
+00:26.090 --> 00:27.900
+Search the documents and paste
+
+00:27.900 --> 00:30.170
+the best pieces into the prompt.
+
+00:30.170 --> 00:33.210
+But context windows are limited, and answers that
+
+00:33.210 --> 00:36.630
+span several documents are hard to piece together.
+
+00:36.630 --> 00:40.000
+Fine-tuning is costly and can cause forgetting.
+
+00:40.000 --> 00:42.790
+Latent memory is tied to one model.
+
+00:43.833 --> 00:46.073
+MeMo splits the job in two.
+
+00:46.073 --> 00:49.073
+A memory model is trained on your documents.
+
+00:49.073 --> 00:52.873
+A frozen executive model, the one that reasons, asks
+
+00:52.873 --> 00:56.363
+it targeted sub-questions, then writes the answer.
+
+00:57.433 --> 01:00.553
+To teach the memory, the researchers turn documents
+
+01:00.553 --> 01:04.343
+into question and answer pairs, in five steps.
+
+01:04.343 --> 01:05.953
+Extract facts.
+
+01:05.953 --> 01:08.523
+Consolidate overlapping ones.
+
+01:08.523 --> 01:10.423
+Verify and rewrite.
+
+01:10.423 --> 01:12.413
+Surface the key entities.
+
+01:12.413 --> 01:14.753
+And link facts across documents.
+
+01:16.100 --> 01:18.340
+They tested on three benchmarks.
+
+01:18.340 --> 01:21.060
+On NarrativeQA, MeMo with a Qwen
+
+01:21.060 --> 01:24.300
+executive scores about 27%.
+
+01:24.300 --> 01:26.680
+Keep the same memory model and swap in
+
+01:26.680 --> 01:30.000
+Gemini 3 Flash, and it jumps to 54.
+
+01:30.000 --> 01:33.620
+On MuSiQue the scores are 48 and 59.
+
+01:33.620 --> 01:35.210
+In both, it beats retrieval
+
+01:35.210 --> 01:39.340
+baselines like BM25 and HippoRAG 2.
+
+01:40.367 --> 01:41.747
+Why does that matter?
+
+01:41.747 --> 01:44.707
+The executive can be any model, even a closed
+
+01:44.707 --> 01:48.067
+one, because MeMo never needs its weights.
+
+01:48.067 --> 01:49.907
+And the cost of a lookup does not
+
+01:49.907 --> 01:52.077
+grow with the size of the corpus.
+
+01:52.077 --> 01:54.247
+But the authors flag limits.
+
+01:54.247 --> 01:57.737
+Training is costly, the tests cover three benchmarks,
+
+01:57.737 --> 02:01.107
+and it is unclear how far a memory model scales.
+
+02:02.267 --> 02:04.107
+So here is the takeaway.
+
+02:04.107 --> 02:08.057
+Knowledge can live in a model, queried like a database.
+
+02:08.057 --> 02:11.037
+In these tests it beats retrieval baselines.
+
+02:11.037 --> 02:14.787
+But the costs and the scaling question are still open.

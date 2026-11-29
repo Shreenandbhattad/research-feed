@@ -20,7 +20,9 @@ export const feedItemSchema = z.object({
   topics: z.array(z.string()),
   entities: z.array(z.string()),
   thumbnailUrl: nullableString,
-  explainer: z.object({ src: z.string(), poster: nullableString, captions: nullableString }).nullable(),
+  explainer: z
+    .object({ src: z.string(), poster: nullableString, captions: nullableString, vertical: z.boolean().optional() })
+    .nullable(),
   storyIds: z.array(z.string()),
   whyRecommended: nullableString,
   origin: z.object({ provider: z.string(), label: z.string(), rank: nullableNumber }),

@@ -52,7 +52,7 @@ describe("getFeedPage (all sources)", () => {
     expect(originals.items.every((item) => item.origin.provider !== SANDBOX_PROVIDER)).toBe(true);
 
     const sandbox = await getFeedPage(0, 10, GENERATED_FILTER);
-    expect(sandbox.items.map((item) => item.id)).toEqual(["sandbox:theory-of-mind", "sandbox:election-ai"]);
+    expect(sandbox.items.map((item) => item.id)).toEqual(["sandbox:memo", "sandbox:theory-of-mind", "sandbox:election-ai"]);
     expect(sandbox.providers).toEqual([SANDBOX_PROVIDER]);
     expect(page.items.some((item) => item.origin.provider === SANDBOX_PROVIDER)).toBe(false);
 
