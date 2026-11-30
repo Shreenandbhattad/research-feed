@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Pixelify_Sans } from "next/font/google";
 import { AccountSync } from "@/components/account/AccountSync";
+import { WelcomeIntro } from "@/components/WelcomeIntro";
 import "./globals.css";
 
 const ui = Inter({ subsets: ["latin"], variable: "--font-ui" });
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${ui.variable} ${pixel.variable}`}>
       <body className="font-sans antialiased">
         <AccountSync />
+        <WelcomeIntro />
         {children}
       </body>
     </html>

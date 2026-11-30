@@ -604,3 +604,22 @@ video::cue {
     animation: none !important;
   }
 }
+
+.welcome-timer {
+  transform-origin: left;
+  animation-name: welcome-timer;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+.welcome-card:hover .welcome-timer,
+.welcome-card:focus-within .welcome-timer {
+  animation-play-state: paused;
+}
+@keyframes welcome-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}

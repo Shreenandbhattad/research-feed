@@ -1,0 +1,112 @@
+export type Release = {
+  version: string;
+  date: string;
+  title: string;
+  highlights: string[];
+};
+
+export const RELEASES: Release[] = [
+  {
+    version: "0.10.0",
+    date: "2026-11-30",
+    title: "A proper welcome, and a home for updates",
+    highlights: [
+      "First-time visitors get a short introduction to what Research Feed is for.",
+      "Settings now has What's new, where you can browse every update.",
+    ],
+  },
+  {
+    version: "0.9.0",
+    date: "2026-11-30",
+    title: "Eight new explainers, and articles join the feed",
+    highlights: [
+      "New videos on policing, democracy after COVID, therapy chatbots, AI and mental health, sanctions and the cost of diabetes.",
+      "First article explainers, from Our World in Data.",
+      "Discussions now use three clear labels: Question, Evidence and Take.",
+      "Your comments has its own page, reachable from Settings and Profile.",
+      "Shorter, cleaner post banners, and videos play with sound by default.",
+    ],
+  },
+  {
+    version: "0.8.0",
+    date: "2026-11-30",
+    title: "Faster, smoother and safer",
+    highlights: [
+      "The feed loads far faster on a cold start.",
+      "Smooth transitions between screens and sheets that slide up.",
+      "Videos remember where you paused, and Back returns you to the same reel.",
+      "Discussions open with comments first. Tap the pen to write.",
+      "Stronger browser security on every page.",
+    ],
+  },
+  {
+    version: "0.7.0",
+    date: "2026-11-30",
+    title: "Discussions",
+    highlights: [
+      "Every post has its own threaded discussion, with votes and sorting.",
+      "Label comments, filter by label, edit or delete your own, and share a link to any comment.",
+      "The username box tells you right away whether a name is free.",
+    ],
+  },
+  {
+    version: "0.6.0",
+    date: "2026-11-30",
+    title: "Friends and sharing",
+    highlights: [
+      "Pick a username, find people and follow them. Follow each other to become friends.",
+      "Public profile pages with followers and following.",
+      "Send any post to friends with a note. It lands in Shared with you.",
+    ],
+  },
+  {
+    version: "0.5.0",
+    date: "2026-11-30",
+    title: "Accounts",
+    highlights: [
+      "Sign in with Google or a one-time code sent by email.",
+      "Your likes, saves and hidden posts now follow you to every device.",
+    ],
+  },
+  {
+    version: "0.4.0",
+    date: "2026-11-30",
+    title: "Made for phones",
+    highlights: [
+      "Explainer videos are now vertical and fill the screen.",
+      "Choose 1x, 1.5x or 2x speed, and hold any video for 2x.",
+    ],
+  },
+  {
+    version: "0.3.0",
+    date: "2026-11-29",
+    title: "Narrated explainers",
+    highlights: ["The Sandbox now shows narrated, animated explainer videos made by our team, with captions."],
+  },
+  {
+    version: "0.2.0",
+    date: "2026-11-27",
+    title: "The Sandbox",
+    highlights: ["A space to try new ways of explaining papers, with a Sandbox switch in Reels."],
+  },
+  {
+    version: "0.1.0",
+    date: "2026-11-26",
+    title: "Research Feed launches",
+    highlights: [
+      "A feed of new research, with video explainers in Reels.",
+      "Fields beyond computer science: finance, economics, politics, psychology and history.",
+      "Like, save and hide posts, and a classic Mac look with changeable desktop pictures.",
+    ],
+  },
+];
+
+export function compareVersions(a: string, b: string): number {
+  const left = a.split(".").map(Number);
+  const right = b.split(".").map(Number);
+  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
+    const difference = (left[index] ?? 0) - (right[index] ?? 0);
+    if (difference !== 0) return difference;
+  }
+  return 0;
+}

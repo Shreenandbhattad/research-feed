@@ -45,7 +45,10 @@ What works today:
   readers can filter by. Comments support links, `>` quotes
   and `code`, can be edited or deleted, and each has a shareable link. Anyone can read; posting
   needs an account. The Discuss button on posts and reels opens it and shows the comment count.
-- **Settings.** Desktop pictures, library controls, and an About section with a Founders page.
+- **Settings.** Desktop pictures, library controls, What's new (every update, newest first), and an
+  About section with a Founders page.
+- **Welcome.** First-time visitors who are not signed in see a short introduction that closes
+  itself after 25 seconds (it pauses while you hover or tab into it) and never shows again.
 - **Original first.** Every item links to its original source. Papers with an arXiv ID link to
   arxiv.org, and others link to their alphaXiv page.
 - **Source labels.** Each item shows its source type, its status (for example Preprint) and a
@@ -368,6 +371,13 @@ Vercel works with the default settings, and so does any Node host. The feed is b
 time, so builds never need network access to alphaXiv. The server needs outbound HTTPS to
 `api.alphaxiv.org`, and to `www.alphaxiv.org` if the MCP fallback is used. The catalog cache is in
 memory, so each server instance builds its own.
+
+## Releasing
+
+Every update ships with a release note. Add an entry at the top of
+`src/lib/changelog/releases.ts` (version, date, a title and highlights written for users) and set
+the same `version` in `package.json`. Settings shows these in What's new, newest first.
+`tests/releases.test.ts` fails if the two do not match.
 
 ## Speed and security
 
