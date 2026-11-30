@@ -181,6 +181,7 @@ src/
 supabase/schema.sql           profiles and libraries tables with row level security
 supabase/social.sql           usernames, follows and shares, with their security rules
 supabase/discussions.sql      discussions, comments and votes, with their security rules
+supabase/performance.sql      search indexes and the friends_of function
 tests/                        Vitest tests and fixtures
 ```
 
@@ -242,8 +243,9 @@ rows, which the database enforces.
 2. In **SQL Editor**, run [`supabase/schema.sql`](supabase/schema.sql). It creates `profiles` and
    `libraries`, the row level security rules, and a trigger that makes a profile for each new user.
    Then run [`supabase/social.sql`](supabase/social.sql) for usernames, follows and shares, and
-   [`supabase/discussions.sql`](supabase/discussions.sql) for discussions. All three files are
-   safe to run again.
+   [`supabase/discussions.sql`](supabase/discussions.sql) for discussions, and
+   [`supabase/performance.sql`](supabase/performance.sql) for fast name search and a one-query
+   friends list. All files are safe to run again.
 3. **Authentication, Emails, Templates.** In both **Magic link** and **Confirm signup**, put the
    code in the email, for example `<p>Your Research Feed code is <strong>{{ .Token }}</strong></p>`.
    Without `{{ .Token }}` people get a link instead of a code.
@@ -364,6 +366,20 @@ Vercel works with the default settings, and so does any Node host. The feed is b
 time, so builds never need network access to alphaXiv. The server needs outbound HTTPS to
 `api.alphaxiv.org`, and to `www.alphaxiv.org` if the MCP fallback is used. The catalog cache is in
 memory, so each server instance builds its own.
+
+## Speed and security
+
+- The built feed catalog is cached compressed in the Next.js data cache, so a new server instance
+  answers in about 0.1 s instead of rebuilding it from alphaXiv and OpenAlex (about 4 s).
+- The sign-in library loads after the page appears, not before.
+- Discussions arrive with the page from the server, then refresh in the browser.
+- Reels decode one video per slide (no blurred copy), and remember where each video was paused.
+- Every response carries a Content Security Policy, HSTS, `X-Frame-Options: DENY`,
+  `nosniff`, a strict referrer policy and a permissions policy (see `next.config.ts`). Scripts
+  may only come from this site, connections only to this site and Supabase, media only from this
+  site and alphaXiv.
+- All user data is protected by row level security in Supabase. The rules are tested in
+  PGlite against every file in `supabase/`.
 
 ## Content and sources
 

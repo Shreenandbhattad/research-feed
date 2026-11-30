@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { mergeLibraries, parseLibrary, sameLibrary, serializeLibrary, type Library } from "../library/state";
 import { OWNER_KEY, useAuth } from "./auth";
 import { libraryStore } from "./library";
-import { getSupabase } from "./supabase";
+import { authConfigured, getSupabase } from "./supabase";
 
 const PUSH_DELAY_MS = 800;
 
@@ -27,14 +27,15 @@ export function useLibrarySync() {
   const userId = status === "signed-in" ? (account?.id ?? null) : null;
 
   useEffect(() => {
-    const supabase = getSupabase();
-    if (!supabase || !userId) return;
+    if (!authConfigured || !userId) return;
     let cancelled = false;
     let applying = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
     let lastPushed = "";
 
     const push = async (library: Library) => {
+      const supabase = await getSupabase();
+      if (!supabase) return;
       const json = serializeLibrary(library);
       if (json === lastPushed) return;
       lastPushed = json;
@@ -48,6 +49,8 @@ export function useLibrarySync() {
     };
 
     const pull = async (firstOnDevice: boolean) => {
+      const supabase = await getSupabase();
+      if (!supabase) return;
       const { data, error } = await supabase.from("libraries").select("data").eq("user_id", userId).maybeSingle();
       if (cancelled || error) return;
       const remote = data ? parseLibrary(JSON.stringify(data.data)) : null;

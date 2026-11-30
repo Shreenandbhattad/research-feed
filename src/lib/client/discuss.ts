@@ -3,40 +3,15 @@
 import { useSyncExternalStore } from "react";
 import { feedItemSchema } from "../feed/schema";
 import type { FeedItem } from "../feed/types";
-import { isKind, type Kind } from "../discuss/kinds";
+import type { Kind } from "../discuss/kinds";
+import { COMMENT_COLUMNS, toComment, toComments } from "../discuss/rows";
 import type { Comment } from "../discuss/tree";
-import { toProfile } from "./social";
 import { getSupabase } from "./supabase";
 
-const COLUMNS =
-  "id, item_id, parent_id, author_id, kind, body, depth, score, created_at, edited_at, deleted_at, author:profiles!comments_author_id_fkey(id, username, display_name, avatar_url)";
+const COLUMNS = COMMENT_COLUMNS;
 const NOT_SET_UP = "Accounts are not set up on this site yet.";
 
 type Row = Record<string, unknown>;
-
-function text(value: unknown): string | null {
-  return typeof value === "string" && value !== "" ? value : null;
-}
-
-export function toComment(row: unknown): Comment | null {
-  if (!row || typeof row !== "object") return null;
-  const value = row as Row;
-  if (typeof value.id !== "string" || typeof value.item_id !== "string" || typeof value.author_id !== "string") return null;
-  return {
-    id: value.id,
-    itemId: value.item_id,
-    parentId: text(value.parent_id),
-    authorId: value.author_id,
-    author: toProfile(value.author),
-    kind: isKind(value.kind) ? value.kind : "comment",
-    body: typeof value.body === "string" ? value.body : "",
-    depth: typeof value.depth === "number" ? value.depth : 0,
-    score: typeof value.score === "number" ? value.score : 0,
-    createdAt: String(value.created_at ?? ""),
-    editedAt: text(value.edited_at),
-    deletedAt: text(value.deleted_at),
-  };
-}
 
 function problem(error: { code?: string; message: string }): string {
   if (error.code === "P0001") return error.message;
@@ -45,20 +20,22 @@ function problem(error: { code?: string; message: string }): string {
   return "Something went wrong. Try again.";
 }
 
+export { toComment };
+
 export async function loadDiscussion(itemId: string): Promise<{ snapshot: FeedItem | null; comments: Comment[] }> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return { snapshot: null, comments: [] };
   const [items, rows] = await Promise.all([
     supabase.from("discussion_items").select("item").eq("item_id", itemId).maybeSingle(),
     supabase.from("comments").select(COLUMNS).eq("item_id", itemId).order("created_at", { ascending: true }).limit(2000),
   ]);
   const parsed = items.data ? feedItemSchema.safeParse((items.data as Row).item) : null;
-  const comments = ((rows.data ?? []) as unknown[]).map(toComment).filter((comment): comment is Comment => comment !== null);
+  const comments = toComments(rows.data);
   return { snapshot: parsed?.success ? parsed.data : null, comments };
 }
 
 export async function loadMyVotes(commentIds: string[]): Promise<Map<string, 1 | -1>> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   const votes = new Map<string, 1 | -1>();
   if (!supabase || commentIds.length === 0) return votes;
   for (let start = 0; start < commentIds.length; start += 150) {
@@ -79,7 +56,7 @@ export async function postComment(input: {
   body: string;
   kind: Kind;
 }): Promise<{ comment: Comment | null; error: string | null }> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return { comment: null, error: NOT_SET_UP };
   const ensure = await supabase
     .from("discussion_items")
@@ -96,7 +73,7 @@ export async function postComment(input: {
 }
 
 export async function editComment(id: string, body: string, kind: Kind): Promise<{ comment: Comment | null; error: string | null }> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return { comment: null, error: NOT_SET_UP };
   const { data, error } = await supabase.from("comments").update({ body, kind }).eq("id", id).select(COLUMNS).single();
   if (error) return { comment: null, error: problem(error) };
@@ -104,7 +81,7 @@ export async function editComment(id: string, body: string, kind: Kind): Promise
 }
 
 export async function deleteComment(id: string): Promise<{ comment: Comment | null; error: string | null }> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return { comment: null, error: NOT_SET_UP };
   const { data, error } = await supabase
     .from("comments")
@@ -117,7 +94,7 @@ export async function deleteComment(id: string): Promise<{ comment: Comment | nu
 }
 
 export async function setVote(commentId: string, current: number, next: -1 | 0 | 1): Promise<string | null> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return NOT_SET_UP;
   let result;
   if (next === 0) result = await supabase.from("comment_votes").delete().eq("comment_id", commentId);
@@ -144,7 +121,7 @@ function bumpCount(itemId: string) {
 
 async function flush() {
   timer = null;
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   const ids = [...queued];
   queued.clear();
   if (!supabase || ids.length === 0) return;

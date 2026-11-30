@@ -1,4 +1,7 @@
 import "server-only";
+import { createHash } from "node:crypto";
+import { gunzipSync, gzipSync } from "node:zlib";
+import { unstable_cache } from "next/cache";
 import { TtlCache } from "../alphaxiv/cache";
 import { loadAlphaxivCatalog } from "../alphaxiv/feed";
 import { getConfig, type AppConfig } from "../config";
@@ -7,7 +10,15 @@ import { SANDBOX_ITEMS } from "../sandbox/items";
 import { applyFeedFilter, sourceTypesIn } from "./filter";
 import { dedupeItems, interleave } from "./merge";
 import { topTopics } from "./topics";
-import { EMPTY_FILTER, SANDBOX_PROVIDER, type FeedFilter, type FeedItem, type FeedPage } from "./types";
+import {
+  EMPTY_FILTER,
+  SANDBOX_PROVIDER,
+  type FeedFilter,
+  type FeedItem,
+  type FeedPage,
+  type SourceType,
+  type TopicCount,
+} from "./types";
 
 type Catalog = {
   items: FeedItem[];
@@ -17,9 +28,11 @@ type Catalog = {
   pinnedTopics: string[];
 };
 
+type Prepared = Catalog & { topics: TopicCount[]; sourceTypes: SourceType[] };
+
 const TOPIC_LIMIT = 16;
 
-let catalogCache: TtlCache<Catalog> | undefined;
+let catalogCache: TtlCache<Prepared> | undefined;
 
 async function loadCatalog(config: AppConfig): Promise<Catalog> {
   const [alphaxiv, openAlex] = await Promise.all([
@@ -55,13 +68,45 @@ async function loadCatalog(config: AppConfig): Promise<Catalog> {
   };
 }
 
-function getCatalog(): Promise<Catalog> {
+function getCatalog(): Promise<Prepared> {
   const config = getConfig();
-  catalogCache ??= new TtlCache<Catalog>(config.cacheTtlMs, 2);
-  return catalogCache.get("catalog", () => loadCatalog(config));
+  catalogCache ??= new TtlCache<Prepared>(config.cacheTtlMs, 2);
+  return catalogCache.get("catalog", async () => prepare(await loadShared(config)));
 }
 
-function pageOf(catalog: Catalog, items: FeedItem[], cursor: number, limit: number): FeedPage {
+function prepare(catalog: Catalog): Prepared {
+  return {
+    ...catalog,
+    topics: topTopics(catalog.items, TOPIC_LIMIT, catalog.pinnedTopics),
+    sourceTypes: sourceTypesIn(catalog.items),
+  };
+}
+
+function cacheKey(config: AppConfig): string {
+  const shape = {
+    lists: config.lists,
+    source: config.feedSource,
+    pageSize: config.pageSize,
+    maxPages: config.maxPages,
+    hot: config.hotFeedLimit,
+    fields: config.openAlex.fields,
+    perField: config.openAlex.perField,
+    days: config.openAlex.days,
+  };
+  return createHash("sha256").update(JSON.stringify(shape)).digest("hex").slice(0, 16);
+}
+
+async function loadShared(config: AppConfig): Promise<Catalog> {
+  if (!process.env.NEXT_RUNTIME || config.cacheTtlMs === 0) return loadCatalog(config);
+  const packed = unstable_cache(
+    async () => gzipSync(JSON.stringify(await loadCatalog(config))).toString("base64"),
+    ["catalog-v1", cacheKey(config)],
+    { revalidate: Math.max(60, Math.round(config.cacheTtlMs / 1000)), tags: ["catalog"] },
+  );
+  return JSON.parse(gunzipSync(Buffer.from(await packed(), "base64")).toString("utf8")) as Catalog;
+}
+
+function pageOf(catalog: Prepared, items: FeedItem[], cursor: number, limit: number): FeedPage {
   const start = Math.max(0, cursor);
   const end = start + limit;
   return {
@@ -69,8 +114,8 @@ function pageOf(catalog: Catalog, items: FeedItem[], cursor: number, limit: numb
     nextCursor: end < items.length ? end : null,
     scanned: catalog.scanned,
     total: items.length,
-    sourceTypes: sourceTypesIn(catalog.items),
-    topics: topTopics(catalog.items, TOPIC_LIMIT, catalog.pinnedTopics),
+    sourceTypes: catalog.sourceTypes,
+    topics: catalog.topics,
     source: catalog.source,
     providers: catalog.providers,
   };

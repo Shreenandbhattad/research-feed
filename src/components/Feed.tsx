@@ -63,6 +63,15 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
   // Sideways mode on a portrait screen: turn the whole feed 90° so it fills the
   // phone held sideways, while vertical swiping between videos keeps working.
   const rotated = sidewaysToggled && isPortrait;
+  const activeId = items[activeIndex]?.id;
+  useEffect(() => {
+    if (!activeId) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("start") === activeId) return;
+    url.searchParams.set("start", activeId);
+    window.history.replaceState(window.history.state, "", url);
+  }, [activeId]);
+
   const activeIndexRef = useRef(activeIndex);
   useEffect(() => {
     activeIndexRef.current = activeIndex;

@@ -5,14 +5,8 @@ import { feedItemSchema } from "../feed/schema";
 import type { FeedItem } from "../feed/types";
 import { searchTerm } from "../social/username";
 import { useAuth } from "./auth";
+import { toProfile, type PublicProfile } from "./profile-row";
 import { getSupabase } from "./supabase";
-
-export type PublicProfile = {
-  id: string;
-  username: string | null;
-  displayName: string | null;
-  avatarUrl: string | null;
-};
 
 export type Counts = { followers: number; following: number };
 export type Relationship = { iFollow: boolean; followsMe: boolean };
@@ -31,20 +25,10 @@ const NOT_SET_UP = "Accounts are not set up on this site yet.";
 
 type Row = Record<string, unknown>;
 
+export { toProfile, type PublicProfile };
+
 function text(value: unknown): string | null {
   return typeof value === "string" && value.trim() !== "" ? value : null;
-}
-
-export function toProfile(row: unknown): PublicProfile | null {
-  if (!row || typeof row !== "object") return null;
-  const value = row as Row;
-  if (typeof value.id !== "string") return null;
-  return {
-    id: value.id,
-    username: text(value.username),
-    displayName: text(value.display_name),
-    avatarUrl: text(value.avatar_url),
-  };
 }
 
 function profiles(rows: unknown[] | null, key?: string): PublicProfile[] {
@@ -62,21 +46,21 @@ function problem(error: { code?: string; message: string }): string {
 }
 
 export async function getProfileById(id: string): Promise<PublicProfile | null> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return null;
   const { data } = await supabase.from("profiles").select(PROFILE_COLUMNS).eq("id", id).maybeSingle();
   return toProfile(data);
 }
 
 export async function getProfileByUsername(username: string): Promise<PublicProfile | null> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return null;
   const { data } = await supabase.from("profiles").select(PROFILE_COLUMNS).eq("username", username).maybeSingle();
   return toProfile(data);
 }
 
 export async function setUsername(userId: string, username: string): Promise<string | null> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return NOT_SET_UP;
   const { error } = await supabase
     .from("profiles")
@@ -86,7 +70,7 @@ export async function setUsername(userId: string, username: string): Promise<str
 }
 
 export async function usernameAvailable(username: string, myId: string): Promise<boolean | null> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return null;
   const { count, error } = await supabase
     .from("profiles")
@@ -98,7 +82,7 @@ export async function usernameAvailable(username: string, myId: string): Promise
 }
 
 export async function searchProfiles(query: string, excludeId: string | null): Promise<PublicProfile[]> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   const term = searchTerm(query);
   if (!supabase || term.length < 2) return [];
   let request = supabase
@@ -113,7 +97,7 @@ export async function searchProfiles(query: string, excludeId: string | null): P
 }
 
 export async function getCounts(id: string): Promise<Counts> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return { followers: 0, following: 0 };
   const [followers, following] = await Promise.all([
     supabase.from("follows").select("follower_id", { count: "exact", head: true }).eq("following_id", id),
@@ -123,7 +107,7 @@ export async function getCounts(id: string): Promise<Counts> {
 }
 
 export async function getRelationship(me: string, other: string): Promise<Relationship> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase || me === other) return { iFollow: false, followsMe: false };
   const { data } = await supabase
     .from("follows")
@@ -137,28 +121,28 @@ export async function getRelationship(me: string, other: string): Promise<Relati
 }
 
 export async function follow(me: string, other: string): Promise<string | null> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return NOT_SET_UP;
   const { error } = await supabase.from("follows").insert({ follower_id: me, following_id: other });
   return error && error.code !== "23505" ? problem(error) : null;
 }
 
 export async function unfollow(me: string, other: string): Promise<string | null> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return NOT_SET_UP;
   const { error } = await supabase.from("follows").delete().eq("follower_id", me).eq("following_id", other);
   return error ? problem(error) : null;
 }
 
 export async function removeFollower(me: string, other: string): Promise<string | null> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return NOT_SET_UP;
   const { error } = await supabase.from("follows").delete().eq("follower_id", other).eq("following_id", me);
   return error ? problem(error) : null;
 }
 
 export async function listFollowers(id: string): Promise<PublicProfile[]> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return [];
   const { data } = await supabase
     .from("follows")
@@ -170,7 +154,7 @@ export async function listFollowers(id: string): Promise<PublicProfile[]> {
 }
 
 export async function listFollowing(id: string): Promise<PublicProfile[]> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return [];
   const { data } = await supabase
     .from("follows")
@@ -192,12 +176,16 @@ export function notFollowedBack(followers: PublicProfile[], following: PublicPro
 }
 
 export async function listFriends(id: string): Promise<PublicProfile[]> {
+  const supabase = await getSupabase();
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc("friends_of", { person: id });
+  if (!error) return profiles(data as unknown[] | null);
   const [followers, following] = await Promise.all([listFollowers(id), listFollowing(id)]);
   return mutual(followers, following);
 }
 
 export async function sendShare(recipientIds: string[], item: FeedItem, note: string): Promise<string | null> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return NOT_SET_UP;
   const cleanNote = note.trim().slice(0, 280) || null;
   const rows = recipientIds.map((recipient_id) => ({ recipient_id, item, note: cleanNote }));
@@ -206,7 +194,7 @@ export async function sendShare(recipientIds: string[], item: FeedItem, note: st
 }
 
 export async function loadInbox(me: string): Promise<Share[]> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return [];
   const { data } = await supabase
     .from("shares")
@@ -231,14 +219,14 @@ export async function loadInbox(me: string): Promise<Share[]> {
 }
 
 export async function markRead(ids: string[]): Promise<void> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase || ids.length === 0) return;
   await supabase.from("shares").update({ read_at: new Date().toISOString() }).in("id", ids);
   unread.set(0);
 }
 
 export async function deleteShare(id: string): Promise<void> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return;
   await supabase.from("shares").delete().eq("id", id);
 }
@@ -263,7 +251,7 @@ const unread = (() => {
 })();
 
 export async function refreshUnread(me: string): Promise<void> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return;
   const { count } = await supabase
     .from("shares")

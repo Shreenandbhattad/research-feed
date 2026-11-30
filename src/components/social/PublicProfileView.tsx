@@ -19,6 +19,7 @@ import { Panel } from "../settings/Panel";
 import { Avatar } from "./Avatar";
 import { FollowButton } from "./FollowButton";
 import { PeopleList } from "./PersonRow";
+import { Loading } from "../Skeleton";
 
 type Tab = "followers" | "following";
 
@@ -78,7 +79,7 @@ export function PublicProfileView({ username, tab: initialTab }: { username: str
     return (
       <div className="mac-dither flex min-h-full flex-col gap-6 bg-[#e9e9e9] p-3 sm:p-5">
         <Panel title={`@${username}`}>
-          <p className="font-pixel text-[15px]">Loading...</p>
+          <Loading />
         </Panel>
       </div>
     );
@@ -169,7 +170,7 @@ export function PublicProfileView({ username, tab: initialTab }: { username: str
         </div>
         <div className="mt-4">
           {people === null ? (
-            <p className="text-[13px] text-mute">Loading...</p>
+            <Loading />
           ) : (
             <PeopleList
               people={people}

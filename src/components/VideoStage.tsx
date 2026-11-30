@@ -26,7 +26,6 @@ type Props = {
   onAutoplayBlocked: () => void;
 };
 
-const DRIFT_TOLERANCE_S = 0.25;
 /** How long a press must last before it counts as a hold (2x speed) rather than a tap. */
 const HOLD_DELAY_MS = 280;
 const FAST_RATE = 2;
@@ -37,6 +36,33 @@ const RETRY_MS = 600;
 /** Events that count as a user gesture for media playback on mobile browsers. */
 const GESTURE_EVENTS = ["pointerup", "touchend", "click", "keydown"] as const;
 
+
+const POSITIONS_KEY = "rf-video-positions";
+const positions = new Map<string, number>();
+let positionsLoaded = false;
+
+function loadPositions() {
+  if (positionsLoaded || typeof window === "undefined") return;
+  positionsLoaded = true;
+  try {
+    const raw = JSON.parse(window.sessionStorage.getItem(POSITIONS_KEY) ?? "{}") as Record<string, unknown>;
+    for (const [src, time] of Object.entries(raw)) if (typeof time === "number") positions.set(src, time);
+  } catch {}
+}
+
+function rememberPosition(src: string, time: number, duration: number) {
+  loadPositions();
+  if (!(duration > 0) || time < 2 || time > duration - 2) positions.delete(src);
+  else positions.set(src, time);
+  try {
+    window.sessionStorage.setItem(POSITIONS_KEY, JSON.stringify(Object.fromEntries([...positions].slice(-50))));
+  } catch {}
+}
+
+function savedPosition(src: string): number | null {
+  loadPositions();
+  return positions.get(src) ?? null;
+}
 
 function setCaptionMode(video: HTMLVideoElement | null, mode: TextTrackMode) {
   const track = video?.textTracks[0];
@@ -63,7 +89,6 @@ export function VideoStage({
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const backdropRef = useRef<HTMLVideoElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const [buffering, setBuffering] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -113,19 +138,32 @@ export function VideoStage({
     );
   }, [onAutoplayBlocked]);
 
-  // Play when active (including the first slide on page load); pause and rewind when scrolled away.
+  const resume = useCallback(() => {
+    const video = videoRef.current;
+    const saved = savedPosition(explainer.src);
+    if (video && saved !== null && Math.abs(video.currentTime - saved) > 1) video.currentTime = saved;
+  }, [explainer.src]);
+
+  // Play when active, and remember where the viewer left off when scrolled away.
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     if (active) {
+      resume();
       startPlayback();
       return;
     }
     userPaused.current = false;
+    rememberPosition(explainer.src, video.currentTime, video.duration);
     video.pause();
-    video.playbackRate = 1;
-    if (video.currentTime > 0) video.currentTime = 0;
-  }, [active, startPlayback]);
+  }, [active, startPlayback, resume, explainer.src]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    return () => {
+      if (video) rememberPosition(explainer.src, video.currentTime, video.duration);
+    };
+  }, [explainer.src]);
 
   // Keep trying while the active video should be playing but isn't: a play()
   // can be interrupted while the video loads, and some phones never fire the
@@ -174,7 +212,6 @@ export function VideoStage({
     setCaptionMode(videoRef.current, captionsOn && active ? "showing" : "hidden");
   }, [captionsOn, active]);
 
-  // Progress bar and backdrop sync, driven by rAF to avoid React re-renders.
   useEffect(() => {
     if (!active) {
       if (progressRef.current) progressRef.current.style.transform = "scaleX(0)";
@@ -183,22 +220,8 @@ export function VideoStage({
     let frame = 0;
     const tick = () => {
       const video = videoRef.current;
-      const backdrop = backdropRef.current;
-      if (video && progressRef.current && video.duration > 0) {
+      if (video && progressRef.current && video.duration > 0 && !video.paused) {
         progressRef.current.style.transform = `scaleX(${video.currentTime / video.duration})`;
-      }
-      if (backdrop && !backdrop.muted) backdrop.muted = true;
-      if (video && backdrop && backdrop.readyState >= 2) {
-        if (Math.abs(backdrop.currentTime - video.currentTime) > DRIFT_TOLERANCE_S) {
-          backdrop.currentTime = video.currentTime;
-        }
-        if (backdrop.playbackRate !== video.playbackRate) {
-          backdrop.playbackRate = video.playbackRate;
-        }
-        if (video.paused !== backdrop.paused) {
-          if (video.paused) backdrop.pause();
-          else backdrop.play().catch(() => undefined);
-        }
       }
       frame = requestAnimationFrame(tick);
     };
@@ -209,7 +232,6 @@ export function VideoStage({
   useEffect(() => {
     const rate = hold ? FAST_RATE : speed;
     if (videoRef.current) videoRef.current.playbackRate = rate;
-    if (backdropRef.current) backdropRef.current.playbackRate = rate;
   }, [hold, speed, active]);
 
   const clearHold = useCallback(() => {
@@ -281,27 +303,14 @@ export function VideoStage({
 
   return (
     <div ref={rootRef} className="absolute inset-0 isolate overflow-hidden bg-neutral-950">
-      {/* Blurred, zoomed backdrop: poster image always, live video copy when active. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 scale-[1.6] bg-cover bg-center opacity-70 blur-2xl"
-        style={{ backgroundImage: backdropImage }}
-      />
-      {active && (
-        <video
-          ref={backdropRef}
+      {!tall && backdropImage && (
+        <div
           aria-hidden="true"
-          tabIndex={-1}
-          className="absolute inset-0 h-full w-full scale-[1.6] object-cover opacity-70 blur-2xl"
-          src={explainer.src}
-          muted
-          playsInline
-          loop
-          preload="auto"
-          disablePictureInPicture
+          className="absolute inset-0 scale-[1.6] bg-cover bg-center opacity-60 blur-2xl [transform:translateZ(0)]"
+          style={{ backgroundImage: backdropImage }}
         />
       )}
-      <div aria-hidden="true" className="absolute inset-0 bg-black/30" />
+      {!tall && <div aria-hidden="true" className="absolute inset-0 bg-black/35" />}
 
       {/* Tap target covering the frame: tap toggles sound (or resumes if paused). */}
       <button
@@ -352,6 +361,9 @@ export function VideoStage({
               setBuffering(false);
               setPaused(false);
               setFailed(false);
+            }}
+            onLoadedMetadata={() => {
+              if (activeRef.current) resume();
             }}
             onLoadedData={startPlayback}
             onCanPlay={() => {

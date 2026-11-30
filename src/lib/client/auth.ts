@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { EMPTY_LIBRARY } from "../library/state";
 import { libraryStore } from "./library";
-import { getSupabase } from "./supabase";
+import { authConfigured, getSupabase } from "./supabase";
 
 export type Account = {
   id: string;
@@ -51,14 +51,16 @@ function apply(session: Session | null) {
 function start() {
   if (started) return;
   started = true;
-  const supabase = getSupabase();
-  if (!supabase) {
+  if (!authConfigured) {
     state = { status: "disabled", account: null };
     notify();
     return;
   }
-  supabase.auth.getSession().then(({ data }) => apply(data.session));
-  supabase.auth.onAuthStateChange((_event, session) => apply(session));
+  void getSupabase().then((supabase) => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => apply(data.session));
+    supabase.auth.onAuthStateChange((_event, session) => apply(session));
+  });
 }
 
 function subscribe(listener: () => void) {
@@ -82,21 +84,21 @@ function friendly(message: string): string {
 }
 
 export async function sendEmailCode(email: string): Promise<string | null> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return NOT_SET_UP;
   const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
   return error ? friendly(error.message) : null;
 }
 
 export async function verifyEmailCode(email: string, code: string): Promise<string | null> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return NOT_SET_UP;
   const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
   return error ? friendly(error.message) : null;
 }
 
 export async function signInWithGoogle(next: string): Promise<string | null> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return NOT_SET_UP;
   const redirectTo = `${window.location.origin}/login?next=${encodeURIComponent(next)}`;
   const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
@@ -104,7 +106,7 @@ export async function signInWithGoogle(next: string): Promise<string | null> {
 }
 
 export async function signOut(): Promise<void> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (supabase) await supabase.auth.signOut();
   try {
     window.localStorage.removeItem(OWNER_KEY);
@@ -115,7 +117,7 @@ export async function signOut(): Promise<void> {
 export type Profile = { displayName: string | null; avatarUrl: string | null; username: string | null };
 
 export async function loadProfile(userId: string): Promise<Profile | null> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return null;
   const { data, error } = await supabase.from("profiles").select("display_name, avatar_url, username").eq("id", userId).maybeSingle();
   if (error || !data) return null;
@@ -123,7 +125,7 @@ export async function loadProfile(userId: string): Promise<Profile | null> {
 }
 
 export async function saveDisplayName(userId: string, displayName: string): Promise<string | null> {
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
   if (!supabase) return NOT_SET_UP;
   const { error } = await supabase
     .from("profiles")

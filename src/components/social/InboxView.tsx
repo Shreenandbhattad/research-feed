@@ -13,6 +13,7 @@ import { useToast } from "../desktop/Toast";
 import { Cover } from "../feed/Cover";
 import { Panel } from "../settings/Panel";
 import { Avatar } from "./Avatar";
+import { Loading } from "../Skeleton";
 
 const READ_AFTER_MS = 1200;
 
@@ -61,7 +62,7 @@ export function InboxView() {
     return (
       <div className="mac-dither flex min-h-full flex-col gap-6 bg-[#e9e9e9] p-3 sm:p-5">
         <Panel title="Shared with you">
-          <p className="font-pixel text-[15px]">Loading...</p>
+          <Loading />
         </Panel>
       </div>
     );
@@ -83,7 +84,7 @@ export function InboxView() {
   return (
     <div className="mac-dither flex min-h-full flex-col gap-6 bg-[#e9e9e9] p-3 sm:p-5">
       <Panel title="Shared with you">
-        {shares === null && <p className="font-pixel text-[15px]">Loading...</p>}
+        {shares === null && <Loading />}
         {shares?.length === 0 && (
           <div className="flex flex-col items-start gap-3">
             <p className="text-[14px]">Nothing yet. When a friend sends you a post, it shows up here.</p>

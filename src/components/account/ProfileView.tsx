@@ -10,6 +10,7 @@ import { normalizeUsername, profilePath, suggestUsername, usernameProblem } from
 import { useToast } from "../desktop/Toast";
 import { Panel } from "../settings/Panel";
 import { Avatar } from "../social/Avatar";
+import { Loading } from "../Skeleton";
 
 function Shell({ children }: { children: React.ReactNode }) {
   return <div className="mac-dither flex min-h-full flex-col gap-6 bg-[#e9e9e9] p-3 sm:p-5">{children}</div>;
@@ -98,7 +99,7 @@ export function ProfileView() {
     return (
       <Shell>
         <Panel title="Profile">
-          <p className="font-pixel text-[15px]">Loading...</p>
+          <Loading />
         </Panel>
       </Shell>
     );

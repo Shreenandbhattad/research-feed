@@ -8,6 +8,7 @@ import { listFriends, sendShare, type PublicProfile } from "@/lib/client/social"
 import type { FeedItem } from "@/lib/feed/types";
 import { CloseIcon } from "../icons";
 import { Avatar } from "./Avatar";
+import { Loading } from "../Skeleton";
 
 type Props = {
   item: FeedItem;
@@ -89,7 +90,7 @@ export function ShareSheet({ item, onClose, notify }: Props) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-black/45 p-2 sm:items-center"
+      className="sheet-backdrop fixed inset-0 z-[80] flex items-end justify-center bg-black/45 p-2 sm:items-center"
       onClick={onClose}
       role="presentation"
     >
@@ -98,7 +99,7 @@ export function ShareSheet({ item, onClose, notify }: Props) {
         aria-modal="true"
         aria-label="Share"
         onClick={(event) => event.stopPropagation()}
-        className="mac-card flex max-h-[85dvh] w-full max-w-md flex-col text-black"
+        className="sheet-panel mac-card flex max-h-[85dvh] w-full max-w-md flex-col text-black"
       >
         <div className="mac-tbar !mx-0 flex items-center">
           <button type="button" onClick={onClose} aria-label="Close" className="ml-1 grid size-5 place-items-center border-2 border-black bg-white">
@@ -112,7 +113,7 @@ export function ShareSheet({ item, onClose, notify }: Props) {
           {status !== "disabled" && (
             <section aria-label="Send to friends" className="flex flex-col gap-2">
               <h3 className="font-pixel text-[14px] font-bold">Send to friends</h3>
-              {status === "loading" && <p className="text-[13px] text-mute">Loading...</p>}
+              {status === "loading" && <Loading />}
               {status === "signed-out" && (
                 <p className="text-[13px]">
                   <Link href={`/login?next=${encodeURIComponent(here)}`} className="font-semibold underline">
@@ -121,7 +122,7 @@ export function ShareSheet({ item, onClose, notify }: Props) {
                   to send posts to your friends.
                 </p>
               )}
-              {me && friends === null && <p className="text-[13px] text-mute">Loading friends...</p>}
+              {me && friends === null && <Loading />}
               {me && friends?.length === 0 && (
                 <p className="text-[13px]">
                   No friends yet. Friends are people you follow who follow you back.{" "}
