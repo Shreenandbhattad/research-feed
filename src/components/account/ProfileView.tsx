@@ -9,6 +9,7 @@ import { getCounts, listFriends, setUsername, usernameAvailable, useUnreadShares
 import { normalizeUsername, profilePath, suggestUsername, usernameProblem } from "@/lib/social/username";
 import { useToast } from "../desktop/Toast";
 import { Panel } from "../settings/Panel";
+import { useMyCommentCount } from "../discuss/useMyCommentCount";
 import { Avatar } from "../social/Avatar";
 import { Loading } from "../Skeleton";
 
@@ -35,8 +36,9 @@ function Stat({ label, value, href }: { label: string; value: number | string; h
 
 export function ProfileView() {
   const { status, account } = useAuth();
-  const { liked, saved, hidden } = useLibrary();
+  const { liked, saved } = useLibrary();
   const unread = useUnreadShares();
+  const commentCount = useMyCommentCount();
   const notify = useToast();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [counts, setCounts] = useState<Counts | null>(null);
@@ -294,7 +296,7 @@ export function ProfileView() {
         <div className="grid grid-cols-3 gap-3">
           <Stat label="Saved" value={Object.keys(saved).length} href="/saved" />
           <Stat label="Liked" value={Object.keys(liked).length} href="/saved" />
-          <Stat label="Hidden" value={hidden.length} href="/settings" />
+          <Stat label="Comments" value={commentCount ?? "-"} href="/comments" />
         </div>
         <p className="mt-4 text-[13px] text-mute">Synced to your account. Sign in on another device to see the same library.</p>
       </Panel>

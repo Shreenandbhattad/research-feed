@@ -29,12 +29,13 @@ describe("sandbox items", () => {
 
   it("are served by the sandbox filter and start at a requested id", async () => {
     const { getFeedPage, getFeedPageAt } = await import("@/lib/feed/catalog");
-    const all = await getFeedPage(0, 10, GENERATED_FILTER);
+    const all = await getFeedPage(0, 50, GENERATED_FILTER);
     expect(all.items).toHaveLength(SANDBOX_ITEMS.length);
     expect(all.nextCursor).toBeNull();
-    const second = await getFeedPageAt("sandbox:election-ai", 10, GENERATED_FILTER);
-    expect(second.items.map((item) => item.id)).toEqual(["sandbox:election-ai"]);
+    const last = SANDBOX_ITEMS[SANDBOX_ITEMS.length - 1]!;
+    const second = await getFeedPageAt(last.id, 10, GENERATED_FILTER);
+    expect(second.items.map((item) => item.id)).toEqual([last.id]);
     const missing = await getFeedPageAt("sandbox:nope", 10, GENERATED_FILTER);
-    expect(missing.items[0]?.id).toBe("sandbox:memo");
+    expect(missing.items[0]?.id).toBe(SANDBOX_ITEMS[0]!.id);
   });
 });

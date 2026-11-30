@@ -1,0 +1,222 @@
+[
+  {
+    "slug": "owid-child-mortality",
+    "title": "Mortality in the past: every second child died",
+    "summary": "For most of history, about half of all children died, in every society studied. Today the global rate is around 4%, and the best-off countries show what is possible.",
+    "authors": [
+      "Max Roser"
+    ],
+    "publisher": "Our World in Data",
+    "publishedAt": "2023-04-11",
+    "canonicalUrl": "https://ourworldindata.org/child-mortality-in-the-past",
+    "sourceStatus": "reporting",
+    "sourceType": "article",
+    "topics": [
+      "History",
+      "Global health"
+    ]
+  },
+  {
+    "slug": "owid-awful-better",
+    "title": "The world is awful. The world is much better. The world can be much better.",
+    "summary": "Using child mortality as the example, Max Roser argues three statements are true at once: 16,000 children still die every day, far fewer than in the past, and millions more could be saved.",
+    "authors": [
+      "Max Roser"
+    ],
+    "publisher": "Our World in Data",
+    "publishedAt": "2022-07-20",
+    "canonicalUrl": "https://ourworldindata.org/much-better-awful-can-be-better",
+    "sourceStatus": "opinion",
+    "sourceType": "article",
+    "topics": [
+      "Global health",
+      "Economics"
+    ]
+  },
+  {
+    "slug": "police-presence",
+    "title": "Smartphone Data Reveal Neighborhood-Level Racial Disparities in Police Presence",
+    "summary": "Using anonymized smartphone data on nearly 10,000 officers in 21 large US cities, this study finds police spend more time in neighborhoods with more Black residents, even after controls, and that presence explains 57% of the higher arrest rate there.",
+    "authors": [
+      "M. Keith Chen",
+      "Katherine L. Christensen",
+      "E John",
+      "Emily Greene Owens",
+      "Yilin Zhuo"
+    ],
+    "publisher": "The Review of Economics and Statistics",
+    "publishedAt": "2025-11-01",
+    "canonicalUrl": "https://doi.org/10.1162/rest_a_01370",
+    "sourceStatus": "peer-reviewed",
+    "topics": [
+      "Politics",
+      "Economics"
+    ]
+  },
+  {
+    "slug": "covid-democracy",
+    "title": "Pandemics meet democracy: the footprint of COVID-19 on democratic attitudes",
+    "summary": "Following the same Spanish citizens across eight survey waves from 2020 to 2024, this study finds the pandemic caused a sudden, lasting shift toward technocratic preferences, while willingness to give up freedoms faded fast.",
+    "authors": [
+      "Francesc Amat",
+      "Andreu Arenas",
+      "Albert Falcó-Gimeno",
+      "Jordi Muñoz"
+    ],
+    "publisher": "Political Science Research and Methods",
+    "publishedAt": "2025-07-15",
+    "canonicalUrl": "https://doi.org/10.1017/psrm.2025.10035",
+    "sourceStatus": "peer-reviewed",
+    "topics": [
+      "Politics"
+    ]
+  },
+  {
+    "slug": "ai-chatbot-cbt",
+    "title": "A CBT chatbot for student depression and loneliness: a randomized trial",
+    "summary": "In a randomized trial with 100 Chinese university students, one week with a CBT-based AI chatbot reduced depression and loneliness, but not anxiety, with the biggest gains for students under high financial stress.",
+    "authors": [
+      "Yahui Wang",
+      "Xuhong Li",
+      "Qiaochu Zhang",
+      "Dannii Yuen-Lan Yeung",
+      "Yihan Wu"
+    ],
+    "publisher": "JMIR mhealth and uhealth",
+    "publishedAt": "2025-08-29",
+    "canonicalUrl": "https://doi.org/10.2196/63806",
+    "sourceStatus": "peer-reviewed",
+    "topics": [
+      "Psychology",
+      "Artificial intelligence"
+    ]
+  },
+  {
+    "slug": "llm-mental-health",
+    "title": "Large language models as mental health resources: Patterns of use in the United States.",
+    "summary": "A survey of US adults with ongoing mental health conditions finds 48.7% of chatbot users turned to them for psychological support, most reported benefits, 37.8% rated them above human therapy, and 9.0% met harmful responses.",
+    "authors": [
+      "Tony G. Rousmaniere",
+      "Yimeng Zhang",
+      "Xu Li",
+      "Siddharth Shah"
+    ],
+    "publisher": "Practice Innovations",
+    "publishedAt": "2026-06-01",
+    "canonicalUrl": "https://doi.org/10.1037/pri0000292",
+    "sourceStatus": "peer-reviewed",
+    "topics": [
+      "Psychology",
+      "Artificial intelligence"
+    ]
+  },
+  {
+    "slug": "sanctions-mortality",
+    "title": "Effects of international sanctions on age-specific mortality: a cross-national panel data analysis",
+    "summary": "Across 152 countries from 1971 to 2021, sanctions caused higher mortality, hitting young children hardest. Unilateral sanctions are linked to about 564,258 deaths a year, similar to the toll of armed conflict.",
+    "authors": [
+      "Francisco R. Rodríguez",
+      "Sílvio Rendón",
+      "Mark Weisbrot"
+    ],
+    "publisher": "The Lancet Global Health",
+    "publishedAt": "2025-07-22",
+    "canonicalUrl": "https://doi.org/10.1016/s2214-109x(25)00189-5",
+    "sourceStatus": "peer-reviewed",
+    "topics": [
+      "Economics",
+      "Politics"
+    ]
+  },
+  {
+    "slug": "diabetes-cost",
+    "title": "The global macroeconomic burden of diabetes mellitus",
+    "summary": "A macroeconomic model of 204 countries puts the cost of diabetes from 2020 to 2050 at INT$10.2 trillion, or INT$78.8 trillion once unpaid family care is counted, with the largest totals in the US, China and India.",
+    "authors": [
+      "Simiao Chen",
+      "Zhong Cao",
+      "Wenjin Chen",
+      "Jinghan Zhao",
+      "Lirui Jiao",
+      "Klaus Prettner",
+      "Michael Kühn",
+      "An Pan",
+      "Till Bärnighausen",
+      "David E. Bloom"
+    ],
+    "publisher": "Nature Medicine",
+    "publishedAt": "2025-12-29",
+    "canonicalUrl": "https://doi.org/10.1038/s41591-025-04027-5",
+    "sourceStatus": "peer-reviewed",
+    "topics": [
+      "Economics"
+    ]
+  },
+  {
+    "slug": "memo",
+    "title": "MeMo: Memory as a Model",
+    "summary": "Instead of searching a document database, train a small memory model on the documents and let a frozen LLM ask it questions. Same memory, a stronger LLM on top, and NarrativeQA accuracy goes from 27% to 54%.",
+    "authors": [
+      "Ryan Wei Heng Quek",
+      "Sanghyuk Lee",
+      "Alfred Wei Lun Leong",
+      "Arun Verma",
+      "Alok Prakash",
+      "Nancy F. Chen",
+      "Bryan Kian Hsiang Low",
+      "Daniela Rus",
+      "Armando Solar-Lezama"
+    ],
+    "publisher": "arXiv",
+    "publishedAt": "2026-05-14",
+    "canonicalUrl": "https://arxiv.org/abs/2605.15156",
+    "sourceStatus": "preprint",
+    "topics": [
+      "Computer Science",
+      "Artificial intelligence"
+    ]
+  },
+  {
+    "slug": "theory-of-mind",
+    "title": "LLMs achieve adult human performance on higher-order theory of mind tasks",
+    "summary": "Can a language model follow what Anna thinks that Ben believes that Cara knows? A new test of nested mind reading, answered by five models and a group of adults, shows the largest models matching adults, and what seems to make the difference.",
+    "authors": [
+      "Winnie Street",
+      "John Oliver Siy",
+      "Geoff Keeling",
+      "Adrien Baranes",
+      "Benjamin Barnett",
+      "Michael McKibben",
+      "Tatenda Kanyere",
+      "Alison Lentz",
+      "Blaise Agüera y Arcas",
+      "Robin I. M. Dunbar"
+    ],
+    "publisher": "Frontiers in Human Neuroscience",
+    "publishedAt": "2026-01-02",
+    "canonicalUrl": "https://doi.org/10.3389/fnhum.2025.1633272",
+    "sourceStatus": "peer-reviewed",
+    "topics": [
+      "Psychology",
+      "Artificial intelligence"
+    ]
+  },
+  {
+    "slug": "election-ai",
+    "title": "Artificial Intelligence in Election Campaigns: Perceptions, Penalties, and Implications",
+    "summary": "Three preregistered studies with over 7,600 Americans show people dislike deceptive AI in campaigns, yet the parties that use it pay no price, and the public turns to stricter regulation instead.",
+    "authors": [
+      "Andreas Jungherr",
+      "Adrian Rauchfleisch",
+      "Alexander Wuttke"
+    ],
+    "publisher": "arXiv",
+    "publishedAt": "2024-08-08",
+    "canonicalUrl": "https://arxiv.org/abs/2408.12613",
+    "sourceStatus": "preprint",
+    "topics": [
+      "Politics",
+      "Artificial intelligence"
+    ]
+  }
+]

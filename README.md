@@ -41,8 +41,8 @@ What works today:
   on the Profile icon. Profiles live at `/u/<username>` with follower and following lists.
   Usernames are unique, and the username box says live whether a name is free.
 - **Discussions.** Every post has a Reddit-style discussion at `/discuss/<item id>`: threaded
-  replies, up and down votes, Top, New and Old sorting, and research labels (Question, Critique,
-  Insight, Replication, Resource) that readers can filter by. Comments support links, `>` quotes
+  replies, up and down votes, Top, New and Old sorting, and labels (Question, Evidence, Take) that
+  readers can filter by. Comments support links, `>` quotes
   and `code`, can be edited or deleted, and each has a shareable link. Anyone can read; posting
   needs an account. The Discuss button on posts and reels opens it and shows the comment count.
 - **Settings.** Desktop pictures, library controls, and an About section with a Founders page.
@@ -139,6 +139,7 @@ src/
     people/page.tsx           Find people and follow back suggestions
     inbox/page.tsx            Posts friends sent you
     discuss/[id]/page.tsx     Discussion thread for one post
+    comments/page.tsx         Everything you have commented, linked to each thread
     settings/page.tsx         Settings, with settings/founders/page.tsx
     layout.tsx, globals.css   fonts and the Platinum theme classes
   components/
@@ -245,7 +246,8 @@ rows, which the database enforces.
    Then run [`supabase/social.sql`](supabase/social.sql) for usernames, follows and shares, and
    [`supabase/discussions.sql`](supabase/discussions.sql) for discussions, and
    [`supabase/performance.sql`](supabase/performance.sql) for fast name search and a one-query
-   friends list. All files are safe to run again.
+   friends list, then [`supabase/discussion-labels.sql`](supabase/discussion-labels.sql) to move
+   discussions to the three labels Question, Evidence and Take. All files are safe to run again.
 3. **Authentication, Emails, Templates.** In both **Magic link** and **Confirm signup**, put the
    code in the email, for example `<p>Your Research Feed code is <strong>{{ .Token }}</strong></p>`.
    Without `{{ .Token }}` people get a link instead of a code.

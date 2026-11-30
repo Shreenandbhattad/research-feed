@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_FILTER, GENERATED_FILTER, SANDBOX_PROVIDER, VIDEO_FILTER } from "@/lib/feed/types";
+import { SANDBOX_ITEMS } from "@/lib/sandbox/items";
 import { fixture } from "./load-fixture";
 
 function respond(url: URL): Response {
@@ -52,7 +53,7 @@ describe("getFeedPage (all sources)", () => {
     expect(originals.items.every((item) => item.origin.provider !== SANDBOX_PROVIDER)).toBe(true);
 
     const sandbox = await getFeedPage(0, 10, GENERATED_FILTER);
-    expect(sandbox.items.map((item) => item.id)).toEqual(["sandbox:memo", "sandbox:theory-of-mind", "sandbox:election-ai"]);
+    expect(sandbox.items.map((item) => item.id)).toEqual(SANDBOX_ITEMS.slice(0, 10).map((item) => item.id));
     expect(sandbox.providers).toEqual([SANDBOX_PROVIDER]);
     expect(page.items.some((item) => item.origin.provider === SANDBOX_PROVIDER)).toBe(false);
 

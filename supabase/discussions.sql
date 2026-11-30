@@ -26,7 +26,7 @@ create table if not exists public.comments (
   parent_id uuid references public.comments (id) on delete cascade,
   author_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
   kind text not null default 'comment'
-    check (kind in ('comment', 'question', 'critique', 'insight', 'replication', 'resource')),
+    check (kind in ('comment', 'question', 'evidence', 'take')),
   body text not null check (char_length(btrim(body)) between 1 and 10000),
   depth smallint not null default 0,
   score integer not null default 0,

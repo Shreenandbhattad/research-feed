@@ -1,5 +1,5 @@
 import { toProfile } from "../client/profile-row";
-import { isKind } from "./kinds";
+import { toKind } from "./kinds";
 import type { Comment } from "./tree";
 
 export const COMMENT_COLUMNS =
@@ -21,7 +21,7 @@ export function toComment(row: unknown): Comment | null {
     parentId: text(value.parent_id),
     authorId: value.author_id,
     author: toProfile(value.author),
-    kind: isKind(value.kind) ? value.kind : "comment",
+    kind: toKind(value.kind),
     body: typeof value.body === "string" ? value.body : "",
     depth: typeof value.depth === "number" ? value.depth : 0,
     score: typeof value.score === "number" ? value.score : 0,

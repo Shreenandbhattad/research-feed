@@ -113,7 +113,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
           </span>
         </Link>
       ) : (
-        <div className="relative aspect-square border-b-2 border-black select-none" onClick={onCoverTap}>
+        <div className="relative h-[150px] border-b-2 border-black select-none" onClick={onCoverTap}>
           <Cover item={item} />
           {burst > 0 && (
             <span key={burst} aria-hidden="true" className="animate-pop pointer-events-none absolute top-1/2 left-1/2 text-mac-red">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isKind } from "@/lib/discuss/kinds";
+import { isKind, toKind } from "@/lib/discuss/kinds";
 import { discussPath, inlines, parseBody } from "@/lib/discuss/format";
 import { buildTree, countByKind, findNode, nextVote, type Comment } from "@/lib/discuss/tree";
 
@@ -23,7 +23,7 @@ const comments = [
   c("a", null, 1, "2026-01-01T00:00:01Z"),
   c("b", null, 5, "2026-01-01T00:00:02Z"),
   c("a1", "a", 0, "2026-01-01T00:00:03Z"),
-  c("a2", "a", 3, "2026-01-01T00:00:04Z", { kind: "critique" }),
+  c("a2", "a", 3, "2026-01-01T00:00:04Z", { kind: "take" }),
   c("a2x", "a2", 0, "2026-01-01T00:00:05Z", { kind: "question", deletedAt: "2026-01-02T00:00:00Z" }),
   c("orphan", "missing", 0, "2026-01-01T00:00:06Z"),
 ];
@@ -45,7 +45,7 @@ describe("discussion tree", () => {
     expect(findNode(buildTree(comments, "top"), "a2x")?.id).toBe("a2x");
     expect(findNode(buildTree(comments, "top"), "nope")).toBeNull();
     const counts = countByKind(comments);
-    expect(counts.critique).toBe(1);
+    expect(counts.take).toBe(1);
     expect(counts.question).toBe(0);
   });
 
@@ -56,8 +56,11 @@ describe("discussion tree", () => {
   });
 
   it("checks labels", () => {
-    expect(isKind("critique")).toBe(true);
-    expect(isKind("rant")).toBe(false);
+    expect(isKind("take")).toBe(true);
+    expect(isKind("critique")).toBe(false);
+    expect(toKind("critique")).toBe("take");
+    expect(toKind("resource")).toBe("evidence");
+    expect(toKind("rant")).toBe("comment");
   });
 });
 

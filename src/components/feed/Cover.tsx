@@ -30,7 +30,7 @@ export function Cover({ item, compact = false }: Props) {
       ))}
       <div aria-hidden="true" className="mac-dither absolute inset-0" />
       <div aria-hidden="true" className="mac-rainbow-h absolute inset-x-0 top-0 h-2.5 border-b-2 border-black" />
-      <div className={`relative flex h-full flex-col justify-end ${compact ? "gap-1 p-2" : "gap-3 p-5"}`}>
+      <div className={`relative flex h-full flex-col justify-end ${compact ? "gap-1 p-2" : "gap-2 px-4 pt-5 pb-3.5"}`}>
         {!compact && (
           <div className="flex flex-wrap gap-1.5">
             <span className="mac-chip">{SOURCE_TYPE_LABELS[item.sourceType]}</span>
@@ -38,10 +38,10 @@ export function Cover({ item, compact = false }: Props) {
           </div>
         )}
         <p
-          className={`font-pixel font-bold text-balance text-white ${
-            compact ? "line-clamp-4 text-[13px] leading-tight" : "line-clamp-6 text-[26px] leading-[1.08] sm:text-[30px]"
+          className={`font-sans font-bold text-pretty text-white ${
+            compact ? "line-clamp-4 text-[13px] leading-tight" : "line-clamp-3 text-[19px] leading-[1.22] tracking-[-0.01em] sm:text-[20px]"
           }`}
-          style={{ textShadow: compact ? "1px 1px 0 #000" : "3px 3px 0 #000" }}
+          style={{ textShadow: compact ? "1px 1px 0 #000" : "0 1px 2px rgba(0,0,0,0.65), 1px 1px 0 #000" }}
         >
           {item.title}
         </p>

@@ -34,6 +34,45 @@ export async function loadDiscussion(itemId: string): Promise<{ snapshot: FeedIt
   return { snapshot: parsed?.success ? parsed.data : null, comments };
 }
 
+export type MyComment = Comment & { itemTitle: string | null };
+
+export async function loadMyComments(me: string): Promise<MyComment[]> {
+  const supabase = await getSupabase();
+  if (!supabase) return [];
+  const { data } = await supabase
+    .from("comments")
+    .select(COLUMNS)
+    .eq("author_id", me)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false })
+    .limit(300);
+  const comments = toComments(data);
+  const ids = [...new Set(comments.map((comment) => comment.itemId))];
+  const titles = new Map<string, string>();
+  for (let start = 0; start < ids.length; start += 100) {
+    const { data: items } = await supabase
+      .from("discussion_items")
+      .select("item_id, item")
+      .in("item_id", ids.slice(start, start + 100));
+    for (const row of (items ?? []) as Row[]) {
+      const item = row.item as Row | null;
+      if (typeof row.item_id === "string" && item && typeof item.title === "string") titles.set(row.item_id, item.title);
+    }
+  }
+  return comments.map((comment) => ({ ...comment, itemTitle: titles.get(comment.itemId) ?? null }));
+}
+
+export async function countMyComments(me: string): Promise<number | null> {
+  const supabase = await getSupabase();
+  if (!supabase) return null;
+  const { count, error } = await supabase
+    .from("comments")
+    .select("id", { count: "exact", head: true })
+    .eq("author_id", me)
+    .is("deleted_at", null);
+  return error ? null : (count ?? 0);
+}
+
 export async function loadMyVotes(commentIds: string[]): Promise<Map<string, 1 | -1>> {
   const supabase = await getSupabase();
   const votes = new Map<string, 1 | -1>();

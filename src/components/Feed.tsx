@@ -43,7 +43,7 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
   const [captionsOn, setCaptionsOn] = useState(false);
   const isPortrait = useMediaQuery("(orientation: portrait)", true);
   const isTouch = useMediaQuery("(pointer: coarse)", true);

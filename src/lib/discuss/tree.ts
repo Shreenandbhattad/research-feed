@@ -65,7 +65,7 @@ export function findNode(roots: Node[], id: string): Node | null {
 }
 
 export function countByKind(comments: Comment[]): Record<Kind, number> {
-  const counts = { comment: 0, question: 0, critique: 0, insight: 0, replication: 0, resource: 0 };
+  const counts = { comment: 0, question: 0, evidence: 0, take: 0 };
   for (const comment of comments) if (!comment.deletedAt) counts[comment.kind] += 1;
   return counts;
 }

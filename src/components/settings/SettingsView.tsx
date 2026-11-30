@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useAuth } from "@/lib/client/auth";
+import { useMyCommentCount } from "../discuss/useMyCommentCount";
 import { libraryActions, useLibrary } from "@/lib/client/library";
 import { useWallpaper, wallpaperActions, WALLPAPERS } from "@/lib/client/wallpaper";
 import { useToast } from "../desktop/Toast";
@@ -39,6 +40,7 @@ const RESEARCH = [
 export function SettingsView() {
   const { index } = useWallpaper();
   const { status } = useAuth();
+  const commentCount = useMyCommentCount();
   const { liked, saved, hidden } = useLibrary();
   const notify = useToast();
   const savedCount = Object.keys(saved).length;
@@ -80,18 +82,24 @@ export function SettingsView() {
       </Panel>
 
       <Panel title="Your library">
-        <dl className="grid grid-cols-3 gap-3 text-center">
-          {[
-            ["Saved", savedCount],
-            ["Liked", likedCount],
-            ["Hidden", hidden.length],
-          ].map(([label, value]) => (
-            <div key={label} className="flex flex-col-reverse border-2 border-black bg-white py-2 shadow-[2px_2px_0_#000]">
-              <dt className="mt-1 text-[12px] text-mute">{label}</dt>
-              <dd className="font-pixel text-[22px] leading-none font-bold">{value}</dd>
-            </div>
+        <div className="grid grid-cols-3 gap-3 text-center">
+          {(
+            [
+              ["Saved", savedCount, "/saved"],
+              ["Liked", likedCount, "/saved"],
+              ["Comments", commentCount ?? "-", status === "signed-in" ? "/comments" : "/login?next=/comments"],
+            ] as const
+          ).map(([label, value, href]) => (
+            <Link
+              key={label}
+              href={href}
+              className="flex flex-col-reverse border-2 border-black bg-white py-2 shadow-[2px_2px_0_#000] hover:bg-[#f0f0f0]"
+            >
+              <span className="mt-1 text-[12px] text-mute">{label}</span>
+              <span className="font-pixel text-[22px] leading-none font-bold">{value}</span>
+            </Link>
           ))}
-        </dl>
+        </div>
         <p className="mt-4 text-[13px] text-mute">
           {status === "signed-in"
             ? "Your library is synced to your account."
