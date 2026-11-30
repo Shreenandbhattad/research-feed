@@ -1,0 +1,240 @@
+import { DAY_MS, DEFAULT_CONFIG, type RecoConfig } from "./config";
+import { buildIndex, type Doc, type Index } from "./index-build";
+import { confidence, topInterests, type Anchor, type Profile } from "./profile";
+import { cosine, unit } from "./text";
+import type { FeedItem } from "../feed/types";
+
+export type Parts = { relevance: number; topic: number; recency: number; quality: number; novelty: number; follow: number };
+export type Ranked = { doc: Doc; score: number; parts: Parts; explore: boolean; reason: string };
+export type RecommendOptions = {
+  now: number;
+  seed: number;
+  count: number;
+  allow?: (doc: Doc) => boolean;
+  config?: RecoConfig;
+};
+
+const ANCHOR_VERB: Record<string, string> = {
+  seed: "you picked",
+  save: "you saved",
+  open: "you read",
+  share: "you shared",
+  complete: "you watched",
+  more: "you asked for more like",
+  follow_topic: "you follow",
+  like: "you liked",
+};
+
+export function random(seed: number): () => number {
+  let state = seed >>> 0 || 1;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function clamp(value: number, low: number, high: number): number {
+  return Math.min(high, Math.max(low, value));
+}
+
+function profileVector(profile: Profile, index: Index): Map<string, number> {
+  const weighted = new Map<string, number>();
+  for (const [term, weight] of Object.entries(profile.terms)) weighted.set(term, weight * (index.idf.get(term) ?? index.maxIdf));
+  return unit(weighted);
+}
+
+function topicAffinity(profile: Profile, doc: Doc): number {
+  let scale = 0;
+  for (const value of Object.values(profile.topics)) scale = Math.max(scale, Math.abs(value));
+  if (scale === 0) return 0;
+  let best = 0;
+  let worst = 0;
+  for (const topic of doc.topics) {
+    const value = profile.topics[topic] ?? 0;
+    if (value > best) best = value;
+    if (value < worst) worst = value;
+  }
+  return clamp((best + worst) / scale, -1, 1);
+}
+
+export function quality(doc: Doc, index: Index): number {
+  let base = 0.35;
+  if (doc.metric !== null) base = clamp(Math.log1p(doc.metric) / (index.cohortScale.get(doc.cohort) ?? 1), 0, 1);
+  if (doc.item.sourceStatus === "peer-reviewed") base += 0.08;
+  if (doc.item.explainer) base += 0.08;
+  return clamp(base, 0, 1);
+}
+
+export function recency(doc: Doc, now: number, halfLifeDays: number): number {
+  if (doc.at === null) return 0.4;
+  const age = Math.max(0, (now - doc.at) / DAY_MS);
+  return 0.5 ** (age / halfLifeDays);
+}
+
+function excluded(doc: Doc, muted: Set<string>, hidden: Set<string>): boolean {
+  if (hidden.has(doc.item.id)) return true;
+  return doc.topics.some((topic) => muted.has(topic));
+}
+
+function short(title: string): string {
+  return title.length > 64 ? `${title.slice(0, 61).trimEnd()}...` : title;
+}
+
+function bestAnchor(doc: Doc, anchors: Anchor[]): { anchor: Anchor; similarity: number } | null {
+  let best: { anchor: Anchor; similarity: number } | null = null;
+  for (const anchor of anchors) {
+    if (anchor.id === doc.item.id) continue;
+    const similarity = cosine(doc.vec, new Map(anchor.terms));
+    if (!best || similarity > best.similarity) best = { anchor, similarity };
+  }
+  return best;
+}
+
+function explain(ranked: Omit<Ranked, "reason">, profile: Profile, confident: boolean): string {
+  const { doc, parts, explore } = ranked;
+  const field = doc.primary;
+  const interests = topInterests(profile, 3);
+  if (explore) {
+    const near = interests[0]?.topic;
+    return near ? `Something different, near your interest in ${near}` : "Something different, to widen your feed";
+  }
+  if (parts.follow > 0) {
+    const author = doc.item.authors.find((entry) => profile.follows.includes(entry.name.toLowerCase()));
+    if (author) return `By ${author.name}, who you follow`;
+  }
+  if (confident) {
+    const anchor = bestAnchor(doc, profile.anchors);
+    if (anchor && anchor.similarity >= 0.12) {
+      return `Similar to "${short(anchor.anchor.title)}", which ${ANCHOR_VERB[anchor.anchor.kind] ?? "you saved"}`;
+    }
+    const topic = doc.topics.find((entry) => (profile.topics[entry] ?? 0) > 0);
+    if (topic && parts.topic > 0.25) return `Matches your interest in ${topic}`;
+    if (parts.relevance > 0.35) return "Close to what you have been reading";
+  }
+  if (parts.quality >= 0.75 && doc.item.citations) return `Highly cited in new ${field} research`;
+  if (parts.quality >= 0.75 && doc.item.community) return `Among the most discussed on ${doc.item.community.name}`;
+  if (parts.recency >= 0.8) return `New in ${field}`;
+  return doc.item.whyRecommended ?? `Popular in ${field}`;
+}
+
+export function recommend(index: Index, profile: Profile, options: RecommendOptions): Ranked[] {
+  const config = options.config ?? DEFAULT_CONFIG;
+  const muted = new Set(profile.muted);
+  const hidden = new Set(profile.hidden);
+  const conf = confidence(profile, config);
+  const confident = conf >= 0.25;
+  const vector = profileVector(profile, index);
+  const follows = new Set(profile.follows);
+
+  const pool = index.docs.filter((doc) => !excluded(doc, muted, hidden) && (options.allow ? options.allow(doc) : true));
+  if (pool.length === 0) return [];
+
+  const raw = pool.map((doc) => ({ doc, cos: vector.size ? cosine(doc.vec, vector) : 0, topic: topicAffinity(profile, doc) }));
+  let peak = 0;
+  for (const entry of raw) peak = Math.max(peak, entry.cos);
+
+  const { weights } = config;
+  const spare = weights.relevance * (1 - conf);
+  const relevanceWeight = weights.relevance * conf;
+  const recencyWeight = weights.recency + spare * 0.4;
+  const qualityWeight = weights.quality + spare * 0.6;
+
+  const scored = raw.map(({ doc, cos, topic }) => {
+    const relevance = peak > 0 ? cos / peak : cos;
+    const blended = clamp(0.7 * relevance + 0.3 * topic, -1, 1);
+    const parts: Parts = {
+      relevance: clamp(relevance, -1, 1),
+      topic,
+      recency: recency(doc, options.now, config.recencyHalfLifeDays),
+      quality: quality(doc, index),
+      novelty: confident ? clamp(1 - Math.max(0, blended), 0, 1) : 0.5,
+      follow: doc.authors.some((author) => follows.has(author)) ? 1 : 0,
+    };
+    const score =
+      relevanceWeight * blended +
+      recencyWeight * parts.recency +
+      qualityWeight * parts.quality +
+      weights.novelty * parts.novelty * 0.3 +
+      config.followBoost * parts.follow;
+    return { doc, score, parts };
+  });
+  scored.sort((a, b) => b.score - a.score || (a.doc.item.id < b.doc.item.id ? -1 : 1));
+
+  const candidates = scored.slice(0, Math.max(config.candidates, options.count));
+  const low = candidates[candidates.length - 1]?.score ?? 0;
+  const high = candidates[0]?.score ?? 1;
+  const span = high - low || 1;
+  const normal = candidates.map((entry) => (entry.score - low) / span);
+  const nearest = candidates.map(() => 0);
+  const taken = new Set<string>();
+  const order: Omit<Ranked, "reason">[] = [];
+  const recentPrimary: string[] = [];
+  const draw = random(options.seed);
+
+  const explorePool = confident
+    ? scored.filter((entry) => entry.parts.quality >= 0.3 && entry.parts.topic <= 0.25 && entry.parts.relevance < 0.5)
+    : [];
+
+  const capped = (doc: Doc) => recentPrimary.slice(-config.topicWindow).filter((topic) => topic === doc.primary).length >= config.topicCap;
+
+  const pick = (entry: { doc: Doc; score: number; parts: Parts }, explore: boolean) => {
+    taken.add(entry.doc.item.id);
+    order.push({ ...entry, explore });
+    recentPrimary.push(entry.doc.primary);
+    candidates.forEach((candidate, index) => {
+      if (taken.has(candidate.doc.item.id)) return;
+      nearest[index] = Math.max(nearest[index] ?? 0, cosine(candidate.doc.vec, entry.doc.vec));
+    });
+  };
+
+  while (order.length < options.count) {
+    const position = order.length;
+    const exploreSlot =
+      confident && position >= config.explorationFirst && (position + 1) % config.explorationEvery === 0;
+    if (exploreSlot) {
+      const open = explorePool.filter((entry) => !taken.has(entry.doc.item.id) && !capped(entry.doc));
+      if (open.length > 0) {
+        const weightsOf = open.map((entry) => entry.parts.quality * (0.5 + entry.parts.novelty));
+        let ticket = draw() * weightsOf.reduce((sum, value) => sum + value, 0);
+        let chosen = open[open.length - 1]!;
+        for (let index = 0; index < open.length; index += 1) {
+          ticket -= weightsOf[index]!;
+          if (ticket <= 0) {
+            chosen = open[index]!;
+            break;
+          }
+        }
+        pick(chosen, true);
+        continue;
+      }
+    }
+    let bestIndex = -1;
+    let bestValue = -Infinity;
+    let fallbackIndex = -1;
+    let fallbackValue = -Infinity;
+    candidates.forEach((candidate, index) => {
+      if (taken.has(candidate.doc.item.id)) return;
+      const value = config.mmrLambda * (normal[index] ?? 0) - (1 - config.mmrLambda) * (nearest[index] ?? 0);
+      if (value > fallbackValue) {
+        fallbackValue = value;
+        fallbackIndex = index;
+      }
+      if (!capped(candidate.doc) && value > bestValue) {
+        bestValue = value;
+        bestIndex = index;
+      }
+    });
+    const chosenIndex = bestIndex >= 0 ? bestIndex : fallbackIndex;
+    if (chosenIndex < 0) break;
+    pick(candidates[chosenIndex]!, false);
+  }
+
+  return order.map((entry) => ({ ...entry, reason: explain(entry, profile, confident) }));
+}
+
+export function rankItems(items: FeedItem[], profile: Profile, options: RecommendOptions): Ranked[] {
+  return recommend(buildIndex(items), profile, options);
+}

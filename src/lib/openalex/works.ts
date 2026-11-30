@@ -50,6 +50,7 @@ const workSchema = z
       .catch(null),
     primary_topic: z.object({ display_name: nullableString }).passthrough().nullish().catch(null),
     abstract_inverted_index: z.record(z.string(), z.array(z.number().int().nonnegative())).nullish().catch(null),
+    cited_by_count: z.number().int().nonnegative().nullish().catch(null),
   })
   .passthrough();
 
@@ -156,6 +157,7 @@ export function workToItem(work: OpenAlexWork, field: Field, rank: number): Feed
     explainer: null,
     storyIds: [],
     whyRecommended: `#${rank} in new ${field.label} research`,
+    citations: work.cited_by_count ?? null,
     origin: { provider: "openalex", label: field.label, rank },
     community: null,
   };

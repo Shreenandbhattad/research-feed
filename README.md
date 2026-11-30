@@ -25,6 +25,11 @@ What works today:
 - **For You.** An Instagram-style feed of post cards. Papers with a video show their poster and
   open in Reels. Papers without one get a generated pixel cover. Each card has like, discuss,
   share, save and hide, and double tapping a cover likes it.
+- **Recommendations.** The feed learns from what you save, open, share, like, hide and watch to
+  the end, and from the fields and papers you pick in the "Tune your feed" card. Every post says
+  why it is there. The ⋯ menu on a post offers more like this, less like this, mute a topic and
+  follow an author. Settings shows what the feed knows about you, with a reset. See
+  [Recommendations](#recommendations).
 - **Fields and topics.** A row of bubbles at the top filters the feed. The academic fields come
   first (Finance, Economics, Politics, Psychology, History, Computer Science), then the most common
   topics. Tabs switch between all posts and videos. The fields are mixed evenly in the feed.
@@ -69,7 +74,8 @@ Work is planned in this order. Each step should be usable before the next one st
 2. **More sources.** OpenAlex, arXiv and Crossref for papers, RSS and Atom for articles, blogs and
    newsletters, and de-duplication by DOI, arXiv ID and canonical URL.
 3. **Personal feed.** Follow topics and sources, save items, hide and mute controls, a simple
-   ranking with variety rules, and a visible reason for every item.
+   ranking with variety rules, and a visible reason for every item. Version 0 done (content based).
+   Next: SPECTER2 embeddings computed offline, taste synced to accounts, collaborative signals.
 4. **Story tracking.** Create a story from one or more sources, attach new sources to it, show a
    timeline, and write short cited updates that report only what changed.
 5. **Research explainers.** Structured, evidence-linked explanations at easy, medium and
@@ -288,7 +294,45 @@ The feed works without a key. To add the MCP fallback, create a key in alphaXiv 
 force the MCP route, also set `FEED_SOURCE=mcp`. The key is sent as a bearer token from the server
 and never reaches the browser.
 
+## Recommendations
+
+The engine lives in `src/lib/reco/` and is plain TypeScript with no model to host.
+
+- **Items.** Each item becomes a weighted term vector (title words count twice, IDF from the
+  catalog), plus its topics, authors, age and a quality prior (citations, or alphaXiv likes,
+  views and comments, scaled within its field, with small bonuses for peer review and video).
+- **Taste.** A profile of term and topic weights built from signals. Strong: save, open the
+  original, share, watch to the end, seed papers. Light: like, a long view. Negative: a fast skip,
+  hide, less like this. Older signals fade with a 45 day half-life.
+- **Score.** Relevance, recency, quality and novelty, blended with named weights in
+  `config.ts`. While the profile is thin, recency and quality carry more of the score.
+- **Variety.** MMR re-ranking keeps near-duplicates apart, no topic fills more than 5 of any 8
+  slots, and about one slot in six goes to a nearby field, picked with a daily seed.
+- **Why this.** One sentence from the biggest reason: a followed author, a similar paper you saved,
+  a matching interest, or the item's own standing.
+- **Privacy.** The profile is kept in the browser (`rf-taste-v1`) and sent with each request. The
+  server ranks and forgets it.
+- **Tests.** `tests/reco.test.ts` covers the parts. `tests/reco-sim.test.ts` runs 40 simulated
+  readers over 1,200 items: precision in later sessions is about 0.77, against about 0.2 for
+  random, popular and newest.
+
+The design notes and next steps are in the project's `research/rec-engine.md`.
+
 ## API
+
+`POST /api/recommend` returns a ranked page for a taste profile.
+
+```jsonc
+{ "profile": { "v": 1, "...": "from rf-taste-v1" }, "cursor": 0, "limit": 8, "day": 20788,
+  "filter": { "sourceTypes": [], "videoOnly": false, "topic": null } }
+```
+
+The answer has the same shape as `/api/feed`, with `whyRecommended` set by the engine. `day` is
+the number of days since 1970 and must be within two days of today. Bodies over 64 KB are refused.
+
+`GET /api/seed?q=` finds papers to seed a taste profile, from the catalog and OpenAlex. `q` can be
+a title, DOI, arXiv id or OpenAlex id, 3 to 300 characters.
+
 
 `GET /api/feed?cursor=0&limit=5&type=paper&video=1`
 

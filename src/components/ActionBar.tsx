@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useCommentCount } from "@/lib/client/discuss";
 import { libraryActions, useLibrary } from "@/lib/client/library";
+import { taste } from "@/lib/client/taste";
 import { discussPath } from "@/lib/discuss/format";
 import { formatCount } from "@/lib/format";
 import type { FeedItem } from "@/lib/feed/types";
@@ -104,6 +105,7 @@ export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions,
         href={item.canonicalUrl}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => taste.signal("open", item)}
         className={buttonClass}
         aria-label="Read the original source"
       >

@@ -5,6 +5,7 @@ import type { FeedItem } from "@/lib/feed/types";
 import { ActionBar } from "./ActionBar";
 import { Overlay } from "./Overlay";
 import { VideoStage } from "./VideoStage";
+import { taste } from "@/lib/client/taste";
 
 type Props = {
   item: FeedItem;
@@ -51,6 +52,14 @@ export const Slide = memo(function Slide({
   }, [active, collapsed]);
 
   const expand = useCallback(() => setCollapsed(false), []);
+  const watched = useCallback(
+    (seconds: number, fraction: number) => {
+      if (fraction >= 0.85) taste.signal("complete", item);
+      else if (seconds < 2.5) taste.signal("skip", item);
+      else if (seconds >= 8) taste.signal("view", item);
+    },
+    [item],
+  );
 
   if (!item.explainer) return null;
 
@@ -68,6 +77,7 @@ export const Slide = memo(function Slide({
         onToggleMute={onToggleMute}
         onToggleLandscape={onToggleLandscape}
         onAutoplayBlocked={onAutoplayBlocked}
+        onWatched={watched}
       />
 
       {/* Legibility gradient behind the overlays. */}

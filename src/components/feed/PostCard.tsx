@@ -5,6 +5,7 @@ import Link from "next/link";
 import { memo, useCallback, useRef, useState } from "react";
 import { useCommentCount } from "@/lib/client/discuss";
 import { libraryActions, useLibrary } from "@/lib/client/library";
+import { taste } from "@/lib/client/taste";
 import { discussPath } from "@/lib/discuss/format";
 import { isBroadTopic, topicLabel } from "@/lib/feed/topics";
 import { SOURCE_STATUS_LABELS, type FeedItem } from "@/lib/feed/types";
@@ -14,6 +15,7 @@ import { ExpandableText } from "../ExpandableText";
 import { useToast } from "../desktop/Toast";
 import { BookmarkIcon, BubbleIcon, CloseIcon, HeartIcon, PaperIcon, PlayIcon, SendIcon } from "../icons";
 import { ShareSheet } from "../social/ShareSheet";
+import { FeedbackMenu } from "./FeedbackMenu";
 import { Cover } from "./Cover";
 
 const DOUBLE_TAP_MS = 320;
@@ -53,8 +55,9 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
 
   const hide = useCallback(() => {
     libraryActions.hide(item.id);
+    taste.signal("hide", item);
     notify("Post hidden. Bring it back from Settings.");
-  }, [item.id, notify]);
+  }, [item, notify]);
 
   const [sharing, setSharing] = useState(false);
   const comments = useCommentCount(item.id);
@@ -90,6 +93,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
             {date && <time dateTime={item.publishedAt ?? undefined}>{date}</time>}
           </p>
         </div>
+        <FeedbackMenu item={item} notify={notify} />
         <button type="button" onClick={hide} className="mac-icon-btn" aria-label="Hide this post">
           <CloseIcon size={16} />
         </button>
@@ -181,7 +185,13 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
             ))}
         </div>
 
-        <a href={item.canonicalUrl} target="_blank" rel="noopener noreferrer" className="mac-btn mt-1 w-fit">
+        <a
+          href={item.canonicalUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => taste.signal("open", item)}
+          className="mac-btn mt-1 w-fit"
+        >
           <PaperIcon size={16} />
           Read original
         </a>

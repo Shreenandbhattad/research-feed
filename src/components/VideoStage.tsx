@@ -24,6 +24,7 @@ type Props = {
   onToggleLandscape?: () => void;
   /** Called when the browser refuses to autoplay with sound. */
   onAutoplayBlocked: () => void;
+  onWatched?: (seconds: number, fraction: number) => void;
 };
 
 /** How long a press must last before it counts as a hold (2x speed) rather than a tap. */
@@ -86,6 +87,7 @@ export function VideoStage({
   onToggleMute,
   onToggleLandscape,
   onAutoplayBlocked,
+  onWatched,
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -164,6 +166,33 @@ export function VideoStage({
       if (video) rememberPosition(explainer.src, video.currentTime, video.duration);
     };
   }, [explainer.src]);
+
+  const onWatchedRef = useRef(onWatched);
+  useEffect(() => {
+    onWatchedRef.current = onWatched;
+  });
+
+  useEffect(() => {
+    if (!active) return;
+    const video = videoRef.current;
+    const started = performance.now();
+    let furthest = 0;
+    let last = 0;
+    let looped = false;
+    const onTime = () => {
+      const current = videoRef.current?.currentTime ?? 0;
+      if (current < last - 1) looped = true;
+      last = current;
+      furthest = Math.max(furthest, current);
+    };
+    video?.addEventListener("timeupdate", onTime);
+    return () => {
+      video?.removeEventListener("timeupdate", onTime);
+      const duration = video?.duration ?? 0;
+      const fraction = looped ? 1 : duration > 0 ? furthest / duration : 0;
+      onWatchedRef.current?.((performance.now() - started) / 1000, fraction);
+    };
+  }, [active]);
 
   // Keep trying while the active video should be playing but isn't: a play()
   // can be interrupted while the video loads, and some phones never fire the

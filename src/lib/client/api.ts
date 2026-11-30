@@ -1,5 +1,6 @@
 import { filterToSearchParams } from "../feed/filter";
 import type { FeedFilter, FeedPage } from "../feed/types";
+import type { Profile } from "../reco/profile";
 
 export async function fetchFeedPage(
   cursor: number,
@@ -16,4 +17,47 @@ export async function fetchFeedPage(
     throw new Error(body?.error ?? `Feed request failed (${response.status})`);
   }
   return body;
+}
+
+export async function fetchRankedPage(
+  profile: Profile,
+  cursor: number,
+  limit: number,
+  filter: FeedFilter,
+  day: number,
+  signal?: AbortSignal,
+): Promise<FeedPage> {
+  const response = await fetch("/api/recommend", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      profile,
+      cursor,
+      limit,
+      day,
+      filter: { sourceTypes: filter.sourceTypes, videoOnly: filter.videoOnly, topic: filter.topic },
+    }),
+    signal,
+  });
+  const body = (await response.json().catch(() => null)) as (FeedPage & { error?: string }) | null;
+  if (!response.ok || !body) throw new Error(body?.error ?? `Feed request failed (${response.status})`);
+  return body;
+}
+
+export type SeedResult = {
+  id: string;
+  title: string;
+  summary: string;
+  topics: string[];
+  authors: string[];
+  venue: string | null;
+  year: number | null;
+  source: "catalog" | "openalex";
+};
+
+export async function searchSeeds(query: string, signal?: AbortSignal): Promise<SeedResult[]> {
+  const response = await fetch(`/api/seed?q=${encodeURIComponent(query)}`, { signal });
+  if (!response.ok) return [];
+  const body = (await response.json().catch(() => null)) as { results?: SeedResult[] } | null;
+  return body?.results ?? [];
 }

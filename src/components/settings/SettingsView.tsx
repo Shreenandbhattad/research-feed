@@ -8,6 +8,7 @@ import { useWallpaper, wallpaperActions, WALLPAPERS } from "@/lib/client/wallpap
 import { useToast } from "../desktop/Toast";
 import { ChevronIcon } from "../icons";
 import { Panel } from "./Panel";
+import { TastePanel } from "./TastePanel";
 import { WhatsNew } from "./WhatsNew";
 
 const RESEARCH = [
@@ -97,6 +98,10 @@ export function SettingsView() {
             Clear library
           </button>
         </div>
+      </Panel>
+
+      <Panel title="Your taste">
+        <TastePanel />
       </Panel>
 
       <Panel title="What's new">

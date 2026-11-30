@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fetchFeedPage } from "@/lib/client/api";
+import { fetchFeedPage, fetchRankedPage } from "@/lib/client/api";
 import { useLibrary } from "@/lib/client/library";
+import { hasTaste, tasteStore, useTaste } from "@/lib/client/taste";
+import { currentDay } from "@/lib/reco/config";
 import { sameFilter } from "@/lib/feed/filter";
 import { topicLabel } from "@/lib/feed/topics";
 import {
@@ -18,6 +20,7 @@ import {
 } from "@/lib/feed/types";
 import { PostCard } from "./PostCard";
 import { StoriesRow } from "./StoriesRow";
+import { TasteSetup } from "./TasteSetup";
 
 type Props = {
   initialPage: FeedPage | null;
@@ -53,6 +56,9 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
   const topRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const { hiddenSet } = useLibrary();
+  const profile = useTaste();
+  const snapshot = useRef(profile);
+  const day = useRef(currentDay());
 
   const visible = useMemo(() => items.filter((item) => !hiddenSet.has(item.id)), [items, hiddenSet]);
   const tabs = useMemo(() => tabsFor(sourceTypes), [sourceTypes]);
@@ -64,7 +70,9 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const page = await fetchFeedPage(nextCursor, pageSize, filter, controller.signal);
+      const page = filter.generatedOnly
+        ? await fetchFeedPage(nextCursor, pageSize, filter, controller.signal)
+        : await fetchRankedPage(snapshot.current, nextCursor, pageSize, filter, day.current, controller.signal);
       if (controller.signal.aborted) return;
       setItems((current) => {
         const seen = new Set(current.map((item) => item.id));
@@ -104,11 +112,42 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
 
   useEffect(() => () => request.current?.abort(), []);
 
+  const personalise = useCallback(async () => {
+    if (filter.generatedOnly) return;
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    snapshot.current = tasteStore.get();
+    try {
+      const page = await fetchRankedPage(snapshot.current, 0, pageSize, filter, day.current, controller.signal);
+      if (controller.signal.aborted) return;
+      setItems(page.items);
+      setNextCursor(page.nextCursor);
+      setTopics(page.topics);
+      setSourceTypes(page.sourceTypes);
+      setError(null);
+    } catch (loadError) {
+      if (!controller.signal.aborted) setError(loadError instanceof Error ? loadError.message : "Could not load the feed");
+    } finally {
+      if (request.current === controller) request.current = null;
+    }
+  }, [filter, pageSize]);
+
+  const personaliseRef = useRef(personalise);
+  useEffect(() => {
+    personaliseRef.current = personalise;
+  }, [personalise]);
+
+  useEffect(() => {
+    if (hasTaste(tasteStore.get())) void personaliseRef.current();
+  }, []);
+
   const changeFilter = useCallback(
     (next: FeedFilter) => {
       if (sameFilter(next, filter)) return;
       request.current?.abort();
       request.current = null;
+      snapshot.current = tasteStore.get();
       setFilter(next);
       setItems([]);
       setNextCursor(0);
@@ -157,6 +196,8 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
             </button>
           </div>
         )}
+
+        {!filtered && !hasTaste(profile) && <TasteSetup topics={topics} onDone={() => void personalise()} />}
 
         {visible.map((item) => (
           <PostCard key={item.id} item={item} onTopic={selectTopic} />

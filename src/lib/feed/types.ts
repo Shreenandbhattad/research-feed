@@ -77,6 +77,7 @@ export type FeedItem = {
   explainer: VideoExplainer | null;
   storyIds: string[];
   whyRecommended: string | null;
+  citations?: number | null;
   origin: Origin;
   community: Community | null;
 };

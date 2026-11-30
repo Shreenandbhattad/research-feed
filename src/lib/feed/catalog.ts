@@ -7,6 +7,9 @@ import { loadAlphaxivCatalog } from "../alphaxiv/feed";
 import { getConfig, type AppConfig } from "../config";
 import { loadOpenAlexBuckets } from "../openalex/source";
 import { SANDBOX_ITEMS } from "../sandbox/items";
+import { buildIndex, type Index } from "../reco/index-build";
+import type { Profile } from "../reco/profile";
+import { recommend } from "../reco/recommend";
 import { applyFeedFilter, sourceTypesIn } from "./filter";
 import { dedupeItems, interleave } from "./merge";
 import { topTopics } from "./topics";
@@ -173,4 +176,57 @@ export async function findItem(id: string): Promise<FeedItem | null> {
   } catch {
     return null;
   }
+}
+
+const MAX_RANKED = 300;
+const indexes = new WeakMap<Prepared, Index>();
+
+function indexFor(catalog: Prepared): Index {
+  let index = indexes.get(catalog);
+  if (!index) {
+    index = buildIndex(catalog.items);
+    indexes.set(catalog, index);
+  }
+  return index;
+}
+
+export async function getCatalogIndex(): Promise<Index | null> {
+  try {
+    return indexFor(await getCatalog());
+  } catch {
+    return null;
+  }
+}
+
+export async function getRankedPage(
+  profile: Profile,
+  cursor: number,
+  limit: number,
+  filter: FeedFilter,
+  seed: number,
+  now: number,
+): Promise<FeedPage> {
+  if (filter.generatedOnly) return sandboxPage(filter, cursor, limit);
+  const catalog = await getCatalog();
+  const allowed = new Set(applyFeedFilter(catalog.items, filter).map((item) => item.id));
+  const window = Math.min(MAX_RANKED, Math.max(0, cursor) + limit);
+  const ranked = recommend(indexFor(catalog), profile, {
+    now,
+    seed,
+    count: Math.min(window, allowed.size),
+    allow: (doc) => allowed.has(doc.item.id),
+  });
+  const start = Math.max(0, cursor);
+  const end = start + limit;
+  const items = ranked.slice(start, end).map((entry) => ({ ...entry.doc.item, whyRecommended: entry.reason }));
+  return {
+    items,
+    nextCursor: end < ranked.length || (end < Math.min(MAX_RANKED, allowed.size) && ranked.length === window) ? end : null,
+    scanned: catalog.scanned,
+    total: Math.min(MAX_RANKED, allowed.size),
+    sourceTypes: catalog.sourceTypes,
+    topics: catalog.topics,
+    source: catalog.source,
+    providers: catalog.providers,
+  };
 }

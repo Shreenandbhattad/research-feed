@@ -7,6 +7,19 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.11.0",
+    date: "2026-12-01",
+    title: "A feed that learns what you read",
+    highlights: [
+      "Pick a few fields and papers you love, and the feed starts from your taste.",
+      "Every post says why it is there, in one plain sentence.",
+      "Use the ⋯ menu for more like this, less like this, mute a topic or follow an author.",
+      "Saving, opening, sharing and watching a reel to the end all teach the feed.",
+      "A few posts each page come from nearby fields, so you still find new things.",
+      "See and change what the feed knows about you under Settings, Your taste. It stays in your browser.",
+    ],
+  },
+  {
     version: "0.10.1",
     date: "2026-11-30",
     title: "Clearer welcome, tidier Settings",

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "@/lib/client/auth";
+import { taste } from "@/lib/client/taste";
 import { listFriends, sendShare, type PublicProfile } from "@/lib/client/social";
 import type { FeedItem } from "@/lib/feed/types";
 import { CloseIcon } from "../icons";
@@ -62,6 +63,7 @@ export function ShareSheet({ item, onClose, notify }: Props) {
       setError(problem);
       return;
     }
+    taste.signal("share", item);
     notify(picked.size === 1 ? "Sent to 1 friend" : `Sent to ${picked.size} friends`);
     onClose();
   };
@@ -69,6 +71,7 @@ export function ShareSheet({ item, onClose, notify }: Props) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(item.canonicalUrl);
+      taste.signal("share", item);
       notify("Link copied");
       onClose();
     } catch {
@@ -79,6 +82,7 @@ export function ShareSheet({ item, onClose, notify }: Props) {
   const native = async () => {
     try {
       await navigator.share({ title: item.title, url: item.canonicalUrl });
+      taste.signal("share", item);
       onClose();
     } catch (problem) {
       if (!(problem instanceof DOMException && problem.name === "AbortError")) notify("Could not share this item");
