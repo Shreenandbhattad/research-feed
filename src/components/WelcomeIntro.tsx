@@ -30,19 +30,19 @@ const PILLARS = [
     Icon: ReelsIcon,
     color: "bg-mac-pink",
     title: "Discover",
-    text: "New papers and articles in AI, politics, psychology, economics and more, each explained in about a minute.",
+    text: "Short explainers of recent papers and articles in AI, politics, psychology, economics and more.",
   },
   {
     Icon: BubbleIcon,
     color: "bg-mac-cyan",
     title: "Debate",
-    text: "Ask questions, bring evidence and share your take with people who care as much as you do.",
+    text: "Ask questions, add evidence and share your take in threaded discussions.",
   },
   {
     Icon: PaperIcon,
     color: "bg-mac-yellow",
     title: "Research",
-    text: "Follow the topics you love, save what matters and go straight to the original source.",
+    text: "Save posts, follow people and open the original paper in one tap.",
   },
 ];
 
@@ -87,11 +87,11 @@ export function WelcomeIntro() {
           <span aria-hidden="true" className="mac-rainbow-h mb-4 block h-2 w-16 border-2 border-black" />
           <p className="font-pixel text-[13px] font-bold tracking-wide text-mute uppercase">Research Feed</p>
           <h1 id="welcome-title" className="mt-1 text-[27px] leading-[1.1] font-extrabold tracking-[-0.02em] text-balance">
-            Where research meets the rest of us.
+            New research, in a minute. Then the conversation.
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-[#333]">
-            Every day, researchers publish ideas that will shape how we live, work and vote. Most never leave the journals. Research
-            Feed brings them to you, explained, debated and open to everyone.
+            Research Feed turns recent papers and articles into short explainers, links every post to its source, and gives each one a
+            place to discuss it.
           </p>
           <ul className="mt-5 flex flex-col gap-3">
             {PILLARS.map(({ Icon, color, title, text }) => (
@@ -115,7 +115,7 @@ export function WelcomeIntro() {
                 Sign in
               </Link>
             )}
-            <span className="ml-auto text-[12px] font-semibold text-mute italic">Academia, without the walls.</span>
+            <span className="ml-auto text-[12px] font-semibold text-mute italic">Every post links to its source.</span>
           </div>
         </div>
         <div className="h-1.5 w-full bg-black/10" aria-hidden="true">

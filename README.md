@@ -10,9 +10,12 @@ are the base this project builds on.
 
 ## Status
 
-Early. The feed has two sources: alphaXiv for computer science and AI papers (with video
-explainers), and OpenAlex for recent journal research in finance, economics, politics, psychology
-and history. Both are converted into one general item model that later sources will plug into.
+Early, but a full loop already works: discover a paper or article, watch a short explainer,
+discuss it, and share it with friends. The feed has two live sources: alphaXiv for computer science
+and AI papers (with video explainers), and OpenAlex for recent journal research in finance,
+economics, politics, psychology and history. The Sandbox adds our own narrated explainers of papers
+and open-licence articles. Everything is converted into one general item model that later sources
+will plug into.
 
 The app looks like a classic Macintosh desktop: a menu bar, Platinum windows with pinstripe title
 bars, a colourful dock and changeable desktop pictures.
@@ -27,11 +30,15 @@ What works today:
   topics. Tabs switch between all posts and videos. The fields are mixed evenly in the feed.
 - **Reels.** A full-screen vertical video feed with swipe, tap to pause, hold for 2x speed, a
   1x, 1.5x and 2x speed slider, captions, sideways mode, and like and save on the side rail.
-- **Sandbox.** Narrated explainer videos made by the Research Feed team, one per paper, with captions.
-  They live in `public/premade/` and are listed in `src/lib/sandbox/items.ts`. The Reels screen opens
-  on the alphaXiv videos, and the Sandbox checkbox in its title bar switches to these. For You has a
-  Sandbox tab too. The videos are made in the separate `paper-videos` project.
+- **Sandbox.** Narrated, vertical explainer videos made by the Research Feed team, one per paper or
+  article, with captions. The files live in `public/premade/` and the list is
+  `src/lib/sandbox/videos.json`. The Reels screen opens on the alphaXiv videos, and the Sandbox
+  checkbox in its title bar switches to these. For You has a Sandbox tab too. The videos are made
+  in the separate `paper-videos` project, where `tools/make.py <slug> --publish` renders one and
+  adds it here.
 - **Saved.** A grid of everything you saved or liked.
+- **Your comments.** Everything you have written in discussions, at `/comments`, each linked back
+  to its thread.
 - **Profile and sign in.** Sign in with Google or a one-time code sent by email. Your likes, saves
   and hidden posts are then stored with your account and follow you to every device. Without
   sign in, the library stays in the browser. Accounts are optional and run on Supabase.
@@ -68,7 +75,9 @@ Work is planned in this order. Each step should be usable before the next one st
 5. **Research explainers.** Structured, evidence-linked explanations at easy, medium and
    technical levels, then diagrams and charts, and short reels only once the visuals are reliable.
 
-Public comments, follower counts, native apps and payments are out of scope for now.
+Accounts, friends, sharing and discussions have shipped. Private accounts, follow requests,
+reporting and blocking, native apps and payments are not built yet. The running task list is
+kept in the project's `research/todo.md`.
 
 ## Tech stack
 
@@ -77,8 +86,9 @@ Public comments, follower counts, native apps and payments are out of scope for 
 | Framework  | Next.js 16 (App Router, React 19, TypeScript, strict mode)               |
 | Styling    | Tailwind CSS v4                                                          |
 | Data       | alphaXiv's public feed API (MCP `get_hot_feed` as a fallback) and the OpenAlex works API |
+| Accounts and data | Supabase (Postgres with row level security, email code and Google sign in) |
 | Validation | zod, for environment variables, query parameters and upstream payloads   |
-| Tests      | Vitest, run against fixtures modelled on real alphaXiv responses          |
+| Tests      | Vitest, run against fixtures modelled on real alphaXiv responses. The database rules are tested separately in PGlite |
 
 ## How the data works
 
@@ -97,8 +107,9 @@ reviewed. The catalog takes one item from each source and field in turn, so no s
 the feed, and removes duplicates by id and canonical URL. If one source fails, the others are
 still served.
 
-To add a sandbox video, copy its `.mp4`, `.vtt` captions and `.jpg` poster into `public/premade/`
-and add one entry to `src/lib/sandbox/items.ts`. Sandbox items never mix into the other tabs.
+To add a sandbox video by hand, copy its `.mp4`, `.vtt` captions and `.jpg` poster into
+`public/premade/` and add one entry to `src/lib/sandbox/videos.json` (the `paper-videos` tool does
+both). `sourceType` can be `paper` or `article`. Sandbox items never mix into the other tabs.
 
 The alphaXiv source works like this:
 
@@ -170,7 +181,8 @@ src/
     account/validate.ts       email, code, name and redirect checks
     social/                   username rules and relative times
     discuss/                  labels, thread building and sorting, comment formatting
-    sandbox/items.ts          the team's own explainer videos
+    sandbox/                  the team's own explainer videos (items.ts reads videos.json)
+    changelog/releases.ts     the What's new release notes
     client/                   browser stores (library, wallpaper, speed), the API client,
                               the Supabase client, sign in state and library sync
     palette.ts                colours, initials and generated cover blocks

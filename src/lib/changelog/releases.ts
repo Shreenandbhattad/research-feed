@@ -7,6 +7,15 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.10.1",
+    date: "2026-11-30",
+    title: "Clearer welcome, tidier Settings",
+    highlights: [
+      "The welcome now says plainly what Research Feed does.",
+      "Settings puts your library and What's new first, and desktop pictures at the bottom.",
+    ],
+  },
+  {
     version: "0.10.0",
     date: "2026-11-30",
     title: "A proper welcome, and a home for updates",

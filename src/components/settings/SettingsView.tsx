@@ -55,33 +55,6 @@ export function SettingsView() {
 
   return (
     <div className="mac-dither flex min-h-full flex-col gap-6 bg-[#e9e9e9] p-3 sm:p-5">
-      <Panel title="Desktop picture">
-        <ul className="grid grid-cols-3 gap-3">
-          {WALLPAPERS.map((wallpaper, position) => (
-            <li key={wallpaper.name}>
-              <button
-                type="button"
-                onClick={() => wallpaperActions.set(position)}
-                aria-pressed={index === position}
-                className="flex w-full flex-col items-center gap-1.5"
-              >
-                <span
-                  className={`block aspect-[4/3] w-full border-2 border-black ${
-                    index === position ? "shadow-[3px_3px_0_#000] outline-2 outline-offset-2 outline-black" : ""
-                  }`}
-                  style={wallpaper.style}
-                />
-                <span
-                  className={`px-1 font-pixel text-[13px] font-semibold ${index === position ? "bg-black text-white" : ""}`}
-                >
-                  {wallpaper.name}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </Panel>
-
       <Panel title="Your library">
         <div className="grid grid-cols-3 gap-3 text-center">
           {(
@@ -182,6 +155,33 @@ export function SettingsView() {
           </a>
           , and belong to their authors. Every post links to its original.
         </p>
+      </Panel>
+
+      <Panel title="Desktop picture">
+        <ul className="grid grid-cols-3 gap-3">
+          {WALLPAPERS.map((wallpaper, position) => (
+            <li key={wallpaper.name}>
+              <button
+                type="button"
+                onClick={() => wallpaperActions.set(position)}
+                aria-pressed={index === position}
+                className="flex w-full flex-col items-center gap-1.5"
+              >
+                <span
+                  className={`block aspect-[4/3] w-full border-2 border-black ${
+                    index === position ? "shadow-[3px_3px_0_#000] outline-2 outline-offset-2 outline-black" : ""
+                  }`}
+                  style={wallpaper.style}
+                />
+                <span
+                  className={`px-1 font-pixel text-[13px] font-semibold ${index === position ? "bg-black text-white" : ""}`}
+                >
+                  {wallpaper.name}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </Panel>
     </div>
   );
