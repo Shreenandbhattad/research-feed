@@ -282,6 +282,17 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
           >
             <BackIcon size={18} />
           </Link>
+          {!physicalLandscape && (
+            <button
+              type="button"
+              onClick={toggleLandscape}
+              aria-pressed
+              aria-label="Restore window size"
+              className="absolute top-3 left-14 z-40 grid size-9 place-items-center border-2 border-black bg-white shadow-[2px_2px_0_#000]"
+            >
+              <span aria-hidden="true" className="mac-box mac-box-zoom block" />
+            </button>
+          )}
           <ModeSwitch
             sandbox={filter.generatedOnly}
             className="absolute top-3 right-3 z-40 border-2 border-black bg-white px-2 py-1 shadow-[2px_2px_0_#000]"
@@ -292,7 +303,14 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
           <div className="mac-tbar pointer-events-auto !mx-0">
             <Link href="/" className="mac-box block" aria-label="Close Reels" />
             <h1 className="mac-title">Reels</h1>
-            <ModeSwitch sandbox={filter.generatedOnly} className="ml-auto pr-1" />
+            <ModeSwitch sandbox={filter.generatedOnly} className="ml-auto" />
+            <button
+              type="button"
+              onClick={toggleLandscape}
+              aria-pressed={false}
+              aria-label="Zoom window"
+              className="mac-box mac-box-zoom ml-3"
+            />
           </div>
         </header>
       )}
