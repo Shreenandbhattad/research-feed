@@ -204,6 +204,7 @@ supabase/schema.sql           profiles and libraries tables with row level secur
 supabase/social.sql           usernames, follows and shares, with their security rules
 supabase/discussions.sql      discussions, comments and votes, with their security rules
 supabase/performance.sql      search indexes and the friends_of function
+supabase/friend-likes.sql     likes shared with friends, readable only by mutual friends
 tests/                        Vitest tests and fixtures
 ```
 
@@ -268,7 +269,9 @@ rows, which the database enforces.
    [`supabase/discussions.sql`](supabase/discussions.sql) for discussions, and
    [`supabase/performance.sql`](supabase/performance.sql) for fast name search and a one-query
    friends list, then [`supabase/discussion-labels.sql`](supabase/discussion-labels.sql) to move
-   discussions to the three labels Question, Evidence and Take. All files are safe to run again.
+   discussions to the three labels Question, Evidence and Take, then
+   [`supabase/friend-likes.sql`](supabase/friend-likes.sql) so friends' likes can shape each other's
+   feeds. All files are safe to run again.
 3. **Authentication, Emails, Templates.** In both **Magic link** and **Confirm signup**, put the
    code in the email, for example `<p>Your Research Feed code is <strong>{{ .Token }}</strong></p>`.
    Without `{{ .Token }}` people get a link instead of a code.

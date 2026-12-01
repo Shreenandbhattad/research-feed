@@ -7,6 +7,21 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.13.0",
+    date: "2026-12-02",
+    title: "Friends, authors and the people they write with",
+    highlights: [
+      "Papers your friends like move up your feed, with their name on them. Turn sharing off any time in Profile.",
+      "A friend's profile shows the topics they like. Tap one to follow it too.",
+      "Tap any author to see their papers, video explainers and the people they write with.",
+      "The feed learns which authors you keep reading, and lifts their co-authors' work too.",
+      "Topics next to the ones you like now show up, so your feed can grow.",
+      "Watching sideways shows the paper's details beside the reel, and stays on when you switch tabs.",
+      "A zoomed window stays zoomed as you move between apps.",
+      "The chatbot therapy trial and the AI as therapist survey explainers are rebuilt with moving scenes.",
+    ],
+  },
+  {
     version: "0.12.1",
     date: "2026-12-02",
     title: "Explainers that feel like a film",

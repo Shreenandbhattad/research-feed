@@ -1,17 +1,35 @@
 import { DAY_MS, DEFAULT_CONFIG, type RecoConfig } from "./config";
 import { buildIndex, type Doc, type Index } from "./index-build";
 import { confidence, topInterests, type Anchor, type Profile } from "./profile";
+import { EMPTY_SOCIAL, friendsPhrase, type Social } from "./social";
 import { cosine, unit } from "./text";
 import type { FeedItem } from "../feed/types";
 
-export type Parts = { relevance: number; topic: number; recency: number; quality: number; novelty: number; follow: number };
-export type Ranked = { doc: Doc; score: number; parts: Parts; explore: boolean; reason: string };
+export type Parts = {
+  relevance: number;
+  topic: number;
+  recency: number;
+  quality: number;
+  novelty: number;
+  follow: number;
+  author: number;
+  social: number;
+};
+
+export type Because = {
+  author: { name: string; partner: string | null } | null;
+  nearTopic: { topic: string; from: string } | null;
+  friendTopic: string | null;
+  friends: string[];
+};
+export type Ranked = { doc: Doc; score: number; parts: Parts; because: Because; explore: boolean; reason: string };
 export type RecommendOptions = {
   now: number;
   seed: number;
   count: number;
   allow?: (doc: Doc) => boolean;
   config?: RecoConfig;
+  social?: Social;
 };
 
 const ANCHOR_VERB: Record<string, string> = {
@@ -60,6 +78,57 @@ function topicAffinity(profile: Profile, doc: Doc): number {
   return clamp((best + worst) / scale, -1, 1);
 }
 
+function nearbyTopic(profile: Profile, doc: Doc, index: Index): { value: number; topic: string; from: string } | null {
+  let scale = 0;
+  for (const value of Object.values(profile.topics)) scale = Math.max(scale, value);
+  if (scale <= 0) return null;
+  let best: { value: number; topic: string; from: string } | null = null;
+  for (const [liked, weight] of Object.entries(profile.topics)) {
+    if (weight <= 0) continue;
+    const links = index.topicLinks.get(liked);
+    if (!links) continue;
+    for (const topic of doc.topics) {
+      if (topic === liked) continue;
+      const value = (weight / scale) * (links.get(topic) ?? 0);
+      if (value > 0 && (!best || value > best.value)) best = { value, topic, from: liked };
+    }
+  }
+  return best;
+}
+
+function friendTopic(social: Social, doc: Doc): { value: number; topic: string } | null {
+  let best: { value: number; topic: string } | null = null;
+  for (const topic of doc.topics) {
+    const value = social.topics[topic] ?? 0;
+    if (value > 0 && (!best || value > best.value)) best = { value, topic };
+  }
+  return best;
+}
+
+function authorAffinity(
+  profile: Profile,
+  doc: Doc,
+  index: Index,
+  follows: Set<string>,
+  learnedPeak: number,
+): { value: number; name: string; partner: string | null } | null {
+  const learned = (name: string) => (learnedPeak > 0 ? Math.max(0, profile.authors[name] ?? 0) / learnedPeak : 0);
+  let best: { value: number; name: string; partner: string | null } | null = null;
+  const offer = (value: number, name: string, partner: string | null) => {
+    if (value > 0 && (!best || value > best.value)) best = { value, name, partner };
+  };
+  for (const name of doc.authors) {
+    if (follows.has(name)) continue;
+    offer(0.8 * learned(name), name, null);
+    for (const [partner, together] of index.coauthors.get(name) ?? []) {
+      if (partner === name) continue;
+      const strength = follows.has(partner) ? 1 : learned(partner);
+      if (strength >= 0.3) offer(0.8 * strength * Math.min(1, (together + 1) / 3), name, partner);
+    }
+  }
+  return best;
+}
+
 export function quality(doc: Doc, index: Index): number {
   let base = 0.35;
   if (doc.metric !== null) base = clamp(Math.log1p(doc.metric) / (index.cohortScale.get(doc.cohort) ?? 1), 0, 1);
@@ -93,8 +162,12 @@ function bestAnchor(doc: Doc, anchors: Anchor[]): { anchor: Anchor; similarity: 
   return best;
 }
 
-function explain(ranked: Omit<Ranked, "reason">, profile: Profile, confident: boolean): string {
-  const { doc, parts, explore } = ranked;
+function display(index: Index, name: string): string {
+  return index.names.get(name) ?? name;
+}
+
+function explain(ranked: Omit<Ranked, "reason">, profile: Profile, confident: boolean, index: Index): string {
+  const { doc, parts, explore, because } = ranked;
   const field = doc.primary;
   const interests = topInterests(profile, 3);
   if (explore) {
@@ -105,6 +178,15 @@ function explain(ranked: Omit<Ranked, "reason">, profile: Profile, confident: bo
     const author = doc.item.authors.find((entry) => profile.follows.includes(entry.name.toLowerCase()));
     if (author) return `By ${author.name}, who you follow`;
   }
+  if (because.friends.length > 0) return friendsPhrase(because.friends, because.friends.length);
+  if (because.author && parts.author >= 0.3) {
+    const { name, partner } = because.author;
+    if (partner) {
+      const followed = profile.follows.includes(partner);
+      return `By ${display(index, name)}, who writes with ${display(index, partner)}${followed ? ", who you follow" : ""}`;
+    }
+    return `By ${display(index, name)}, whose work you keep reading`;
+  }
   if (confident) {
     const anchor = bestAnchor(doc, profile.anchors);
     if (anchor && anchor.similarity >= 0.12) {
@@ -112,8 +194,10 @@ function explain(ranked: Omit<Ranked, "reason">, profile: Profile, confident: bo
     }
     const topic = doc.topics.find((entry) => (profile.topics[entry] ?? 0) > 0);
     if (topic && parts.topic > 0.25) return `Matches your interest in ${topic}`;
+    if (because.nearTopic && parts.topic > 0.2) return `${because.nearTopic.topic}, close to your interest in ${because.nearTopic.from}`;
     if (parts.relevance > 0.35) return "Close to what you have been reading";
   }
+  if (because.friendTopic) return `Your friends are reading about ${because.friendTopic}`;
   if (parts.quality >= 0.75 && doc.item.citations) return `Highly cited in new ${field} research`;
   if (parts.quality >= 0.75 && doc.item.community) return `Among the most discussed on ${doc.item.community.name}`;
   if (parts.recency >= 0.8) return `New in ${field}`;
@@ -128,11 +212,30 @@ export function recommend(index: Index, profile: Profile, options: RecommendOpti
   const confident = conf >= 0.25;
   const vector = profileVector(profile, index);
   const follows = new Set(profile.follows);
+  const social = options.social ?? EMPTY_SOCIAL;
+  let learnedPeak = 0;
+  for (const value of Object.values(profile.authors)) learnedPeak = Math.max(learnedPeak, value);
 
   const pool = index.docs.filter((doc) => !excluded(doc, muted, hidden) && (options.allow ? options.allow(doc) : true));
   if (pool.length === 0) return [];
 
-  const raw = pool.map((doc) => ({ doc, cos: vector.size ? cosine(doc.vec, vector) : 0, topic: topicAffinity(profile, doc) }));
+  const raw = pool.map((doc) => {
+    const own = topicAffinity(profile, doc);
+    const near = own === 0 ? nearbyTopic(profile, doc, index) : null;
+    const friends = friendTopic(social, doc);
+    const topic = clamp(
+      (own !== 0 ? own : (near?.value ?? 0) * config.topicSpread) + config.friendTopicShare * (friends?.value ?? 0),
+      -1,
+      1,
+    );
+    const because: Because = {
+      author: null,
+      nearTopic: near && near.value * config.topicSpread > 0.1 ? { topic: near.topic, from: near.from } : null,
+      friendTopic: friends && friends.value >= 0.5 ? friends.topic : null,
+      friends: social.items[doc.item.id] ?? [],
+    };
+    return { doc, cos: vector.size ? cosine(doc.vec, vector) : 0, topic, because };
+  });
   let peak = 0;
   for (const entry of raw) peak = Math.max(peak, entry.cos);
 
@@ -142,7 +245,8 @@ export function recommend(index: Index, profile: Profile, options: RecommendOpti
   const recencyWeight = weights.recency + spare * 0.4;
   const qualityWeight = weights.quality + spare * 0.6;
 
-  const scored = raw.map(({ doc, cos, topic }) => {
+  const scored = raw.map(({ doc, cos, topic, because }) => {
+    const author = authorAffinity(profile, doc, index, follows, learnedPeak);
     const relevance = peak > 0 ? cos / peak : cos;
     const blended = clamp(0.7 * relevance + 0.3 * topic, -1, 1);
     const parts: Parts = {
@@ -151,15 +255,19 @@ export function recommend(index: Index, profile: Profile, options: RecommendOpti
       recency: recency(doc, options.now, config.recencyHalfLifeDays),
       quality: quality(doc, index),
       novelty: confident ? clamp(1 - Math.max(0, blended), 0, 1) : 0.5,
-      follow: doc.authors.some((author) => follows.has(author)) ? 1 : 0,
+      follow: doc.authors.some((name) => follows.has(name)) ? 1 : 0,
+      author: author?.value ?? 0,
+      social: Math.min(1, because.friends.length / 2),
     };
     const score =
       relevanceWeight * blended +
       recencyWeight * parts.recency +
       qualityWeight * parts.quality +
       weights.novelty * parts.novelty * 0.3 +
-      config.followBoost * parts.follow;
-    return { doc, score, parts };
+      config.followBoost * parts.follow +
+      config.authorBoost * parts.author +
+      config.socialBoost * parts.social;
+    return { doc, score, parts, because: { ...because, author: author ? { name: author.name, partner: author.partner } : null } };
   });
   scored.sort((a, b) => b.score - a.score || (a.doc.item.id < b.doc.item.id ? -1 : 1));
 
@@ -180,7 +288,7 @@ export function recommend(index: Index, profile: Profile, options: RecommendOpti
 
   const capped = (doc: Doc) => recentPrimary.slice(-config.topicWindow).filter((topic) => topic === doc.primary).length >= config.topicCap;
 
-  const pick = (entry: { doc: Doc; score: number; parts: Parts }, explore: boolean) => {
+  const pick = (entry: { doc: Doc; score: number; parts: Parts; because: Because }, explore: boolean) => {
     taken.add(entry.doc.item.id);
     order.push({ ...entry, explore });
     recentPrimary.push(entry.doc.primary);
@@ -232,7 +340,7 @@ export function recommend(index: Index, profile: Profile, options: RecommendOpti
     pick(candidates[chosenIndex]!, false);
   }
 
-  return order.map((entry) => ({ ...entry, reason: explain(entry, profile, confident) }));
+  return order.map((entry) => ({ ...entry, reason: explain(entry, profile, confident, index) }));
 }
 
 export function rankItems(items: FeedItem[], profile: Profile, options: RecommendOptions): Ranked[] {

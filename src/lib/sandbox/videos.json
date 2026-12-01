@@ -1,5 +1,44 @@
 [
   {
+    "slug": "llm-mental-health",
+    "title": "Large language models as mental health resources: Patterns of use in the United States.",
+    "summary": "A survey of US adults with ongoing mental health conditions finds 48.7% of chatbot users turned to them for psychological support, most reported benefits, 37.8% rated them above human therapy, and 9.0% met harmful responses.",
+    "authors": [
+      "Tony G. Rousmaniere",
+      "Yimeng Zhang",
+      "Xu Li",
+      "Siddharth Shah"
+    ],
+    "publisher": "Practice Innovations",
+    "publishedAt": "2026-06-01",
+    "canonicalUrl": "https://doi.org/10.1037/pri0000292",
+    "sourceStatus": "peer-reviewed",
+    "topics": [
+      "Psychology",
+      "Artificial intelligence"
+    ]
+  },
+  {
+    "slug": "ai-chatbot-cbt",
+    "title": "A CBT chatbot for student depression and loneliness: a randomized trial",
+    "summary": "In a randomized trial with 100 Chinese university students, one week with a CBT-based AI chatbot reduced depression and loneliness, but not anxiety, with the biggest gains for students under high financial stress.",
+    "authors": [
+      "Yahui Wang",
+      "Xuhong Li",
+      "Qiaochu Zhang",
+      "Dannii Yuen-Lan Yeung",
+      "Yihan Wu"
+    ],
+    "publisher": "JMIR mhealth and uhealth",
+    "publishedAt": "2025-08-29",
+    "canonicalUrl": "https://doi.org/10.2196/63806",
+    "sourceStatus": "peer-reviewed",
+    "topics": [
+      "Psychology",
+      "Artificial intelligence"
+    ]
+  },
+  {
     "slug": "chinchilla",
     "title": "Training Compute-Optimal Large Language Models",
     "summary": "For a fixed compute budget, model size and training data should grow in equal proportion. A 70 billion parameter model trained on 1.4 trillion tokens beat a model four times its size.",
@@ -106,45 +145,6 @@
     "sourceStatus": "peer-reviewed",
     "topics": [
       "Politics"
-    ]
-  },
-  {
-    "slug": "ai-chatbot-cbt",
-    "title": "A CBT chatbot for student depression and loneliness: a randomized trial",
-    "summary": "In a randomized trial with 100 Chinese university students, one week with a CBT-based AI chatbot reduced depression and loneliness, but not anxiety, with the biggest gains for students under high financial stress.",
-    "authors": [
-      "Yahui Wang",
-      "Xuhong Li",
-      "Qiaochu Zhang",
-      "Dannii Yuen-Lan Yeung",
-      "Yihan Wu"
-    ],
-    "publisher": "JMIR mhealth and uhealth",
-    "publishedAt": "2025-08-29",
-    "canonicalUrl": "https://doi.org/10.2196/63806",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Psychology",
-      "Artificial intelligence"
-    ]
-  },
-  {
-    "slug": "llm-mental-health",
-    "title": "Large language models as mental health resources: Patterns of use in the United States.",
-    "summary": "A survey of US adults with ongoing mental health conditions finds 48.7% of chatbot users turned to them for psychological support, most reported benefits, 37.8% rated them above human therapy, and 9.0% met harmful responses.",
-    "authors": [
-      "Tony G. Rousmaniere",
-      "Yimeng Zhang",
-      "Xu Li",
-      "Siddharth Shah"
-    ],
-    "publisher": "Practice Innovations",
-    "publishedAt": "2026-06-01",
-    "canonicalUrl": "https://doi.org/10.1037/pri0000292",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Psychology",
-      "Artificial intelligence"
     ]
   },
   {

@@ -10,7 +10,7 @@ const MAX_ABSTRACT_WORDS = 1500;
 const MAX_AUTHORS = 20;
 const DAY_MS = 86_400_000;
 
-const SELECT = [
+export const WORK_FIELDS = [
   "id",
   "doi",
   "title",
@@ -78,7 +78,7 @@ export function buildWorksUrl(field: Field, query: WorksQuery): string {
     filter,
     sort: "cited_by_count:desc",
     "per-page": String(query.perField),
-    select: SELECT,
+    select: WORK_FIELDS,
   });
   if (query.apiKey) params.set("api_key", query.apiKey);
   return `${API}?${params.toString()}`;

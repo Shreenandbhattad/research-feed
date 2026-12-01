@@ -4,6 +4,8 @@ import { memo, useCallback, useEffect, useState } from "react";
 import type { FeedItem } from "@/lib/feed/types";
 import { ActionBar } from "./ActionBar";
 import { Overlay } from "./Overlay";
+import { PaperPanel } from "./reel/PaperPanel";
+import { SpeedControl } from "./SpeedControl";
 import { VideoStage } from "./VideoStage";
 import { taste } from "@/lib/client/taste";
 
@@ -62,6 +64,68 @@ export const Slide = memo(function Slide({
   );
 
   if (!item.explainer) return null;
+
+  if (landscape && item.explainer.vertical) {
+    return (
+      <div className="absolute inset-0 flex justify-center bg-black">
+        <div className="relative aspect-[9/16] h-full max-w-[52%] flex-none">
+          <VideoStage
+            explainer={item.explainer}
+            title={item.title}
+            paperUrl={item.community?.url ?? item.canonicalUrl}
+            active={active}
+            preload={preload}
+            muted={muted}
+            captionsOn={captionsOn}
+            landscape={landscape}
+            onToggleMute={onToggleMute}
+            onToggleLandscape={onToggleLandscape}
+            onAutoplayBlocked={onAutoplayBlocked}
+            onWatched={watched}
+            showSpeed={false}
+          />
+        </div>
+        <div className="relative z-20 flex w-[clamp(320px,40%,520px)] min-w-0 flex-none border-l-2 border-black bg-plat">
+          <div className="flex flex-none flex-col items-center justify-between border-r-2 border-black/15 px-2 pt-[72px] pb-4">
+            <div className="h-7">{active && <SpeedControl />}</div>
+            <ActionBar item={item} onLight compact captionsOn={captionsOn} onToggleCaptions={onToggleCaptions} onNotify={onNotify} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <PaperPanel item={item} underControls={false} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (landscape) {
+    return (
+      <div className="absolute inset-0 flex">
+        <div className="relative min-w-0 flex-1">
+          <VideoStage
+            explainer={item.explainer}
+            title={item.title}
+            paperUrl={item.community?.url ?? item.canonicalUrl}
+            active={active}
+            preload={preload}
+            muted={muted}
+            captionsOn={captionsOn}
+            landscape={landscape}
+            onToggleMute={onToggleMute}
+            onToggleLandscape={onToggleLandscape}
+            onAutoplayBlocked={onAutoplayBlocked}
+            onWatched={watched}
+          />
+          <div className="safe-bottom pointer-events-none absolute right-3 bottom-3 z-20">
+            <ActionBar item={item} compact captionsOn={captionsOn} onToggleCaptions={onToggleCaptions} onNotify={onNotify} />
+          </div>
+        </div>
+        <div className="relative z-20 w-[clamp(240px,36%,420px)] flex-none">
+          <PaperPanel item={item} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>

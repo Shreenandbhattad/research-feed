@@ -6,6 +6,7 @@ import { memo, useCallback, useRef, useState } from "react";
 import { useCommentCount } from "@/lib/client/discuss";
 import { libraryActions, useLibrary } from "@/lib/client/library";
 import { taste } from "@/lib/client/taste";
+import { authorPath } from "@/lib/authors/path";
 import { discussPath } from "@/lib/discuss/format";
 import { isBroadTopic, topicLabel } from "@/lib/feed/topics";
 import { SOURCE_STATUS_LABELS, type FeedItem } from "@/lib/feed/types";
@@ -86,7 +87,14 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-pixel text-[15px] leading-tight font-semibold">
-            {author.name} <span className="font-sans text-[12px] font-normal text-mute">{author.detail}</span>
+            {item.authors[0] ? (
+              <Link href={authorPath(author.name)} className="hover:underline">
+                {author.name}
+              </Link>
+            ) : (
+              author.name
+            )}{" "}
+            <span className="font-sans text-[12px] font-normal text-mute">{author.detail}</span>
           </p>
           <p className="flex gap-2 truncate text-[12px] text-mute">
             {item.publisher && <span>{item.publisher}</span>}

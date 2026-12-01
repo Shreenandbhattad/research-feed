@@ -18,16 +18,18 @@ type Props = {
   captionsOn: boolean;
   onToggleCaptions: () => void;
   onNotify: (message: string) => void;
+  onLight?: boolean;
 };
 
-const buttonClass =
+const baseButtonClass =
   "flex flex-col items-center gap-1 font-pixel text-[12px] font-semibold text-white [text-shadow:1px_1px_0_#000] focus-visible:outline-2 focus-visible:outline-white";
 const bubbleClass =
   "grid size-10 place-items-center rounded-[8px] border-2 border-black bg-white text-black shadow-[2px_2px_0_#000] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none";
 
 /** Right-hand action column: upvotes, discussion, share, captions, read paper. */
-export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions, onNotify }: Props) {
+export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions, onNotify, onLight = false }: Props) {
   const bubble = compact ? bubbleClass.replace("size-10", "size-9") : bubbleClass;
+  const buttonClass = onLight ? baseButtonClass.replace("text-white [text-shadow:1px_1px_0_#000]", "text-black") : baseButtonClass;
   const label = (text: string) => (compact ? null : text);
   const [sharing, setSharing] = useState(false);
   const count = useCommentCount(item.id);
@@ -39,7 +41,7 @@ export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions,
 
   return (
     <nav
-      className={`pointer-events-auto flex flex-col items-center ${compact ? "gap-2" : "gap-3"}`}
+      className={`pointer-events-auto flex items-center flex-col ${compact ? "gap-2" : "gap-3"}`}
       aria-label="Item actions"
     >
       <button
@@ -101,19 +103,21 @@ export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions,
         </button>
       )}
 
-      <a
-        href={item.canonicalUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={() => taste.signal("open", item)}
-        className={buttonClass}
-        aria-label="Read the original source"
-      >
-        <span className={`${bubble} !bg-mac-cyan`}>
-          <PaperIcon size={20} />
-        </span>
-        {label("Read")}
-      </a>
+      {!onLight && (
+        <a
+          href={item.canonicalUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => taste.signal("open", item)}
+          className={buttonClass}
+          aria-label="Read the original source"
+        >
+          <span className={`${bubble} !bg-mac-cyan`}>
+            <PaperIcon size={20} />
+          </span>
+          {label("Read")}
+        </a>
+      )}
     </nav>
   );
 }

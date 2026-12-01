@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { fetchFeedPage } from "@/lib/client/api";
+import { sidewaysStore, useSideways } from "@/lib/client/view-prefs";
 import type { FeedFilter, FeedItem, FeedPage } from "@/lib/feed/types";
 import { useActiveIndex } from "@/hooks/useActiveIndex";
 import { ModeSwitch } from "./reel/ModeSwitch";
@@ -47,16 +48,19 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
   const [captionsOn, setCaptionsOn] = useState(false);
   const isPortrait = useMediaQuery("(orientation: portrait)", true);
   const isTouch = useMediaQuery("(pointer: coarse)", true);
-  // The rotate button turns sideways mode on for the orientation the screen is in
-  // when it's pressed (stored here). Physically turning the phone resets it.
-  const [sidewaysFor, setSidewaysFor] = useState<"portrait" | "landscape" | null>(null);
-  const orientation = isPortrait ? "portrait" : "landscape";
-  const [lastOrientation, setLastOrientation] = useState(orientation);
-  if (lastOrientation !== orientation) {
-    setLastOrientation(orientation);
-    setSidewaysFor(null);
-  }
-  const sidewaysToggled = sidewaysFor === orientation;
+  // The rotate button turns sideways mode on and it stays on across tabs and visits.
+  // Physically turning the phone resets it.
+  const sidewaysToggled = useSideways();
+  useEffect(() => {
+    const reset = () => sidewaysStore.set(false);
+    const orientation = window.screen?.orientation;
+    orientation?.addEventListener("change", reset);
+    window.addEventListener("orientationchange", reset);
+    return () => {
+      orientation?.removeEventListener("change", reset);
+      window.removeEventListener("orientationchange", reset);
+    };
+  }, []);
   // A phone physically held sideways always gets the landscape layout.
   const physicalLandscape = !isPortrait && isTouch;
   const landscape = sidewaysToggled || physicalLandscape;
@@ -197,10 +201,7 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
 
   const toggleMute = useCallback(() => setMuted((value) => !value), []);
   const toggleCaptions = useCallback(() => setCaptionsOn((value) => !value), []);
-  const toggleLandscape = useCallback(
-    () => setSidewaysFor((value) => (value === orientation ? null : orientation)),
-    [orientation],
-  );
+  const toggleLandscape = useCallback(() => sidewaysStore.set(!sidewaysStore.get()), []);
   const autoplayBlocked = useCallback(() => setMuted(true), []);
   const notify = useCallback((message: string) => setToast(message), []);
 

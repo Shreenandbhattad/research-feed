@@ -1,6 +1,7 @@
 import { filterToSearchParams } from "../feed/filter";
 import type { FeedFilter, FeedPage } from "../feed/types";
 import type { Profile } from "../reco/profile";
+import { EMPTY_SOCIAL, type Social } from "../reco/social";
 
 export async function fetchFeedPage(
   cursor: number,
@@ -26,6 +27,7 @@ export async function fetchRankedPage(
   filter: FeedFilter,
   day: number,
   signal?: AbortSignal,
+  social: Social = EMPTY_SOCIAL,
 ): Promise<FeedPage> {
   const response = await fetch("/api/recommend", {
     method: "POST",
@@ -35,6 +37,7 @@ export async function fetchRankedPage(
       cursor,
       limit,
       day,
+      social,
       filter: { sourceTypes: filter.sourceTypes, videoOnly: filter.videoOnly, topic: filter.topic },
     }),
     signal,

@@ -9,6 +9,7 @@ import { getCounts, listFriends, setUsername, usernameAvailable, useUnreadShares
 import { normalizeUsername, profilePath, suggestUsername, usernameProblem } from "@/lib/social/username";
 import { useToast } from "../desktop/Toast";
 import { Panel } from "../settings/Panel";
+import { FriendsPicksPanel, ShareLikesToggle } from "../social/FriendTaste";
 import { useMyCommentCount } from "../discuss/useMyCommentCount";
 import { Avatar } from "../social/Avatar";
 import { Loading } from "../Skeleton";
@@ -281,6 +282,7 @@ export function ProfileView() {
           <Stat label="Friends" value={friendCount ?? "-"} />
         </div>
         <p className="mt-3 text-[13px] text-mute">Friends follow each other, and can send each other posts.</p>
+        <ShareLikesToggle userId={account.id} />
         <div className="mt-3 flex flex-wrap gap-3">
           <Link href="/people" className="mac-btn mac-btn-default">
             Find people
@@ -291,6 +293,8 @@ export function ProfileView() {
           </Link>
         </div>
       </Panel>
+
+      <FriendsPicksPanel />
 
       <Panel title="Your library">
         <div className="grid grid-cols-3 gap-3">

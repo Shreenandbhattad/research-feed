@@ -31,6 +31,10 @@ export type RecoConfig = {
   maxTerms: number;
   maxAnchors: number;
   followBoost: number;
+  authorBoost: number;
+  socialBoost: number;
+  friendTopicShare: number;
+  topicSpread: number;
 };
 
 export const DEFAULT_CONFIG: RecoConfig = {
@@ -63,6 +67,10 @@ export const DEFAULT_CONFIG: RecoConfig = {
   maxTerms: 300,
   maxAnchors: 15,
   followBoost: 0.45,
+  authorBoost: 0.25,
+  socialBoost: 0.3,
+  friendTopicShare: 0.3,
+  topicSpread: 0.5,
 };
 
 export const DAY_MS = 86_400_000;

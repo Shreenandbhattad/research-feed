@@ -8,6 +8,7 @@ import { getConfig, type AppConfig } from "../config";
 import { loadOpenAlexBuckets } from "../openalex/source";
 import { SANDBOX_ITEMS } from "../sandbox/items";
 import { buildIndex, type Index } from "../reco/index-build";
+import type { Social } from "../reco/social";
 import type { Profile } from "../reco/profile";
 import { recommend } from "../reco/recommend";
 import { applyFeedFilter, sourceTypesIn } from "./filter";
@@ -205,6 +206,7 @@ export async function getRankedPage(
   filter: FeedFilter,
   seed: number,
   now: number,
+  social?: Social,
 ): Promise<FeedPage> {
   if (filter.generatedOnly) return sandboxPage(filter, cursor, limit);
   const catalog = await getCatalog();
@@ -215,6 +217,7 @@ export async function getRankedPage(
     seed,
     count: Math.min(window, allowed.size),
     allow: (doc) => allowed.has(doc.item.id),
+    social,
   });
   const start = Math.max(0, cursor);
   const end = start + limit;

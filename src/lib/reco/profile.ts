@@ -9,6 +9,7 @@ export type Profile = {
   t: number;
   terms: Record<string, number>;
   topics: Record<string, number>;
+  authors: Record<string, number>;
   follows: string[];
   muted: string[];
   hidden: string[];
@@ -21,11 +22,13 @@ export type Subject = { id: string; title: string; summary: string; topics: stri
 
 export type SignalEvent = { type: SignalType; topic?: string; author?: string };
 
-export const EMPTY_PROFILE: Profile = { v: 1, t: 0, terms: {}, topics: {}, follows: [], muted: [], hidden: [], anchors: [], mass: 0, seeds: 0 };
+export const EMPTY_PROFILE: Profile = { v: 1, t: 0, terms: {}, topics: {}, authors: {}, follows: [], muted: [], hidden: [], anchors: [], mass: 0, seeds: 0 };
 
 const MAX_HIDDEN = 500;
 const MAX_FOLLOWS = 100;
 const MAX_MUTED = 50;
+const MAX_AUTHORS = 80;
+const AUTHORS_PER_PAPER = 6;
 
 function decay(profile: Profile, now: number, halfLifeDays: number): Profile {
   if (profile.t === 0 || now <= profile.t) return profile;
@@ -38,7 +41,7 @@ function decay(profile: Profile, now: number, halfLifeDays: number): Profile {
     }
     return out;
   };
-  return { ...profile, terms: scale(profile.terms), topics: scale(profile.topics), mass: profile.mass * factor };
+  return { ...profile, terms: scale(profile.terms), topics: scale(profile.topics), authors: scale(profile.authors), mass: profile.mass * factor };
 }
 
 function prune(terms: Record<string, number>, limit: number): Record<string, number> {
@@ -89,6 +92,12 @@ export function applyEvent(
     topics[topic] = (topics[topic] ?? 0) + weight * (index === 0 ? 0.7 : 0.5);
   });
 
+  const authors = { ...next.authors };
+  subject.authors.slice(0, AUTHORS_PER_PAPER).forEach((name, index) => {
+    const key = name.toLowerCase();
+    authors[key] = (authors[key] ?? 0) + weight * (index === 0 ? 0.6 : 0.4);
+  });
+
   let anchors = next.anchors;
   if (weight >= 2) {
     const entry: Anchor = {
@@ -102,7 +111,15 @@ export function applyEvent(
   }
   const mass = Math.max(0, next.mass + Math.max(0, weight));
   const seeds = next.seeds + (event.type === "seed" ? 1 : 0);
-  return { ...next, terms: prune(terms, config.maxTerms), topics: prune(topics, 60), anchors, mass, seeds };
+  return {
+    ...next,
+    terms: prune(terms, config.maxTerms),
+    topics: prune(topics, 60),
+    authors: prune(authors, MAX_AUTHORS),
+    anchors,
+    mass,
+    seeds,
+  };
 }
 
 export function confidence(profile: Profile, config: RecoConfig = DEFAULT_CONFIG): number {
@@ -131,6 +148,7 @@ const profileSchema = z.object({
   t: finite.min(0),
   terms: z.record(z.string().max(40), finite).default({}),
   topics: z.record(z.string().max(120), finite).default({}),
+  authors: z.record(z.string().max(120), finite).default({}),
   follows: z.array(z.string().max(120)).max(MAX_FOLLOWS).default([]),
   muted: z.array(z.string().max(120)).max(MAX_MUTED).default([]),
   hidden: z.array(z.string().max(200)).max(MAX_HIDDEN).default([]),
@@ -154,7 +172,12 @@ export function parseProfile(input: unknown): Profile {
   const parsed = profileSchema.safeParse(input);
   if (!parsed.success) return EMPTY_PROFILE;
   const value = parsed.data;
-  return { ...value, terms: prune(value.terms, DEFAULT_CONFIG.maxTerms), topics: prune(value.topics, 60) };
+  return {
+    ...value,
+    terms: prune(value.terms, DEFAULT_CONFIG.maxTerms),
+    topics: prune(value.topics, 60),
+    authors: prune(value.authors, MAX_AUTHORS),
+  };
 }
 
 export function parseProfileJson(raw: string | null): Profile {
@@ -168,4 +191,12 @@ export function parseProfileJson(raw: string | null): Profile {
 
 export function isSignal(value: unknown): value is SignalType {
   return typeof value === "string" && (SIGNALS as readonly string[]).includes(value);
+}
+
+export function topAuthors(profile: Profile, count = 8): { author: string; weight: number }[] {
+  return Object.entries(profile.authors)
+    .filter(([, weight]) => weight > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, count)
+    .map(([author, weight]) => ({ author, weight }));
 }

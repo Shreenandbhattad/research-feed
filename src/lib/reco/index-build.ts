@@ -18,6 +18,9 @@ export type Index = {
   idf: Map<string, number>;
   maxIdf: number;
   cohortScale: Map<string, number>;
+  coauthors: Map<string, Map<string, number>>;
+  topicLinks: Map<string, Map<string, number>>;
+  names: Map<string, string>;
 };
 
 function metricOf(item: FeedItem): number | null {
@@ -33,6 +36,43 @@ function percentile(values: number[], fraction: number): number {
   if (values.length === 0) return 1;
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.min(sorted.length - 1, Math.floor(fraction * sorted.length))] ?? 1;
+}
+
+const NETWORK_AUTHORS = 12;
+
+function link(graph: Map<string, Map<string, number>>, a: string, b: string, amount: number) {
+  const row = graph.get(a) ?? new Map<string, number>();
+  row.set(b, (row.get(b) ?? 0) + amount);
+  graph.set(a, row);
+}
+
+export function coauthorGraph(docs: Pick<Doc, "authors">[]): Map<string, Map<string, number>> {
+  const graph = new Map<string, Map<string, number>>();
+  for (const doc of docs) {
+    const people = [...new Set(doc.authors)].slice(0, NETWORK_AUTHORS);
+    for (const a of people) for (const b of people) if (a !== b) link(graph, a, b, 1);
+  }
+  return graph;
+}
+
+export function topicGraph(docs: Pick<Doc, "topics">[]): Map<string, Map<string, number>> {
+  const counts = new Map<string, number>();
+  const pairs = new Map<string, Map<string, number>>();
+  for (const doc of docs) {
+    const topics = [...new Set(doc.topics)];
+    for (const topic of topics) counts.set(topic, (counts.get(topic) ?? 0) + 1);
+    for (const a of topics) for (const b of topics) if (a !== b) link(pairs, a, b, 1);
+  }
+  const graph = new Map<string, Map<string, number>>();
+  for (const [a, row] of pairs) {
+    const scaled = new Map<string, number>();
+    for (const [b, together] of row) {
+      const strength = together / Math.sqrt((counts.get(a) ?? 1) * (counts.get(b) ?? 1));
+      if (together >= 2 && strength >= 0.15) scaled.set(b, Math.min(1, strength));
+    }
+    if (scaled.size > 0) graph.set(a, scaled);
+  }
+  return graph;
 }
 
 export function buildIndex(items: FeedItem[]): Index {
@@ -74,5 +114,14 @@ export function buildIndex(items: FeedItem[]): Index {
   const cohortScale = new Map<string, number>();
   for (const [cohort, values] of byCohort) cohortScale.set(cohort, Math.max(0.5, percentile(values, 0.9)));
 
-  return { docs, byId: new Map(docs.map((doc) => [doc.item.id, doc])), idf, maxIdf, cohortScale };
+  return {
+    docs,
+    byId: new Map(docs.map((doc) => [doc.item.id, doc])),
+    idf,
+    maxIdf,
+    cohortScale,
+    coauthors: coauthorGraph(docs),
+    topicLinks: topicGraph(docs),
+    names: new Map(items.flatMap((item) => item.authors.map((author) => [author.name.toLowerCase(), author.name] as const))),
+  };
 }

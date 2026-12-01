@@ -52,6 +52,13 @@ export const taste = {
   unfollowAuthor(name: string) {
     tasteStore.update((profile) => ({ ...profile, follows: profile.follows.filter((entry) => entry !== name.toLowerCase()) }));
   },
+  forgetAuthor(name: string) {
+    tasteStore.update((profile) => {
+      const authors = { ...profile.authors };
+      delete authors[name.toLowerCase()];
+      return { ...profile, authors };
+    });
+  },
   reset() {
     tasteStore.set(EMPTY_PROFILE);
   },

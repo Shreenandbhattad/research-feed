@@ -2,7 +2,9 @@
 
 import { topicLabel } from "@/lib/feed/topics";
 import { taste, useTaste } from "@/lib/client/taste";
-import { confidence, topInterests, topTerms } from "@/lib/reco/profile";
+import Link from "next/link";
+import { authorPath } from "@/lib/authors/path";
+import { confidence, topAuthors, topInterests, topTerms } from "@/lib/reco/profile";
 import { useToast } from "../desktop/Toast";
 import { CloseIcon } from "../icons";
 
@@ -35,6 +37,7 @@ export function TastePanel() {
   const notify = useToast();
   const interests = topInterests(profile, 8);
   const words = topTerms(profile, 12);
+  const readers = topAuthors(profile, 8).filter((entry) => !profile.follows.includes(entry.author));
   const sure = Math.round(confidence(profile) * 100);
   const empty = interests.length === 0 && profile.follows.length === 0 && profile.muted.length === 0;
 
@@ -73,6 +76,24 @@ export function TastePanel() {
             <div>
               <p className="mb-1.5 font-pixel text-[14px] font-bold">Words shaping your feed</p>
               <p className="text-mute">{words.join(", ")}</p>
+            </div>
+          )}
+          {readers.length > 0 && (
+            <div>
+              <p className="mb-1.5 font-pixel text-[14px] font-bold">Authors you keep reading</p>
+              <ul className="flex flex-wrap gap-1.5">
+                {readers.map(({ author }) => (
+                  <li key={author} className="mac-chip flex items-center gap-1">
+                    <Link href={authorPath(titleCase(author))} className="hover:underline">
+                      {titleCase(author)}
+                    </Link>
+                    <button type="button" onClick={() => taste.forgetAuthor(author)} aria-label={`Forget ${titleCase(author)}`}>
+                      <CloseIcon size={12} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 text-mute">Their papers, and papers by people they write with, rank higher.</p>
             </div>
           )}
           {profile.muted.length > 0 && (

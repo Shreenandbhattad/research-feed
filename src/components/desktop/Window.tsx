@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useWindowZoom, windowZoomStore } from "@/lib/client/view-prefs";
 
 type Props = {
   title: string;
@@ -10,7 +10,7 @@ type Props = {
 };
 
 export function Window({ title, closeHref, children }: Props) {
-  const [zoomed, setZoomed] = useState(false);
+  const zoomed = useWindowZoom();
 
   return (
     <section
@@ -29,7 +29,7 @@ export function Window({ title, closeHref, children }: Props) {
           className="mac-box mac-box-zoom ml-auto max-sm:hidden"
           aria-label={zoomed ? "Restore window size" : "Zoom window"}
           aria-pressed={zoomed}
-          onClick={() => setZoomed((value) => !value)}
+          onClick={() => windowZoomStore.set(!zoomed)}
         />
       </div>
       <div className="mac-body">{children}</div>

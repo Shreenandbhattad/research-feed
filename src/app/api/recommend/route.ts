@@ -4,6 +4,7 @@ import { getRankedPage } from "@/lib/feed/catalog";
 import { SOURCE_TYPES } from "@/lib/feed/types";
 import { DAY_MS } from "@/lib/reco/config";
 import { parseProfile } from "@/lib/reco/profile";
+import { socialSchema } from "@/lib/reco/social";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ const bodySchema = z.object({
   cursor: z.number().int().min(0).max(300).default(0),
   limit: z.number().int().min(1).max(20).default(6),
   day: z.number().int(),
+  social: socialSchema,
   filter: z
     .object({
       sourceTypes: z.array(z.enum(SOURCE_TYPES)).max(SOURCE_TYPES.length).default([]),
@@ -45,6 +47,7 @@ export async function POST(request: NextRequest) {
       { ...filter, generatedOnly: false },
       day,
       day * DAY_MS,
+      parsed.data.social,
     );
     return NextResponse.json(page, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {

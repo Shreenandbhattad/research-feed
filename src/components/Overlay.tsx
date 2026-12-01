@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { authorPath } from "@/lib/authors/path";
 import { formatCount } from "@/lib/format";
 import { SOURCE_TYPE_LABELS, type FeedItem } from "@/lib/feed/types";
 import { ExpandableText } from "./ExpandableText";
@@ -67,24 +69,13 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand }: 
         <ul className="flex flex-wrap gap-1.5" aria-label="Authors">
           {authors.map((author, index) => (
             <li key={`${author.name}-${index}`}>
-              {author.profileUrl ? (
-                <a
-                  href={author.profileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={author.affiliation ?? undefined}
-                  className="block border border-black bg-white px-1.5 text-[12px] font-semibold text-black shadow-[1px_1px_0_#000] hover:bg-mac-yellow"
-                >
-                  @{author.name}
-                </a>
-              ) : (
-                <span
-                  title={author.affiliation ?? undefined}
-                  className="block border border-black bg-plat px-1.5 text-[12px] text-black shadow-[1px_1px_0_#000]"
-                >
-                  {author.name}
-                </span>
-              )}
+              <Link
+                href={authorPath(author.name)}
+                title={author.affiliation ?? undefined}
+                className="block border border-black bg-white px-1.5 text-[12px] font-semibold text-black shadow-[1px_1px_0_#000] hover:bg-mac-yellow"
+              >
+                {author.name}
+              </Link>
             </li>
           ))}
           {hiddenAuthors > 0 && (

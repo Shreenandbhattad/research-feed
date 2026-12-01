@@ -25,6 +25,7 @@ type Props = {
   /** Called when the browser refuses to autoplay with sound. */
   onAutoplayBlocked: () => void;
   onWatched?: (seconds: number, fraction: number) => void;
+  showSpeed?: boolean;
 };
 
 /** How long a press must last before it counts as a hold (2x speed) rather than a tap. */
@@ -88,6 +89,7 @@ export function VideoStage({
   onToggleLandscape,
   onAutoplayBlocked,
   onWatched,
+  showSpeed = true,
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -464,7 +466,7 @@ export function VideoStage({
         </div>
       )}
 
-      {active && !failed && (
+      {active && !failed && showSpeed && (
         <div className="pointer-events-none absolute top-[72px] right-3 z-30">
           <SpeedControl />
         </div>

@@ -16,6 +16,7 @@ import {
 } from "@/lib/client/social";
 import { useToast } from "../desktop/Toast";
 import { Panel } from "../settings/Panel";
+import { FriendTastePanel } from "./FriendTaste";
 import { Avatar } from "./Avatar";
 import { FollowButton } from "./FollowButton";
 import { PeopleList } from "./PersonRow";
@@ -162,6 +163,8 @@ export function PublicProfileView({ username, tab: initialTab }: { username: str
           </button>
         </div>
       </Panel>
+
+      {friends && !isMe && <FriendTastePanel friendId={profile.id} />}
 
       <Panel title="People">
         <div role="tablist" className="grid grid-cols-2 gap-3">
