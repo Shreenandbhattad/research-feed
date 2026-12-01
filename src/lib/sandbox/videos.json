@@ -1,5 +1,42 @@
 [
   {
+    "slug": "chinchilla",
+    "title": "Training Compute-Optimal Large Language Models",
+    "summary": "For a fixed compute budget, model size and training data should grow in equal proportion. A 70 billion parameter model trained on 1.4 trillion tokens beat a model four times its size.",
+    "authors": [
+      "Jordan Hoffmann",
+      "Sebastian Borgeaud",
+      "Arthur Mensch",
+      "Laurent Sifre",
+      "Oriol Vinyals"
+    ],
+    "publisher": "NeurIPS 2022",
+    "publishedAt": "2022-03-29",
+    "canonicalUrl": "https://arxiv.org/abs/2203.15556",
+    "sourceStatus": "peer-reviewed",
+    "topics": [
+      "Computer Science",
+      "cs.CL"
+    ]
+  },
+  {
+    "slug": "lottery-ticket",
+    "title": "The Lottery Ticket Hypothesis: Finding Sparse, Trainable Neural Networks",
+    "summary": "Big neural networks contain small subnetworks that, reset to their original starting weights, train on their own to match the full network. The lucky initialization, not just the shape, is what makes them work.",
+    "authors": [
+      "Jonathan Frankle",
+      "Michael Carbin"
+    ],
+    "publisher": "ICLR 2019",
+    "publishedAt": "2018-03-09",
+    "canonicalUrl": "https://arxiv.org/abs/1803.03635",
+    "sourceStatus": "peer-reviewed",
+    "topics": [
+      "Computer Science",
+      "cs.LG"
+    ]
+  },
+  {
     "slug": "owid-child-mortality",
     "title": "Mortality in the past: every second child died",
     "summary": "For most of history, about half of all children died, in every society studied. Today the global rate is around 4%, and the best-off countries show what is possible.",

@@ -7,6 +7,17 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.12.0",
+    date: "2026-12-01",
+    title: "Explainers that show how it works",
+    highlights: [
+      "New explainers on the Lottery Ticket Hypothesis and on how big language models should be trained.",
+      "Networks that train and get pruned, a race, a balance, live charts: the ideas move instead of the text.",
+      "A cleaner, more formal look in navy, black and white.",
+      "Every number on screen is checked against the paper before a video is made.",
+    ],
+  },
+  {
     version: "0.11.0",
     date: "2026-12-01",
     title: "A feed that learns what you read",

@@ -1,0 +1,106 @@
+WEBVTT
+
+00:00.100 --> 00:01.810
+You have a fixed amount of computing
+
+00:01.810 --> 00:04.100
+power to train a language model.
+
+00:04.100 --> 00:05.180
+Do you spend it on a bigger
+
+00:05.180 --> 00:07.470
+model, or on more training data?
+
+00:07.470 --> 00:09.640
+Most labs chose size, and trained
+
+00:09.640 --> 00:12.310
+on about 300,000,000,000 tokens.
+
+00:13.500 --> 00:16.550
+The budget is fixed, and it is roughly how big
+
+00:16.550 --> 00:19.700
+the model is, times how much text it reads.
+
+00:19.700 --> 00:22.620
+Spend more on one, and you get less of the other.
+
+00:22.620 --> 00:24.900
+So what is the best split?
+
+00:25.833 --> 00:28.943
+The team trained over 400 models, from
+
+00:28.943 --> 00:32.243
+70,000,000 to 16,000,000,000 parameters.
+
+00:32.243 --> 00:34.323
+For each compute budget they found the
+
+00:34.323 --> 00:37.123
+size and data mix with the lowest error.
+
+00:37.123 --> 00:40.253
+Then they fit a rule that works for any budget.
+
+00:41.367 --> 00:43.017
+The rule is simple.
+
+00:43.017 --> 00:44.897
+Every time you double the model,
+
+00:44.897 --> 00:46.847
+double the training data too.
+
+00:46.847 --> 00:48.387
+Keep the scale level.
+
+00:48.387 --> 00:50.987
+By this rule, most large models of the
+
+00:50.987 --> 00:53.537
+time were too big and undertrained.
+
+00:54.900 --> 00:57.910
+To test it, they used the same compute as their
+
+00:57.910 --> 01:01.940
+own model Gopher, with 280,000,000,000 parameters.
+
+01:01.940 --> 01:05.010
+Chinchilla had just 70,000,000,000, but read
+
+01:05.010 --> 01:09.180
+four times more data, 1.4 trillion tokens.
+
+01:10.367 --> 01:12.477
+On a broad exam benchmark, the
+
+01:12.477 --> 01:16.477
+smaller model scored 67.6%.
+
+01:16.477 --> 01:20.447
+That beat what experts had forecast for 2023, and it
+
+01:20.447 --> 01:24.647
+was 7.6 points above Gopher, at a quarter of the size.
+
+01:25.767 --> 01:26.917
+The takeaway.
+
+01:26.917 --> 01:29.247
+Grow size and data together.
+
+01:29.247 --> 01:31.927
+A smaller model, fed more text, can beat a
+
+01:31.927 --> 01:35.297
+giant, and it is cheaper to run afterwards.
+
+01:35.297 --> 01:38.377
+One caution, more data raises the risk
+
+01:38.377 --> 01:40.967
+that test questions leak into training.
