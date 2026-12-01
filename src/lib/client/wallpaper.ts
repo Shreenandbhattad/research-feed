@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useSyncExternalStore, type CSSProperties } from "react";
 import { createLocalStore, useLocalStore } from "./local-store";
 
 export type Wallpaper = {
@@ -65,25 +65,77 @@ export const WALLPAPERS: Wallpaper[] = [
     style: { backgroundColor: "#ff5fa2", backgroundImage: checker("#ff7ab3", "#ff5fa2"), backgroundSize: "4px 4px" },
   },
   {
-    name: "Stone",
-    swatch: "#b4b4b4",
-    style: { backgroundColor: "#b4b4b4", backgroundImage: checker("#b9b9b9", "#a3a3a3"), backgroundSize: "4px 4px" },
+    name: "Blueprint",
+    swatch: "#1f4e8c",
+    style: {
+      backgroundColor: "#1f4e8c",
+      backgroundImage:
+        "linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(160deg,#2a63a8,#173d70)",
+      backgroundSize: "120px 120px,120px 120px,24px 24px,24px 24px,100% 100%",
+    },
+  },
+  {
+    name: "Graph Paper",
+    swatch: "#f3efe4",
+    style: {
+      backgroundColor: "#f3efe4",
+      backgroundImage:
+        "linear-gradient(rgba(64,110,160,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(64,110,160,.28) 1px,transparent 1px),linear-gradient(rgba(64,110,160,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(64,110,160,.12) 1px,transparent 1px)",
+      backgroundSize: "100px 100px,100px 100px,20px 20px,20px 20px",
+    },
+  },
+  {
+    name: "Dusk",
+    swatch: "#7a5cc8",
+    style: {
+      backgroundColor: "#2b2350",
+      backgroundImage:
+        "radial-gradient(circle at 72% 30%,rgba(255,214,150,.55) 0 5%,rgba(255,214,150,.12) 5% 22%,transparent 22.5%),linear-gradient(180deg,#2b2350 0%,#7a5cc8 55%,#f29e8e 100%)",
+    },
   },
 ];
 
+export const SHUFFLE = -1;
+export const SHUFFLE_MINUTES = 10;
+const SHUFFLE_MS = SHUFFLE_MINUTES * 60_000;
+
 const parseIndex = (raw: string | null) => {
   const index = Number(raw);
+  if (index === SHUFFLE) return SHUFFLE;
   return Number.isInteger(index) && index >= 0 && index < WALLPAPERS.length ? index : 0;
 };
 
 const store = createLocalStore<number>("rf-wallpaper", 0, parseIndex, String);
 
+function slot(): number {
+  return Math.floor(Date.now() / SHUFFLE_MS);
+}
+
+function subscribeSlot(onChange: () => void) {
+  let timer: ReturnType<typeof setTimeout>;
+  const schedule = () => {
+    timer = setTimeout(() => {
+      onChange();
+      schedule();
+    }, SHUFFLE_MS - (Date.now() % SHUFFLE_MS) + 50);
+  };
+  schedule();
+  return () => clearTimeout(timer);
+}
+
+export function shuffled(at: number): number {
+  return ((at * 7) % WALLPAPERS.length + WALLPAPERS.length) % WALLPAPERS.length;
+}
+
 export function useWallpaper(): { index: number; wallpaper: Wallpaper } {
   const index = useLocalStore(store);
-  return { index, wallpaper: WALLPAPERS[index] ?? WALLPAPERS[0]! };
+  const current = useSyncExternalStore(subscribeSlot, slot, () => 0);
+  const shown = index === SHUFFLE ? shuffled(current) : index;
+  return { index, wallpaper: WALLPAPERS[shown] ?? WALLPAPERS[0]! };
 }
 
 export const wallpaperActions = {
   set: (index: number) => store.set(parseIndex(String(index))),
-  next: () => store.update((index) => (index + 1) % WALLPAPERS.length),
+  shuffle: () => store.set(SHUFFLE),
+  next: () => store.update((index) => (index === SHUFFLE ? 0 : (index + 1) % WALLPAPERS.length)),
 };

@@ -15,6 +15,8 @@ export const RELEASES: Release[] = [
       "Your reel appears in Studio when it is ready, with captions, usually within 20 minutes.",
       "Your saved reels sit right below, in one place.",
       "Up to 3 reels a day. Uploaded PDFs are deleted once the reel is made.",
+      "Saved and liked posts now live in Settings, so the dock has room for Studio.",
+      "New desktop pictures: Blueprint, Graph Paper and Dusk, plus Shuffle, which changes the picture every 10 minutes.",
     ],
   },
   {

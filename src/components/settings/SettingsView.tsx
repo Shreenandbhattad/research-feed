@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useAuth } from "@/lib/client/auth";
 import { useMyCommentCount } from "../discuss/useMyCommentCount";
 import { libraryActions, useLibrary } from "@/lib/client/library";
-import { useWallpaper, wallpaperActions, WALLPAPERS } from "@/lib/client/wallpaper";
+import { SHUFFLE, SHUFFLE_MINUTES, useWallpaper, wallpaperActions, WALLPAPERS } from "@/lib/client/wallpaper";
 import { useToast } from "../desktop/Toast";
 import { ChevronIcon } from "../icons";
 import { Panel } from "./Panel";
@@ -83,6 +83,9 @@ export function SettingsView() {
               : "Your library is stored in this browser. Sign in to keep it on every device."}
         </p>
         <div className="mt-3 flex flex-wrap gap-3">
+          <Link href="/saved" className="mac-btn mac-btn-default">
+            Open saved and liked
+          </Link>
           <button
             type="button"
             className="mac-btn"
@@ -186,7 +189,30 @@ export function SettingsView() {
               </button>
             </li>
           ))}
+          <li>
+            <button
+              type="button"
+              onClick={() => wallpaperActions.shuffle()}
+              aria-pressed={index === SHUFFLE}
+              className="flex w-full flex-col items-center gap-1.5"
+              title={`A new desktop picture every ${SHUFFLE_MINUTES} minutes`}
+            >
+              <span
+                className={`grid aspect-[4/3] w-full grid-cols-2 grid-rows-2 border-2 border-black ${
+                  index === SHUFFLE ? "shadow-[3px_3px_0_#000] outline-2 outline-offset-2 outline-black" : ""
+                }`}
+              >
+                {WALLPAPERS.slice(0, 4).map((wallpaper) => (
+                  <span key={wallpaper.name} className="block" style={wallpaper.style} />
+                ))}
+              </span>
+              <span className={`px-1 font-pixel text-[13px] font-semibold ${index === SHUFFLE ? "bg-black text-white" : ""}`}>
+                Shuffle
+              </span>
+            </button>
+          </li>
         </ul>
+        <p className="mt-3 text-[12px] text-mute">Shuffle shows a new desktop picture every {SHUFFLE_MINUTES} minutes.</p>
       </Panel>
     </div>
   );
