@@ -15,104 +15,104 @@ Because when you try, it learns worse.
 00:11.630 --> 00:13.840
 This paper asks why.
 
-00:14.867 --> 00:16.687
+00:14.700 --> 00:16.520
 Their answer is a lottery.
 
-00:16.687 --> 00:19.907
+00:16.520 --> 00:19.740
 Hidden inside every big random network is a small
 
-00:19.907 --> 00:24.267
+00:19.740 --> 00:24.100
 subnetwork that, trained alone, can match the full network.
 
-00:24.267 --> 00:25.887
+00:24.100 --> 00:25.720
 It won the lottery at the very
 
-00:25.887 --> 00:28.517
+00:25.720 --> 00:28.350
 start, with lucky initial weights.
 
-00:29.567 --> 00:32.697
+00:29.233 --> 00:32.363
 To find the winner, first train the network.
 
-00:32.697 --> 00:34.637
+00:32.363 --> 00:34.303
 Cut the smallest weights.
 
-00:34.637 --> 00:36.297
+00:34.303 --> 00:35.963
 Then rewind the survivors to
 
-00:36.297 --> 00:38.487
+00:35.963 --> 00:38.153
 their original starting values.
 
-00:38.487 --> 00:42.267
+00:38.153 --> 00:41.933
 Repeat, removing 20% each round,
 
-00:42.267 --> 00:45.007
+00:41.933 --> 00:44.673
 until only a small ticket is left.
 
-00:46.133 --> 00:47.753
+00:45.633 --> 00:47.253
 Here is that in motion.
 
-00:47.753 --> 00:49.833
+00:47.253 --> 00:49.333
 The full network learns.
 
-00:49.833 --> 00:52.493
+00:49.333 --> 00:51.993
 The weakest connections are cut away.
 
-00:52.493 --> 00:55.673
+00:51.993 --> 00:55.173
 The rest snap back to exactly how they started.
 
-00:55.673 --> 00:57.493
+00:55.173 --> 00:56.993
 That sparse skeleton is the winning
 
-00:57.493 --> 01:00.173
+00:56.993 --> 00:59.673
 ticket, and it trains on its own.
 
-01:01.700 --> 01:06.750
+01:01.033 --> 01:06.083
 On a small image network, tickets with just 21.1% of the
 
-01:06.750 --> 01:11.160
+01:06.083 --> 01:10.493
 weights finished learning 38% sooner than the original.
 
-01:11.160 --> 01:16.160
+01:10.493 --> 01:15.493
 Prune too far, to 3.6%, and the advantage disappears.
 
-01:17.567 --> 01:20.227
+01:16.733 --> 01:19.393
 Is it the shape, or the starting weights?
 
-01:20.227 --> 01:22.377
+01:19.393 --> 01:21.543
 Keep the exact same shape, give it
 
-01:22.377 --> 01:24.807
+01:21.543 --> 01:23.973
 new random weights, and race them.
 
-01:24.807 --> 01:28.517
+01:23.973 --> 01:27.683
 The true ticket gets there 2.51 times faster.
 
-01:28.517 --> 01:30.817
+01:27.683 --> 01:29.983
 Luck at the start is the secret.
 
-01:31.967 --> 01:35.247
+01:30.967 --> 01:34.247
 The pattern held on bigger convolutional networks.
 
-01:35.247 --> 01:37.677
+01:34.247 --> 01:36.677
 Winning tickets learned up to three and a
 
-01:37.677 --> 01:40.887
+01:36.677 --> 01:39.887
 half times faster, and test accuracy rose
 
-01:40.887 --> 01:43.577
+01:39.887 --> 01:42.577
 by more than three percentage points.
 
-01:44.700 --> 01:45.850
+01:43.533 --> 01:44.683
 The takeaway.
 
-01:45.850 --> 01:48.330
+01:44.683 --> 01:47.163
 Big networks hide small winners.
 
-01:48.330 --> 01:51.190
+01:47.163 --> 01:50.023
 Their lucky starting weights are what make them work.
 
-01:51.190 --> 01:54.610
+01:50.023 --> 01:53.443
 But finding one takes 15 or more training runs,
 
-01:54.610 --> 01:57.540
+01:53.443 --> 01:56.373
 and it was tested on small image datasets.

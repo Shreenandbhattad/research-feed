@@ -1,6 +1,6 @@
 {
   "name": "research-feed",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "private": true,
   "description": "A personalised, source-linked feed for research papers, articles and ongoing stories.",
   "license": "MIT",

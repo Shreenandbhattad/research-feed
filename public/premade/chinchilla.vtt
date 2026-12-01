@@ -18,89 +18,89 @@ Most labs chose size, and trained
 00:09.640 --> 00:12.310
 on about 300,000,000,000 tokens.
 
-00:13.500 --> 00:16.550
+00:13.333 --> 00:16.383
 The budget is fixed, and it is roughly how big
 
-00:16.550 --> 00:19.700
+00:16.383 --> 00:19.533
 the model is, times how much text it reads.
 
-00:19.700 --> 00:22.620
+00:19.533 --> 00:22.453
 Spend more on one, and you get less of the other.
 
-00:22.620 --> 00:24.900
+00:22.453 --> 00:24.733
 So what is the best split?
 
-00:25.833 --> 00:28.943
+00:25.499 --> 00:28.609
 The team trained over 400 models, from
 
-00:28.943 --> 00:32.243
+00:28.609 --> 00:31.909
 70,000,000 to 16,000,000,000 parameters.
 
-00:32.243 --> 00:34.323
+00:31.909 --> 00:33.989
 For each compute budget they found the
 
-00:34.323 --> 00:37.123
+00:33.989 --> 00:36.789
 size and data mix with the lowest error.
 
-00:37.123 --> 00:40.253
+00:36.789 --> 00:39.919
 Then they fit a rule that works for any budget.
 
-00:41.367 --> 00:43.017
+00:40.866 --> 00:42.516
 The rule is simple.
 
-00:43.017 --> 00:44.897
+00:42.516 --> 00:44.396
 Every time you double the model,
 
-00:44.897 --> 00:46.847
+00:44.396 --> 00:46.346
 double the training data too.
 
-00:46.847 --> 00:48.387
+00:46.346 --> 00:47.886
 Keep the scale level.
 
-00:48.387 --> 00:50.987
+00:47.886 --> 00:50.486
 By this rule, most large models of the
 
-00:50.987 --> 00:53.537
+00:50.486 --> 00:53.036
 time were too big and undertrained.
 
-00:54.900 --> 00:57.910
+00:54.233 --> 00:57.243
 To test it, they used the same compute as their
 
-00:57.910 --> 01:01.940
+00:57.243 --> 01:01.273
 own model Gopher, with 280,000,000,000 parameters.
 
-01:01.940 --> 01:05.010
+01:01.273 --> 01:04.343
 Chinchilla had just 70,000,000,000, but read
 
-01:05.010 --> 01:09.180
+01:04.343 --> 01:08.513
 four times more data, 1.4 trillion tokens.
 
-01:10.367 --> 01:12.477
+01:09.533 --> 01:11.643
 On a broad exam benchmark, the
 
-01:12.477 --> 01:16.477
+01:11.643 --> 01:15.643
 smaller model scored 67.6%.
 
-01:16.477 --> 01:20.447
+01:15.643 --> 01:19.613
 That beat what experts had forecast for 2023, and it
 
-01:20.447 --> 01:24.647
+01:19.613 --> 01:23.813
 was 7.6 points above Gopher, at a quarter of the size.
 
-01:25.767 --> 01:26.917
+01:24.766 --> 01:25.916
 The takeaway.
 
-01:26.917 --> 01:29.247
+01:25.916 --> 01:28.246
 Grow size and data together.
 
-01:29.247 --> 01:31.927
+01:28.246 --> 01:30.926
 A smaller model, fed more text, can beat a
 
-01:31.927 --> 01:35.297
+01:30.926 --> 01:34.296
 giant, and it is cheaper to run afterwards.
 
-01:35.297 --> 01:38.377
+01:34.296 --> 01:37.376
 One caution, more data raises the risk
 
-01:38.377 --> 01:40.967
+01:37.376 --> 01:39.966
 that test questions leak into training.

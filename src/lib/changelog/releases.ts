@@ -7,6 +7,17 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.12.1",
+    date: "2026-12-02",
+    title: "Explainers that feel like a film",
+    highlights: [
+      "Each chapter opens on its own title card that wipes away into the scene.",
+      "A slow camera push, a soft sound on every reveal, and quiet music that drops under the voice.",
+      "Every explainer ends on a card naming the paper, its authors and where it was published.",
+      "A classic academic palette: navy, white and black.",
+    ],
+  },
+  {
     version: "0.12.0",
     date: "2026-12-01",
     title: "Explainers that show how it works",
