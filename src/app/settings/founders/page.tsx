@@ -18,7 +18,7 @@ export default function FoundersPage() {
           <span aria-hidden="true" className="mac-rainbow-h absolute inset-x-0 top-0 h-3 border-b-2 border-black" />
           <span aria-hidden="true" className="mac-scanlines absolute inset-0" />
           <h2 className="relative font-pixel text-[34px] leading-none font-bold [text-shadow:3px_3px_0_#000]">Founders</h2>
-          <p className="relative mt-2 text-[14px] [text-shadow:1px_1px_0_#000]">The people building Citeory.</p>
+          <p className="relative mt-2 text-[14px] [text-shadow:1px_1px_0_#000]">The people building Citetheory.</p>
         </section>
 
         <ul className="flex flex-col gap-4">

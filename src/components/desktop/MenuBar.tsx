@@ -45,7 +45,7 @@ export function MenuBar() {
 
   const menus: Record<MenuKey, MenuEntry[]> = {
     app: [
-      { label: "About Citeory", run: go("/settings") },
+      { label: "About Citetheory", run: go("/settings") },
       { label: "Founders", run: go("/settings/founders") },
       "separator",
       { label: "Next desktop picture", run: wallpaperActions.next },
@@ -101,8 +101,8 @@ export function MenuBar() {
       ref={barRef}
       className="fixed inset-x-0 top-0 z-50 flex h-[26px] items-stretch border-b-2 border-black bg-white px-1 font-pixel text-[15px] font-semibold shadow-[0_2px_0_rgb(0_0_0/0.25)]"
     >
-      {button("app", <i className="mac-rainbow-v block h-[15px] w-[17px] border-[1.5px] border-black" />, "Citeory menu")}
-      <span className="flex items-center px-2 font-bold">Citeory</span>
+      {button("app", <i className="mac-rainbow-v block h-[15px] w-[17px] border-[1.5px] border-black" />, "Citetheory menu")}
+      <span className="flex items-center px-2 font-bold">Citetheory</span>
       {button("view", "View", "View menu", "max-sm:hidden")}
       <span className="flex-1" />
       <span className="flex items-center px-3 tabular-nums">{clock}</span>

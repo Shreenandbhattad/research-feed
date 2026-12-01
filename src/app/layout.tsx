@@ -8,10 +8,10 @@ const ui = Inter({ subsets: ["latin"], variable: "--font-ui" });
 const pixel = Pixelify_Sans({ subsets: ["latin"], variable: "--font-pix" });
 
 export const metadata: Metadata = {
-  title: { default: "Citeory", template: "%s | Citeory" },
+  title: { default: "Citetheory", template: "%s | Citetheory" },
   description: "A source-linked feed for research papers, articles and the stories you follow.",
-  applicationName: "Citeory",
-  appleWebApp: { capable: true, title: "Citeory", statusBarStyle: "default" },
+  applicationName: "Citetheory",
+  appleWebApp: { capable: true, title: "Citetheory", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

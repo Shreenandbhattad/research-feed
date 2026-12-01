@@ -86,12 +86,15 @@ export function WelcomeIntro() {
         </div>
         <div className="overflow-y-auto px-5 pt-5 pb-4">
           <span aria-hidden="true" className="mac-rainbow-h mb-4 block h-2 w-16 border-2 border-black" />
-          <Image src="/brand/citeory-logo.png" alt="Citeory" width={148} height={40} priority className="h-10 w-auto" />
+          <div className="flex items-center gap-2">
+            <Image src="/brand/citetheory-mark.png" alt="" width={36} height={36} priority className="size-9" />
+            <span className="text-[24px] font-bold tracking-tight text-[#0B1437]">Citetheory</span>
+          </div>
           <h1 id="welcome-title" className="mt-1 text-[27px] leading-[1.1] font-extrabold tracking-[-0.02em] text-balance">
             New research, in a minute. Then the conversation.
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-[#333]">
-            Citeory turns recent papers and articles into short explainers, links every post to its source, and gives each one a
+            Citetheory turns recent papers and articles into short explainers, links every post to its source, and gives each one a
             place to discuss it.
           </p>
           <ul className="mt-5 flex flex-col gap-3">
