@@ -7,6 +7,17 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.15.0",
+    date: "2026-12-02",
+    title: "Studio: make a reel from any paper",
+    highlights: [
+      "A new Studio app in the dock. Paste a paper link, an arXiv id or a DOI, or upload a PDF.",
+      "Your reel appears in Studio when it is ready, with captions, usually within 20 minutes.",
+      "Your saved reels sit right below, in one place.",
+      "Up to 3 reels a day. Uploaded PDFs are deleted once the reel is made.",
+    ],
+  },
+  {
     version: "0.14.0",
     date: "2026-12-02",
     title: "Explainers with the real equations",
