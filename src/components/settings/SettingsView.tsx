@@ -112,7 +112,7 @@ export function SettingsView() {
         <div className="flex items-center gap-3">
           <span aria-hidden="true" className="mac-rainbow-v block size-12 flex-none border-2 border-black shadow-[2px_2px_0_#000]" />
           <div>
-            <p className="font-pixel text-[18px] font-bold">Research Feed</p>
+            <p className="font-pixel text-[18px] font-bold">Citeory</p>
             <p className="text-[13px] text-mute">Papers, articles and the stories you follow, always linked to the source.</p>
           </div>
         </div>

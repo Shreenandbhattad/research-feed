@@ -7,6 +7,19 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.14.0",
+    date: "2026-12-02",
+    title: "Explainers with the real equations",
+    highlights: [
+      "Research Feed is now Citeory, with a new logo and app icon.",
+      "Explainers now show each paper's exact equations, built term by term, with every symbol defined.",
+      "3D surfaces plot the paper's own formulas, like the Chinchilla loss over model size and data.",
+      "New: Attention Is All You Need, from the attention equation to the positional waves.",
+      "Chinchilla is rebuilt in depth: the problem, the loss model, the fitted constants and Table 2.",
+      "Each scene cites its equation or table, and the limits come in the authors' own words.",
+    ],
+  },
+  {
     version: "0.13.0",
     date: "2026-12-02",
     title: "Friends, authors and the people they write with",

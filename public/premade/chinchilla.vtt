@@ -18,89 +18,194 @@ Most labs chose size, and trained
 00:09.640 --> 00:12.310
 on about 300,000,000,000 tokens.
 
-00:13.333 --> 00:16.383
-The budget is fixed, and it is roughly how big
+00:13.333 --> 00:15.923
+The paper states the problem exactly.
 
-00:16.383 --> 00:19.533
-the model is, times how much text it reads.
+00:15.923 --> 00:19.393
+For a compute budget C, find the model size N and
 
-00:19.533 --> 00:22.453
-Spend more on one, and you get less of the other.
+00:19.393 --> 00:22.423
+the number of training tokens D, searching only
 
-00:22.453 --> 00:24.733
-So what is the best split?
+00:22.423 --> 00:25.253
+over the choices that cost exactly C floating
 
-00:25.499 --> 00:28.609
-The team trained over 400 models, from
+00:25.253 --> 00:28.963
+point operations, that give the lowest final loss.
 
-00:28.609 --> 00:31.909
-70,000,000 to 16,000,000,000 parameters.
+00:28.963 --> 00:33.323
+Here C is compute, N is parameters, and D is tokens.
 
-00:31.909 --> 00:33.989
-For each compute budget they found the
+00:34.333 --> 00:38.213
+To estimate it, the authors trained over 400 language
 
-00:33.989 --> 00:36.789
-size and data mix with the lowest error.
+00:38.213 --> 00:41.793
+models, from 70,000,000 to over 16,000,000,000
 
-00:36.789 --> 00:39.919
-Then they fit a rule that works for any budget.
+00:41.793 --> 00:46.073
+parameters, on five to 500,000,000,000 tokens.
 
-00:40.866 --> 00:42.516
-The rule is simple.
+00:46.073 --> 00:48.523
+They read the answer off in three ways:
 
-00:42.516 --> 00:44.396
-Every time you double the model,
+00:48.523 --> 00:51.573
+the minimum over training curves, isoFLOP
 
-00:44.396 --> 00:46.346
-double the training data too.
+00:51.573 --> 00:54.963
+profiles, and a fitted model of the loss.
 
-00:46.346 --> 00:47.886
-Keep the scale level.
+00:55.833 --> 00:59.033
+The third method writes the loss as three parts.
 
-00:47.886 --> 00:50.486
-By this rule, most large models of the
+00:59.033 --> 01:03.403
+E is the irreducible loss, the entropy of natural text.
 
-00:50.486 --> 00:53.036
-time were too big and undertrained.
+01:03.403 --> 01:05.523
+The second term is how far a model
 
-00:54.233 --> 00:57.243
+01:05.523 --> 01:08.243
+with only N parameters falls short.
+
+01:08.243 --> 01:10.573
+The third term is the cost of training
+
+01:10.573 --> 01:13.643
+on only D tokens, short of convergence.
+
+01:13.643 --> 01:15.663
+The exponents alpha and beta
+
+01:15.663 --> 01:18.173
+set how fast each gap closes.
+
+01:19.233 --> 01:23.973
+Fitted to the training runs, the floor E is 1.69.
+
+01:23.973 --> 01:28.433
+The model term shrinks with N to the power 0.34,
+
+01:28.433 --> 01:32.483
+and the data term with D to the power 0.28.
+
+01:32.483 --> 01:35.093
+Both exponents are below one half.
+
+01:35.966 --> 01:39.586
+Plotted over model size and training tokens, the fitted
+
+01:39.586 --> 01:43.136
+loss is a surface that falls in both directions.
+
+01:43.136 --> 01:46.486
+For every compute budget there is a lowest point, and
+
+01:46.486 --> 01:49.946
+joining them traces the compute optimal frontier.
+
+01:49.946 --> 01:51.796
+Gopher sits far from it.
+
+01:51.796 --> 01:54.556
+Chinchilla, with a quarter of the parameters and
+
+01:54.556 --> 01:58.546
+more data, sits much closer, at a lower loss.
+
+01:59.499 --> 02:01.249
+Minimising the fitted loss under
+
+02:01.249 --> 02:03.479
+the budget gives a closed form.
+
+02:03.479 --> 02:05.869
+The optimal model size grows as compute
+
+02:05.869 --> 02:08.439
+to the power a, and the optimal number
+
+02:08.439 --> 02:11.129
+of tokens as compute to the power b.
+
+02:11.129 --> 02:13.779
+Both exponents come straight from the fit:
+
+02:13.779 --> 02:16.309
+a is beta over alpha plus beta,
+
+02:16.309 --> 02:21.119
+about 0.46, and b is about 0.54.
+
+02:21.999 --> 02:23.869
+All three methods agree.
+
+02:23.869 --> 02:30.699
+The exponent a comes out at 0.50, 0.49, and 0.46.
+
+02:30.699 --> 02:35.689
+Earlier work by Kaplan and colleagues found 0.73, which
+
+02:35.689 --> 02:38.939
+says to grow the model much faster than the data.
+
+02:39.765 --> 02:42.775
 To test it, they used the same compute as their
 
-00:57.243 --> 01:01.273
+02:42.775 --> 02:46.805
 own model Gopher, with 280,000,000,000 parameters.
 
-01:01.273 --> 01:04.343
+02:46.805 --> 02:49.875
 Chinchilla had just 70,000,000,000, but read
 
-01:04.343 --> 01:08.513
+02:49.875 --> 02:54.045
 four times more data, 1.4 trillion tokens.
 
-01:09.533 --> 01:11.643
+02:55.065 --> 02:57.175
 On a broad exam benchmark, the
 
-01:11.643 --> 01:15.643
+02:57.175 --> 03:01.175
 smaller model scored 67.6%.
 
-01:15.643 --> 01:19.613
+03:01.175 --> 03:05.145
 That beat what experts had forecast for 2023, and it
 
-01:19.613 --> 01:23.813
+03:05.145 --> 03:09.345
 was 7.6 points above Gopher, at a quarter of the size.
 
-01:24.766 --> 01:25.916
+03:10.299 --> 03:12.859
+The authors are candid about the limits.
+
+03:12.859 --> 03:15.499
+Due to the cost of training large models, they
+
+03:15.499 --> 03:18.659
+had only two comparable runs at large scale.
+
+03:18.659 --> 03:20.959
+They also assume a power law, though the
+
+03:20.959 --> 03:23.379
+data bends at high compute, and every
+
+03:23.379 --> 03:26.279
+run saw less than one epoch of data.
+
+03:27.099 --> 03:28.249
 The takeaway.
 
-01:25.916 --> 01:28.246
-Grow size and data together.
+03:28.249 --> 03:30.789
+Under a fixed budget, grow parameters
 
-01:28.246 --> 01:30.926
-A smaller model, fed more text, can beat a
+03:30.789 --> 03:33.929
+and training tokens in equal proportion.
 
-01:30.926 --> 01:34.296
-giant, and it is cheaper to run afterwards.
+03:33.929 --> 03:36.759
+A fitted loss model makes that rule precise, and a
 
-01:34.296 --> 01:37.376
-One caution, more data raises the risk
+03:36.759 --> 03:40.629
+smaller model fed more data beat one four times its size.
 
-01:37.376 --> 01:39.966
-that test questions leak into training.
+03:40.629 --> 03:42.879
+The rule rests on few large runs,
+
+03:42.879 --> 03:45.419
+and on a power law that may bend.

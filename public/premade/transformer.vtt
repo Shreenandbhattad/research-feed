@@ -1,0 +1,223 @@
+WEBVTT
+
+00:00.100 --> 00:03.210
+Before this paper, the strongest translation
+
+00:03.210 --> 00:05.630
+systems were recurrent networks.
+
+00:05.630 --> 00:08.620
+They read a sentence one word at a time, and
+
+00:08.620 --> 00:11.220
+each step had to wait for the one before it.
+
+00:11.220 --> 00:13.850
+That made long sentences slow to train,
+
+00:13.850 --> 00:16.420
+and made distant words hard to connect.
+
+00:17.367 --> 00:20.437
+The Transformer drops recurrence entirely.
+
+00:20.437 --> 00:24.067
+In self attention, every word scores its relevance to
+
+00:24.067 --> 00:27.247
+every other word in a single step, and builds its
+
+00:27.247 --> 00:30.737
+new representation from the words that matter most.
+
+00:30.737 --> 00:34.017
+Here, the word it draws mostly on animal.
+
+00:34.867 --> 00:37.237
+The mechanism is one equation.
+
+00:37.237 --> 00:41.527
+Every word sends a query, and offers a key and a value.
+
+00:41.527 --> 00:45.187
+The output is a softmax, taken over each query times
+
+00:45.187 --> 00:49.457
+each key, scaled down, and then used to mix the values.
+
+00:49.457 --> 00:53.357
+Every pair is scored at once, with matrix products.
+
+00:53.357 --> 00:56.687
+Here Q, K and V hold the queries, keys
+
+00:56.687 --> 00:59.897
+and values, and d k is their width.
+
+01:00.767 --> 01:02.297
+Why the square root?
+
+01:02.297 --> 01:04.857
+Suppose the parts of a query and a key are
+
+01:04.857 --> 01:08.417
+independent, with mean zero and variance one.
+
+01:08.417 --> 01:10.587
+Their dot product adds up d k such
+
+01:10.587 --> 01:13.747
+terms, so its variance is d k.
+
+01:13.747 --> 01:15.747
+Large scores push the softmax
+
+01:15.747 --> 01:18.257
+into regions with tiny gradients.
+
+01:18.257 --> 01:20.397
+Dividing by the square root of d k
+
+01:20.397 --> 01:22.807
+brings the variance back to one.
+
+01:23.667 --> 01:25.827
+One attention is not enough.
+
+01:25.827 --> 01:29.377
+The model runs h of them in parallel, each on its own
+
+01:29.377 --> 01:33.067
+learned projection of the queries, keys and values.
+
+01:33.067 --> 01:35.237
+It concatenates the heads, then
+
+01:35.237 --> 01:37.747
+mixes them with one more matrix.
+
+01:37.747 --> 01:40.907
+Each head can attend to a different kind of relation.
+
+01:40.907 --> 01:44.917
+The base model uses eight heads, each 64 wide.
+
+01:45.733 --> 01:48.423
+Attention alone ignores word order.
+
+01:48.423 --> 01:50.293
+So each position gets a fixed
+
+01:50.293 --> 01:52.613
+signature added to its embedding.
+
+01:52.613 --> 01:56.593
+Even dimensions use a sine, odd dimensions a cosine,
+
+01:56.593 --> 01:59.013
+and the wavelength grows geometrically with the
+
+01:59.013 --> 02:03.433
+dimension, from two pi to 10,000 times two pi.
+
+02:04.333 --> 02:06.863
+Plotted over position and dimension,
+
+02:06.863 --> 02:08.943
+the code becomes a surface.
+
+02:08.943 --> 02:10.823
+Low dimensions ripple quickly
+
+02:10.823 --> 02:13.033
+from one position to the next.
+
+02:13.033 --> 02:17.163
+High dimensions change slowly, across many words.
+
+02:17.163 --> 02:19.703
+The authors chose this form so the model could
+
+02:19.703 --> 02:22.483
+attend by relative position, since a fixed
+
+02:22.483 --> 02:25.393
+offset is a linear function of the code.
+
+02:26.167 --> 02:27.787
+Why does this pay off?
+
+02:27.787 --> 02:31.687
+A self attention layer costs n squared times d,
+
+02:31.687 --> 02:35.237
+against n times d squared for a recurrent layer.
+
+02:35.237 --> 02:37.607
+That is cheaper when sentences are shorter than
+
+02:37.607 --> 02:40.537
+the representation, which is the usual case.
+
+02:40.537 --> 02:42.257
+And it needs a constant number of
+
+02:42.257 --> 02:45.787
+sequential steps, where recurrence needs n.
+
+02:46.499 --> 02:48.749
+The evidence is translation.
+
+02:48.749 --> 02:51.789
+On English to German, the strongest earlier
+
+02:51.789 --> 02:56.589
+systems scored between about 24 and 26 BLEU.
+
+02:56.589 --> 03:01.199
+The big Transformer scored 28.4, more than two points
+
+03:01.199 --> 03:05.069
+above every previous model, ensembles included.
+
+03:05.999 --> 03:08.459
+The cost grows with the square of the sequence
+
+03:08.459 --> 03:11.569
+length, and the authors flag it themselves.
+
+03:11.569 --> 03:14.629
+To improve computational performance for tasks
+
+03:14.629 --> 03:17.959
+involving very long sequences, self attention
+
+03:17.959 --> 03:20.909
+could be restricted to a neighborhood of size r.
+
+03:20.909 --> 03:22.659
+Their positional waves also did
+
+03:22.659 --> 03:24.769
+no better than learned positions.
+
+03:25.866 --> 03:27.016
+The takeaway.
+
+03:27.016 --> 03:30.956
+Attention alone, without recurrence, can model language:
+
+03:30.956 --> 03:34.266
+every word scores every other in one step,
+
+03:34.266 --> 03:37.736
+scaled so the softmax keeps its gradients.
+
+03:37.736 --> 03:40.906
+It trained faster and translated better.
+
+03:40.906 --> 03:43.026
+Its cost grows with the square of the
+
+03:43.026 --> 03:46.136
+length, a limit later work still attacks.

@@ -33,7 +33,7 @@ function toItem(entry: Entry, rank: number): FeedItem {
     thumbnailUrl: `${base}.jpg`,
     explainer: { src: `${base}.mp4`, poster: `${base}.jpg`, captions: `${base}.vtt`, vertical: true },
     storyIds: [],
-    whyRecommended: "Explained by a Research Feed sandbox video",
+    whyRecommended: "Explained by a Citeory sandbox video",
     origin: { provider: SANDBOX_PROVIDER, label: "Sandbox", rank },
     community: null,
   };

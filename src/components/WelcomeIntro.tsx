@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -85,12 +86,12 @@ export function WelcomeIntro() {
         </div>
         <div className="overflow-y-auto px-5 pt-5 pb-4">
           <span aria-hidden="true" className="mac-rainbow-h mb-4 block h-2 w-16 border-2 border-black" />
-          <p className="font-pixel text-[13px] font-bold tracking-wide text-mute uppercase">Research Feed</p>
+          <Image src="/brand/citeory-logo.png" alt="Citeory" width={148} height={40} priority className="h-10 w-auto" />
           <h1 id="welcome-title" className="mt-1 text-[27px] leading-[1.1] font-extrabold tracking-[-0.02em] text-balance">
             New research, in a minute. Then the conversation.
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-[#333]">
-            Research Feed turns recent papers and articles into short explainers, links every post to its source, and gives each one a
+            Citeory turns recent papers and articles into short explainers, links every post to its source, and gives each one a
             place to discuss it.
           </p>
           <ul className="mt-5 flex flex-col gap-3">
