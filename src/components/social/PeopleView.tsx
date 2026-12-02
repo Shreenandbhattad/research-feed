@@ -15,7 +15,6 @@ import { searchTerm } from "@/lib/social/username";
 import { useToast } from "../desktop/Toast";
 import { Panel } from "../settings/Panel";
 import { FollowButton } from "./FollowButton";
-import { InvitePanel } from "./InvitePanel";
 import { PeopleList } from "./PersonRow";
 
 const SEARCH_DELAY_MS = 300;
@@ -29,7 +28,6 @@ export function PeopleView() {
   const [followers, setFollowers] = useState<PublicProfile[]>([]);
   const [following, setFollowing] = useState<PublicProfile[]>([]);
   const [hasUsername, setHasUsername] = useState(true);
-  const [username, setUsername] = useState<string | null>(null);
 
   useEffect(() => {
     if (!me) return;
@@ -39,7 +37,6 @@ export function PeopleView() {
       setFollowers(nextFollowers);
       setFollowing(nextFollowing);
       setHasUsername(Boolean(profile?.username));
-      setUsername(profile?.username ?? null);
     });
     return () => {
       cancelled = true;
@@ -132,8 +129,6 @@ export function PeopleView() {
           </p>
         )}
       </Panel>
-
-      {me && <InvitePanel username={username} />}
 
       {me && suggestions.length > 0 && (
         <Panel title="Follows you">

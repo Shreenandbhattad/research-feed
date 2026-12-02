@@ -10,6 +10,7 @@ import { normalizeUsername, profilePath, suggestUsername, usernameProblem } from
 import { useToast } from "../desktop/Toast";
 import { Panel } from "../settings/Panel";
 import { FriendsPicksPanel, ShareLikesToggle } from "../social/FriendTaste";
+import { InviteButton } from "../social/InviteButton";
 import { useMyCommentCount } from "../discuss/useMyCommentCount";
 import { Avatar } from "../social/Avatar";
 import { Loading } from "../Skeleton";
@@ -287,6 +288,7 @@ export function ProfileView() {
           <Link href="/people" className="mac-btn mac-btn-default">
             Find people
           </Link>
+          <InviteButton />
           <Link href="/inbox" className="mac-btn">
             Shared with you
             {unread > 0 && <span className="ml-1 bg-mac-red px-1.5 text-white">{unread}</span>}
