@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { friendName, loadSharing, setSharing, useFriendLikes, type FriendLikeEntry } from "@/lib/client/friend-likes";
+import Image from "next/image";
+import Link from "next/link";
+import { friendName, loadPortfolio, loadSharing, setSharing, useFriendLikes, type FriendLikeEntry, type Portfolio } from "@/lib/client/friend-likes";
+import type { FeedItem } from "@/lib/feed/types";
+import { Cover } from "../feed/Cover";
 import { taste, useTaste } from "@/lib/client/taste";
 import { isBroadTopic, topicLabel } from "@/lib/feed/topics";
 import { Panel } from "../settings/Panel";
@@ -9,10 +13,10 @@ import { Panel } from "../settings/Panel";
 const SHOWN_LIKES = 6;
 const SHOWN_TOPICS = 10;
 
-function topicsOf(likes: FriendLikeEntry[]): { topic: string; count: number }[] {
+function topicsOf(papers: FeedItem[]): { topic: string; count: number }[] {
   const counts = new Map<string, number>();
-  for (const like of likes) {
-    for (const topic of like.item.topics.slice(0, 3)) {
+  for (const paper of papers) {
+    for (const topic of paper.topics.slice(0, 3)) {
       if (!isBroadTopic(topic)) counts.set(topic, (counts.get(topic) ?? 0) + 1);
     }
   }
@@ -24,7 +28,7 @@ function topicsOf(likes: FriendLikeEntry[]): { topic: string; count: number }[] 
 
 function TopicChips({ likes }: { likes: FriendLikeEntry[] }) {
   const profile = useTaste();
-  const topics = topicsOf(likes);
+  const topics = topicsOf(likes.map((like) => like.item));
   if (topics.length === 0) return null;
   return (
     <ul className="flex flex-wrap gap-1.5" aria-label="Topics">
@@ -71,21 +75,134 @@ function LikeList({ likes, showFriend }: { likes: FriendLikeEntry[]; showFriend:
   );
 }
 
-export function FriendTastePanel({ friendId }: { friendId: string }) {
-  const friends = useFriendLikes();
-  if (friends.status !== "ready") return null;
-  const likes = friends.likes.filter((like) => like.friend.id === friendId);
+function InterestChips({ topics }: { topics: string[] }) {
+  const profile = useTaste();
   return (
-    <Panel title="What they like">
-      {likes.length === 0 ? (
-        <p className="text-[13px] text-mute">Nothing shared yet. Likes show here when your friend shares them.</p>
+    <ul className="flex flex-wrap gap-1.5" aria-label="Top interests">
+      {topics.map((topic) => {
+        const followed = profile.anchors.some((anchor) => anchor.id === `topic:${topic}`);
+        return (
+          <li key={topic}>
+            <button
+              type="button"
+              aria-pressed={followed}
+              onClick={() => (followed ? taste.unfollowTopic(topic) : taste.followTopic(topic))}
+              title={followed ? "Stop following this topic" : "Follow this topic too"}
+              className={`mac-chip ${followed ? "bg-black text-white" : "hover:bg-black hover:text-white"}`}
+            >
+              #{topicLabel(topic)}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function reelOrPaper(item: FeedItem): { href: string; internal: boolean } {
+  if (!item.explainer) return { href: item.canonicalUrl, internal: false };
+  const params = new URLSearchParams({ start: item.id });
+  if (item.id.startsWith("sandbox:")) params.set("mode", "sandbox");
+  return { href: `/reels?${params.toString()}`, internal: true };
+}
+
+function PaperTile({ item }: { item: FeedItem }) {
+  const poster = item.explainer?.poster ?? item.thumbnailUrl;
+  const target = reelOrPaper(item);
+  const inner = (
+    <>
+      {poster ? (
+        <>
+          <Image src={poster} alt="" fill sizes="200px" className="object-cover" />
+          <span className="absolute inset-x-0 bottom-0 line-clamp-2 bg-black/70 px-1.5 py-1 text-[11px] leading-tight font-semibold text-white">
+            {item.title}
+          </span>
+        </>
       ) : (
-        <div className="flex flex-col gap-3">
-          <p className="text-[13px] text-mute">Topics they like. Tap one to follow it too.</p>
-          <TopicChips likes={likes} />
-          <LikeList likes={likes} showFriend={false} />
-        </div>
+        <Cover item={item} compact />
       )}
+    </>
+  );
+  return (
+    <li className="relative aspect-square border-2 border-black bg-black shadow-[2px_2px_0_#000]" title={item.title}>
+      {target.internal ? (
+        <Link href={target.href} className="relative block size-full overflow-hidden">
+          {inner}
+        </Link>
+      ) : (
+        <a
+          href={target.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => taste.signal("open", item)}
+          className="relative block size-full overflow-hidden"
+        >
+          {inner}
+        </a>
+      )}
+    </li>
+  );
+}
+
+export function FriendTastePanel({ friendId, name }: { friendId: string; name: string }) {
+  const [portfolio, setPortfolio] = useState<Portfolio | null | undefined>(undefined);
+  const [tab, setTab] = useState<"saved" | "liked">("saved");
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadPortfolio(friendId).then((value) => {
+      if (!cancelled) setPortfolio(value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [friendId]);
+
+  if (portfolio === undefined) {
+    return (
+      <Panel title="Portfolio">
+        <div className="mac-progress w-full" />
+      </Panel>
+    );
+  }
+  if (!portfolio || !portfolio.shared) {
+    return (
+      <Panel title="Portfolio">
+        <p className="text-[13px] text-mute">{name} has not shared anything yet. Interests, saves and likes show here once they do.</p>
+      </Panel>
+    );
+  }
+  const interests = portfolio.interests.length > 0 ? portfolio.interests : topicsOf([...portfolio.saved, ...portfolio.liked]).map((entry) => entry.topic);
+  const shown = tab === "saved" ? portfolio.saved : portfolio.liked;
+  return (
+    <Panel title="Portfolio">
+      <div className="flex flex-col gap-4">
+        {interests.length > 0 && (
+          <div className="flex flex-col gap-1.5">
+            <p className="font-pixel text-[14px] font-bold">Top interests</p>
+            <InterestChips topics={interests} />
+            <p className="text-[12px] text-mute">Tap a topic to follow it too.</p>
+          </div>
+        )}
+        <div className="flex flex-col gap-2">
+          <div role="tablist" aria-label="Papers" className="flex gap-1">
+            {(["saved", "liked"] as const).map((key) => (
+              <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className="mac-tab">
+                {key === "saved" ? `Saved ${portfolio.saved.length}` : `Liked ${portfolio.liked.length}`}
+              </button>
+            ))}
+          </div>
+          {shown.length === 0 ? (
+            <p className="text-[13px] text-mute">Nothing here yet.</p>
+          ) : (
+            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {shown.map((item) => (
+                <PaperTile key={item.id} item={item} />
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
     </Panel>
   );
 }
@@ -134,11 +251,11 @@ export function ShareLikesToggle({ userId }: { userId: string }) {
     <div className="mt-3 flex flex-col gap-1">
       <label className="flex items-center gap-2 text-[13px] font-semibold">
         <input type="checkbox" checked={on} disabled={busy} onChange={(event) => void change(event.target.checked)} />
-        Share what I like with friends
+        Share my interests, saves and likes with friends
       </label>
       <p className="text-[12px] text-mute">
-        Only friends who follow you back can see your likes. They help pick papers for each other. Turning this off removes
-        your shared likes.
+        Only friends who follow you back see your portfolio: your top interests, saved papers and likes. They also help pick
+        papers for each other. Turning this off removes everything you shared.
       </p>
       {problem && <p className="text-[12px] font-semibold text-mac-red">{problem}</p>}
     </div>

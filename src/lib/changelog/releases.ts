@@ -7,6 +7,17 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.16.0",
+    date: "2026-12-02",
+    title: "Friends' portfolios and invites",
+    highlights: [
+      "Open a friend's profile to see their portfolio: their top interests, the papers they saved and the ones they liked.",
+      "Tap one of their interests to follow it too.",
+      "Only friends who follow each other can see a portfolio, and the sharing switch in Profile turns it off.",
+      "Invite a friend by email, right next to Find people. Up to 5 invites a day.",
+    ],
+  },
+  {
     version: "0.15.0",
     date: "2026-12-02",
     title: "Studio: make a reel from any paper",

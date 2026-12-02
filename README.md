@@ -206,6 +206,8 @@ supabase/discussions.sql      discussions, comments and votes, with their securi
 supabase/performance.sql      search indexes and the friends_of function
 supabase/friend-likes.sql     likes shared with friends, readable only by mutual friends
 supabase/studio.sql           Studio reel requests, PDF uploads and finished reels
+supabase/portfolio.sql        saves and top interests shared with friends, for portfolios
+supabase/invites.sql          scrambled record of invites sent, for the daily invite limit
 tests/                        Vitest tests and fixtures
 ```
 
@@ -256,6 +258,7 @@ Every variable is optional. See [`.env.example`](.env.example).
 | `OPENALEX_DAYS`     | `120`                             | How far back to look for new papers (7 to 730 days) |
 | `NEXT_PUBLIC_SUPABASE_URL` | none                     | Supabase project URL. With the key below, turns on sign in and synced libraries |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | none                | Supabase anon or publishable key. Safe in the browser because row level security protects the data |
+| `SUPABASE_SERVICE_ROLE_KEY`     | none                | Server only, never `NEXT_PUBLIC_`. Lets `/api/invite` send invite emails. Without it, Invite opens the user's own email app |
 | `OPENALEX_API_KEY`  | none                              | Free OpenAlex key from openalex.org/settings/api. Without it, requests share a small daily budget per IP address. Server only |
 
 ### Accounts (optional)
@@ -272,7 +275,7 @@ rows, which the database enforces.
    friends list, then [`supabase/discussion-labels.sql`](supabase/discussion-labels.sql) to move
    discussions to the three labels Question, Evidence and Take, then
    [`supabase/friend-likes.sql`](supabase/friend-likes.sql) so friends' likes can shape each other's
-   feeds, then [`supabase/studio.sql`](supabase/studio.sql) for the Studio app (reel requests,
+   feeds, [`supabase/portfolio.sql`](supabase/portfolio.sql) for friends' portfolios, [`supabase/invites.sql`](supabase/invites.sql) for email invites, then [`supabase/studio.sql`](supabase/studio.sql) for the Studio app (reel requests,
    private PDF uploads and the public reels bucket). Reels are made by `tools/worker.py` in the
    paper-videos repo. All files are safe to run again.
 3. **Authentication, Emails, Templates.** In both **Magic link** and **Confirm signup**, put the

@@ -164,7 +164,7 @@ export function PublicProfileView({ username, tab: initialTab }: { username: str
         </div>
       </Panel>
 
-      {friends && !isMe && <FriendTastePanel friendId={profile.id} />}
+      {friends && !isMe && <FriendTastePanel friendId={profile.id} name={name} />}
 
       <Panel title="People">
         <div role="tablist" className="grid grid-cols-2 gap-3">
