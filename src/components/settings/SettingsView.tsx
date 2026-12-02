@@ -70,8 +70,8 @@ export function SettingsView() {
               href={href}
               className="flex flex-col-reverse border-2 border-black bg-white py-2 shadow-[2px_2px_0_#000] hover:bg-[#f0f0f0]"
             >
-              <span className="mt-1 text-[12px] text-mute">{label}</span>
-              <span className="font-pixel text-[22px] leading-none font-bold">{value}</span>
+              <span className="mt-1 text-[13px] text-mute">{label}</span>
+              <span className="text-[22px] leading-none font-bold">{value}</span>
             </Link>
           ))}
         </div>
@@ -115,7 +115,7 @@ export function SettingsView() {
         <div className="flex items-center gap-3">
           <span aria-hidden="true" className="mac-rainbow-v block size-12 flex-none border-2 border-black shadow-[2px_2px_0_#000]" />
           <div>
-            <p className="font-pixel text-[18px] font-bold">Citetheory</p>
+            <p className="text-[18px] font-bold">Citetheory</p>
             <p className="text-[13px] text-mute">Papers, articles and the stories you follow, always linked to the source.</p>
           </div>
         </div>
@@ -123,7 +123,7 @@ export function SettingsView() {
           <li>
             <Link
               href="/settings/founders"
-              className="flex items-center justify-between bg-white px-3 py-2.5 font-pixel text-[15px] font-semibold hover:bg-black hover:text-white"
+              className="flex items-center justify-between bg-white px-3 py-2.5 text-[15px] font-semibold hover:bg-black hover:text-white"
             >
               Founders
               <ChevronIcon size={16} />
@@ -145,7 +145,7 @@ export function SettingsView() {
               >
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] leading-snug font-semibold">{paper.title}</span>
-                  <span className="block text-[12px] text-mute group-hover:text-white/70">{paper.note}</span>
+                  <span className="block text-[13px] text-mute group-hover:text-white/70">{paper.note}</span>
                 </span>
                 <ChevronIcon size={16} className="flex-none" />
               </a>
@@ -182,7 +182,7 @@ export function SettingsView() {
                   style={wallpaper.style}
                 />
                 <span
-                  className={`px-1 font-pixel text-[13px] font-semibold ${index === position ? "bg-black text-white" : ""}`}
+                  className={`px-1 text-[13px] font-semibold ${index === position ? "bg-black text-white" : ""}`}
                 >
                   {wallpaper.name}
                 </span>
@@ -206,13 +206,13 @@ export function SettingsView() {
                   <span key={wallpaper.name} className="block" style={wallpaper.style} />
                 ))}
               </span>
-              <span className={`px-1 font-pixel text-[13px] font-semibold ${index === SHUFFLE ? "bg-black text-white" : ""}`}>
+              <span className={`px-1 text-[13px] font-semibold ${index === SHUFFLE ? "bg-black text-white" : ""}`}>
                 Shuffle
               </span>
             </button>
           </li>
         </ul>
-        <p className="mt-3 text-[12px] text-mute">Shuffle shows a new desktop picture every {SHUFFLE_MINUTES} minutes.</p>
+        <p className="mt-3 text-[13px] text-mute">Shuffle shows a new desktop picture every {SHUFFLE_MINUTES} minutes.</p>
       </Panel>
     </div>
   );

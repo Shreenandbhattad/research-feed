@@ -38,9 +38,9 @@ export function WhatsNew() {
         <div className="flex flex-wrap items-center gap-2">
           <span className="mac-chip !bg-black font-bold !text-white">v{release.version}</span>
           {index === 0 && <span className="mac-chip !bg-mac-yellow font-bold">Latest</span>}
-          <span className="ml-auto text-[12px] text-mute">{formatDate(release.date)}</span>
+          <span className="ml-auto text-[13px] text-mute">{formatDate(release.date)}</span>
         </div>
-        <h3 className="mt-2.5 font-pixel text-[17px] leading-snug font-bold">{release.title}</h3>
+        <h3 className="mt-2.5 text-[17px] leading-snug font-bold">{release.title}</h3>
         <ul className="mt-2 flex flex-col gap-1.5">
           {release.highlights.map((line) => (
             <li key={line} className="flex gap-2 text-[14px] leading-snug">
@@ -50,7 +50,7 @@ export function WhatsNew() {
           ))}
         </ul>
       </article>
-      <p className="text-center text-[12px] text-mute">
+      <p className="text-center text-[13px] text-mute">
         {index + 1} of {RELEASES.length}
       </p>
       <div className="flex items-center gap-2">

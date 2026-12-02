@@ -318,7 +318,7 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
         <button
           type="button"
           onClick={toggleMute}
-          className="safe-top absolute top-9 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1.5 border-2 border-black bg-white px-3 py-0.5 font-pixel text-[13px] font-semibold text-black shadow-[2px_2px_0_#000]"
+          className="safe-top absolute top-9 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1.5 border-2 border-black bg-white px-3 py-0.5 text-[13px] font-semibold text-black shadow-[2px_2px_0_#000]"
         >
           <VolumeOffIcon size={14} />
           Tap for sound
@@ -331,7 +331,7 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
         {loading && (
           <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8">
             <div className="mac-card flex w-full max-w-[260px] flex-col items-center gap-3 p-4 text-black" role="status">
-              <p className="font-pixel text-[15px] font-semibold">Loading reels</p>
+              <p className="text-[15px] font-semibold">Loading reels</p>
               <div className="mac-progress w-full" />
             </div>
           </div>
@@ -340,7 +340,7 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
         {error && !loading && (
           <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8">
             <div className="mac-card flex max-w-sm flex-col gap-3 p-4 text-black" role="alert">
-              <p className="font-pixel text-[17px] font-bold">Could not load reels</p>
+              <p className="text-[17px] font-bold">Could not load reels</p>
               <p className="text-[13px] text-mute">{error}</p>
               <button type="button" onClick={() => void loadMore()} className="mac-btn mac-btn-default w-fit">
                 Try again
@@ -352,7 +352,7 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
         {isEmpty && (
           <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8">
             <div className="mac-card flex max-w-sm flex-col gap-2 p-4 text-black">
-              <p className="font-pixel text-[17px] font-bold">No reels right now</p>
+              <p className="text-[17px] font-bold">No reels right now</p>
               <p className="text-[13px] text-mute">
                 {filter.generatedOnly
                   ? "No sandbox reels are available right now. Check back soon."
@@ -369,7 +369,7 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
           <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8">
             <div className="mac-card flex max-w-sm flex-col items-center gap-3 p-5 text-center text-black">
               <span className="mac-rainbow-v block h-6 w-7 border-2 border-black" aria-hidden="true" />
-              <p className="font-pixel text-[17px] font-bold">You are all caught up</p>
+              <p className="text-[17px] font-bold">You are all caught up</p>
               <p className="text-[13px] text-mute">
                 {filter.generatedOnly ? "That is every sandbox reel we have right now." : "That is every reel we have right now."}
               </p>
@@ -389,7 +389,7 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
       {toast && (
         <div
           role="status"
-          className="absolute top-20 left-1/2 z-50 -translate-x-1/2 border-2 border-black bg-mac-note px-3 py-1 font-pixel text-[14px] font-semibold text-black shadow-[3px_3px_0_#000]"
+          className="absolute top-20 left-1/2 z-50 -translate-x-1/2 border-2 border-black bg-mac-note px-3 py-1 text-[14px] font-semibold text-black shadow-[3px_3px_0_#000]"
         >
           {toast}
         </div>

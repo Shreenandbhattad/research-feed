@@ -25,8 +25,8 @@ function Stat({ label, value }: { label: string; value: number | null }) {
   if (value === null) return null;
   return (
     <div className="mac-card flex flex-col items-center px-3 py-1.5">
-      <span className="font-pixel text-[18px] font-bold">{formatCount(value)}</span>
-      <span className="text-[11px] text-mute">{label}</span>
+      <span className="text-[18px] font-bold">{formatCount(value)}</span>
+      <span className="text-[13px] text-mute">{label}</span>
     </div>
   );
 }
@@ -44,7 +44,7 @@ function PaperRow({ item }: { item: FeedItem }) {
       >
         {item.title}
       </a>
-      <p className="text-[12px] text-mute">
+      <p className="text-[13px] text-mute">
         {[item.publisher, year, item.citations != null ? `${formatCount(item.citations)} citations` : null].filter(Boolean).join(" · ")}
       </p>
     </li>
@@ -54,7 +54,7 @@ function PaperRow({ item }: { item: FeedItem }) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="font-pixel text-[15px] font-bold">{title}</h2>
+      <h2 className="text-[15px] font-bold">{title}</h2>
       {children}
     </section>
   );
@@ -66,7 +66,7 @@ export function AuthorView({ query, page }: Props) {
   if (!page) {
     return (
       <div className="mac-card m-4 flex flex-col gap-2 p-4">
-        <p className="font-pixel text-[16px] font-bold">{query ? `No author found for "${query}"` : "No author chosen"}</p>
+        <p className="text-[16px] font-bold">{query ? `No author found for "${query}"` : "No author chosen"}</p>
         <p className="text-[13px] text-mute">Tap the name of any author on a paper or reel to see their work here.</p>
       </div>
     );
@@ -80,7 +80,7 @@ export function AuthorView({ query, page }: Props) {
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h1 className="font-pixel text-[22px] leading-tight font-bold">{page.name}</h1>
+            <h1 className="text-[22px] leading-tight font-bold">{page.name}</h1>
             {page.institution && <p className="text-[13px] text-mute">{page.institution}</p>}
           </div>
           <button
@@ -115,7 +115,7 @@ export function AuthorView({ query, page }: Props) {
             })}
           </div>
         )}
-        <p className="text-[12px] text-mute">
+        <p className="text-[13px] text-mute">
           Following an author puts their papers, and papers by the people they write with, higher in your feed.
         </p>
       </header>
@@ -135,7 +135,7 @@ export function AuthorView({ query, page }: Props) {
                       className="aspect-[9/16] w-full border-b-2 border-black object-cover"
                     />
                   )}
-                  <p className="line-clamp-2 p-2 text-[12px] font-semibold">{item.title}</p>
+                  <p className="line-clamp-2 p-2 text-[13px] font-semibold">{item.title}</p>
                 </Link>
               </li>
             ))}
@@ -151,7 +151,7 @@ export function AuthorView({ query, page }: Props) {
               <li key={person.name}>
                 <Link
                   href={authorPath(person.name)}
-                  className="block border border-black bg-white px-1.5 text-[12px] font-semibold shadow-[1px_1px_0_#000] hover:bg-mac-yellow"
+                  className="block border border-black bg-white px-1.5 text-[13px] font-semibold shadow-[1px_1px_0_#000] hover:bg-mac-yellow"
                 >
                   {person.name} <span className="font-normal text-mute">{person.papers}</span>
                 </Link>
@@ -192,7 +192,7 @@ export function AuthorView({ query, page }: Props) {
       )}
 
       {page.openAlexUrl && (
-        <p className="text-[11px] text-mute">
+        <p className="text-[13px] text-mute">
           Papers and collaborators from{" "}
           <a href={page.openAlexUrl} target="_blank" rel="noopener noreferrer" className="underline">
             OpenAlex

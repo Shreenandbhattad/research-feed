@@ -85,7 +85,7 @@ function MakeReel({ userId, onSent }: { userId: string; onSent: () => void }) {
 
       {mode === "link" ? (
         <label className="flex flex-col gap-1">
-          <span className="font-pixel text-[14px] font-bold">Paper link, arXiv id or DOI</span>
+          <span className="text-[14px] font-bold">Paper link, arXiv id or DOI</span>
           <input
             value={link}
             onChange={(event) => setLink(event.target.value)}
@@ -99,7 +99,7 @@ function MakeReel({ userId, onSent }: { userId: string; onSent: () => void }) {
         </label>
       ) : (
         <label className="flex flex-col gap-1">
-          <span className="font-pixel text-[14px] font-bold">PDF of the paper, up to 20 MB</span>
+          <span className="text-[14px] font-bold">PDF of the paper, up to 20 MB</span>
           <input
             ref={picker}
             type="file"
@@ -115,8 +115,8 @@ function MakeReel({ userId, onSent }: { userId: string; onSent: () => void }) {
       )}
 
       <label className="flex flex-col gap-1">
-        <span className="font-pixel text-[14px] font-bold">
-          Title <span className="font-sans text-[12px] font-normal text-mute">(optional)</span>
+        <span className="text-[14px] font-bold">
+          Title <span className="font-sans text-[13px] font-normal text-mute">(optional)</span>
         </span>
         <input value={title} maxLength={300} onChange={(event) => setTitle(event.target.value)} className="mac-input" />
       </label>
@@ -128,9 +128,9 @@ function MakeReel({ userId, onSent }: { userId: string; onSent: () => void }) {
         <button type="submit" disabled={busy} className="mac-btn mac-btn-default">
           {busy ? "Sending..." : "Make my reel"}
         </button>
-        <p className="text-[12px] text-mute">Up to 3 a day. A reel takes about 10 to 20 minutes.</p>
+        <p className="text-[13px] text-mute">Up to 3 a day. A reel takes about 10 to 20 minutes.</p>
       </div>
-      <p className="text-[12px] text-mute">
+      <p className="text-[13px] text-mute">
         Only send papers you are allowed to share. Every number in the reel is checked against the paper before it is made.
       </p>
     </form>
@@ -154,9 +154,9 @@ function JobCard({ job, onRemoved }: { job: VideoJob; onRemoved: () => void }) {
     <li className="mac-card flex flex-col gap-2 p-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className={`mac-chip font-bold ${status.tone}`}>{status.label}</span>
-        <span className="text-[12px] text-mute">{date}</span>
+        <span className="text-[13px] text-mute">{date}</span>
         {job.status !== "working" && (
-          <button type="button" onClick={remove} className="ml-auto text-[12px] font-semibold underline">
+          <button type="button" onClick={remove} className="ml-auto text-[13px] font-semibold underline">
             Remove
           </button>
         )}
@@ -174,7 +174,7 @@ function JobCard({ job, onRemoved }: { job: VideoJob; onRemoved: () => void }) {
           {job.captionsUrl && <track kind="captions" src={job.captionsUrl} srcLang="en" label="English" default />}
         </video>
       )}
-      {job.status === "failed" && job.error && <p className="text-[12px] text-mute">{job.error}</p>}
+      {job.status === "failed" && job.error && <p className="text-[13px] text-mute">{job.error}</p>}
       {(job.status === "queued" || job.status === "working") && (
         <div className="mac-progress w-full max-w-[260px]" aria-label="In progress" />
       )}
@@ -197,7 +197,7 @@ function SavedReels() {
             <span className="absolute top-1.5 left-1.5 grid size-5 place-items-center border border-black bg-white">
               <PlayIcon size={11} />
             </span>
-            <span className="absolute inset-x-0 bottom-0 line-clamp-2 bg-black/70 px-1.5 py-1 text-[11px] leading-tight font-semibold text-white">
+            <span className="absolute inset-x-0 bottom-0 line-clamp-2 bg-black/70 px-1.5 py-1 text-[13px] leading-tight font-semibold text-white">
               {item.title}
             </span>
           </Link>

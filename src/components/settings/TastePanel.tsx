@@ -56,12 +56,12 @@ export function TastePanel() {
       ) : (
         <>
           <p className="text-mute">
-            How well the feed knows you: <span className="font-pixel font-bold text-black">{sure}%</span>. Until it is sure, newer and
+            How well the feed knows you: <span className="font-bold text-black">{sure}%</span>. Until it is sure, newer and
             well cited work fills more of the feed.
           </p>
           {interests.length > 0 && (
             <div>
-              <p className="mb-1.5 font-pixel text-[14px] font-bold">Top interests</p>
+              <p className="mb-1.5 text-[14px] font-bold">Top interests</p>
               <Chips
                 items={interests.map((entry) => topicLabel(entry.topic))}
                 label="Forget interest"
@@ -74,13 +74,13 @@ export function TastePanel() {
           )}
           {words.length > 0 && (
             <div>
-              <p className="mb-1.5 font-pixel text-[14px] font-bold">Words shaping your feed</p>
+              <p className="mb-1.5 text-[14px] font-bold">Words shaping your feed</p>
               <p className="text-mute">{words.join(", ")}</p>
             </div>
           )}
           {readers.length > 0 && (
             <div>
-              <p className="mb-1.5 font-pixel text-[14px] font-bold">Authors you keep reading</p>
+              <p className="mb-1.5 text-[14px] font-bold">Authors you keep reading</p>
               <ul className="flex flex-wrap gap-1.5">
                 {readers.map(({ author }) => (
                   <li key={author} className="mac-chip flex items-center gap-1">
@@ -98,7 +98,7 @@ export function TastePanel() {
           )}
           {profile.muted.length > 0 && (
             <div>
-              <p className="mb-1.5 font-pixel text-[14px] font-bold">Muted topics</p>
+              <p className="mb-1.5 text-[14px] font-bold">Muted topics</p>
               <Chips
                 items={profile.muted.map(topicLabel)}
                 label="Unmute"
@@ -111,7 +111,7 @@ export function TastePanel() {
           )}
           {profile.follows.length > 0 && (
             <div>
-              <p className="mb-1.5 font-pixel text-[14px] font-bold">Authors you follow</p>
+              <p className="mb-1.5 text-[14px] font-bold">Authors you follow</p>
               <Chips items={profile.follows.map(titleCase)} label="Unfollow" onRemove={(name) => taste.unfollowAuthor(name)} />
             </div>
           )}

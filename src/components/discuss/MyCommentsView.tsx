@@ -59,9 +59,9 @@ export function MyCommentsView() {
                   {comment.itemTitle ?? comment.itemId}
                 </Link>
                 <div className="px-3 py-2">
-                  <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[12px] text-mute">
+                  <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[13px] text-mute">
                     {comment.kind !== "comment" && (
-                      <span className={`border-2 border-black px-1.5 font-pixel text-[11px] font-bold text-black ${KIND_INFO[comment.kind].chip}`}>
+                      <span className={`border-2 border-black px-1.5 text-[13px] font-bold text-black ${KIND_INFO[comment.kind].chip}`}>
                         {KIND_INFO[comment.kind].label}
                       </span>
                     )}

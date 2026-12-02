@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { feedItemSchema } from "../feed/schema";
 import type { FeedItem } from "../feed/types";
 import type { Kind } from "../discuss/kinds";
@@ -145,11 +145,9 @@ export async function setVote(commentId: string, current: number, next: -1 | 0 |
 const counts = new Map<string, number>();
 const queued = new Set<string>();
 const listeners = new Set<() => void>();
-let version = 0;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 function emit() {
-  version += 1;
   listeners.forEach((listener) => listener());
 }
 
@@ -186,17 +184,19 @@ export function setCount(itemId: string, value: number) {
   emit();
 }
 
+function subscribeCount(itemId: string, listener: () => void) {
+  listeners.add(listener);
+  request(itemId);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function useCommentCount(itemId: string): number | null {
-  useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      request(itemId);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    () => version,
-    () => 0,
+  const subscribe = useCallback((listener: () => void) => subscribeCount(itemId, listener), [itemId]);
+  return useSyncExternalStore(
+    subscribe,
+    () => counts.get(itemId) ?? null,
+    () => null,
   );
-  return counts.get(itemId) ?? null;
 }

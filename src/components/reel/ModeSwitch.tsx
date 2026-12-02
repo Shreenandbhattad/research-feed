@@ -13,7 +13,7 @@ export function ModeSwitch({ sandbox, className = "" }: Props) {
       role="switch"
       aria-checked={sandbox}
       aria-label="Show sandbox reels"
-      className={`pointer-events-auto flex items-center gap-1.5 font-pixel text-[14px] font-bold text-black ${className}`}
+      className={`pointer-events-auto flex items-center gap-1.5 text-[14px] font-bold text-black ${className}`}
     >
       <span className="grid size-[18px] place-items-center border-2 border-black bg-white shadow-[1px_1px_0_#000]">
         {sandbox && (

@@ -81,3 +81,13 @@ describe("OpenAlex works", () => {
     expect(item.canonicalUrl).toBe("https://ssrn.com/abstract=1");
   });
 });
+
+describe("pastDate", () => {
+  it("drops dates in the future and keeps real ones", async () => {
+    const { pastDate } = await import("@/lib/openalex/works");
+    const now = Date.parse("2026-12-02T00:00:00Z");
+    expect(pastDate("2027-11-30", now)).toBeNull();
+    expect(pastDate("2026-11-20", now)).toBe("2026-11-20");
+    expect(pastDate(null, now)).toBeNull();
+  });
+});

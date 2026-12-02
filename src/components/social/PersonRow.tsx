@@ -10,7 +10,7 @@ export function PersonRow({ person, action }: { person: PublicProfile; action?: 
       <Avatar id={person.id} name={name} avatarUrl={person.avatarUrl} size={40} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-semibold">{name}</span>
-        {person.username && <span className="block truncate text-[12px] text-mute">@{person.username}</span>}
+        {person.username && <span className="block truncate text-[13px] text-mute">@{person.username}</span>}
       </span>
     </>
   );

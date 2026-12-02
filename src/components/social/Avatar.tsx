@@ -43,7 +43,7 @@ export function Avatar({ id, name, avatarUrl, size = 40 }: Props) {
     <span
       aria-hidden="true"
       style={{ ...box, fontSize: Math.round(size * 0.36) }}
-      className={`grid flex-none place-items-center border-2 border-black font-pixel font-bold shadow-[2px_2px_0_#000] ${colorFor(id)}`}
+      className={`grid flex-none place-items-center border-2 border-black font-bold shadow-[2px_2px_0_#000] ${colorFor(id)}`}
     >
       {initialsOf(name, null)}
     </span>

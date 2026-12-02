@@ -116,7 +116,7 @@ export function ShareSheet({ item, onClose, notify }: Props) {
 
           {status !== "disabled" && (
             <section aria-label="Send to friends" className="flex flex-col gap-2">
-              <h3 className="font-pixel text-[14px] font-bold">Send to friends</h3>
+              <h3 className="text-[14px] font-bold">Send to friends</h3>
               {status === "loading" && <Loading />}
               {status === "signed-out" && (
                 <p className="text-[13px]">
@@ -146,7 +146,7 @@ export function ShareSheet({ item, onClose, notify }: Props) {
                             <Avatar id={friend.id} name={name} avatarUrl={friend.avatarUrl} size={32} />
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-[14px] font-semibold">{name}</span>
-                              {friend.username && <span className="block truncate text-[12px] text-mute">@{friend.username}</span>}
+                              {friend.username && <span className="block truncate text-[13px] text-mute">@{friend.username}</span>}
                             </span>
                             <input
                               type="checkbox"

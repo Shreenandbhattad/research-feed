@@ -32,8 +32,8 @@ export function PaperPanel({ item, underControls = true }: Props) {
         {item.whyRecommended && <span className="mac-chip bg-mac-yellow">{item.whyRecommended}</span>}
       </div>
 
-      <h2 className="font-pixel text-[19px] leading-tight font-bold text-balance">{item.title}</h2>
-      {source && <p className="text-[12px] text-mute">{source}</p>}
+      <h2 className="text-[19px] leading-tight font-bold text-balance">{item.title}</h2>
+      {source && <p className="text-[13px] text-mute">{source}</p>}
 
       {item.authors.length > 0 && (
         <ul className="flex flex-wrap gap-1.5" aria-label="Authors">
@@ -42,14 +42,14 @@ export function PaperPanel({ item, underControls = true }: Props) {
               <Link
                 href={authorPath(author.name)}
                 title={author.affiliation ?? undefined}
-                className="block border border-black bg-white px-1.5 text-[12px] font-semibold shadow-[1px_1px_0_#000] hover:bg-mac-yellow"
+                className="block border border-black bg-white px-1.5 text-[13px] font-semibold shadow-[1px_1px_0_#000] hover:bg-mac-yellow"
               >
                 {author.name}
               </Link>
             </li>
           ))}
           {item.authors.length > VISIBLE_AUTHORS && (
-            <li className="px-1 text-[12px] text-mute">+{item.authors.length - VISIBLE_AUTHORS} more</li>
+            <li className="px-1 text-[13px] text-mute">+{item.authors.length - VISIBLE_AUTHORS} more</li>
           )}
         </ul>
       )}

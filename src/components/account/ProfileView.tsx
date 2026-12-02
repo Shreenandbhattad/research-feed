@@ -22,8 +22,8 @@ function Shell({ children }: { children: React.ReactNode }) {
 function Stat({ label, value, href }: { label: string; value: number | string; href?: string }) {
   const inner = (
     <>
-      <span className="mt-1 text-[12px] text-mute">{label}</span>
-      <span className="font-pixel text-[22px] leading-none font-bold">{value}</span>
+      <span className="mt-1 text-[13px] text-mute">{label}</span>
+      <span className="text-[22px] leading-none font-bold">{value}</span>
     </>
   );
   const className = "flex flex-col-reverse border-2 border-black bg-white py-2 text-center shadow-[2px_2px_0_#000]";
@@ -125,10 +125,10 @@ export function ProfileView() {
       <Shell>
         <Panel title="Profile">
           <div className="flex flex-col items-start gap-3">
-            <span className="grid size-16 place-items-center border-2 border-black bg-mac-green font-pixel text-[26px] font-bold shadow-[3px_3px_0_#000]">
+            <span className="grid size-16 place-items-center border-2 border-black bg-mac-green text-[26px] font-bold shadow-[3px_3px_0_#000]">
               ?
             </span>
-            <p className="font-pixel text-[18px] font-bold">You are not signed in</p>
+            <p className="text-[18px] font-bold">You are not signed in</p>
             <p className="text-[14px]">Sign in to keep your library on every device, follow friends and send them posts.</p>
             <Link href="/login?next=/profile" className="mac-btn mac-btn-default">
               Sign in
@@ -205,7 +205,7 @@ export function ProfileView() {
         <div className="flex items-center gap-4">
           <Avatar id={account.id} name={displayName ?? account.email} avatarUrl={avatar} size={64} />
           <div className="min-w-0">
-            <p className="truncate font-pixel text-[20px] font-bold">{displayName ?? "No name yet"}</p>
+            <p className="truncate text-[20px] font-bold">{displayName ?? "No name yet"}</p>
             <p className="truncate text-[13px] text-mute">{username ? `@${username}` : account.email}</p>
             <span className="mac-chip mt-1">{account.provider === "google" ? "Google" : "Email code"}</span>
           </div>
@@ -222,15 +222,15 @@ export function ProfileView() {
 
         {editing ? (
           <form onSubmit={save} className="mt-4 flex flex-col gap-2" noValidate>
-            <label htmlFor="name" className="font-pixel text-[14px] font-bold">
+            <label htmlFor="name" className="text-[14px] font-bold">
               Display name
             </label>
             <input id="name" value={name} maxLength={60} onChange={(event) => setName(event.target.value)} className="mac-input" />
-            <label htmlFor="username" className="mt-2 font-pixel text-[14px] font-bold">
+            <label htmlFor="username" className="mt-2 text-[14px] font-bold">
               Username
             </label>
             <div className="flex items-center gap-2">
-              <span className="font-pixel text-[16px] font-bold">@</span>
+              <span className="text-[16px] font-bold">@</span>
               <input
                 id="username"
                 value={handle}

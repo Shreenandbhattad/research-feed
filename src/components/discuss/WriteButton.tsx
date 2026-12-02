@@ -14,7 +14,7 @@ type Props = {
 };
 
 const buttonClass =
-  "fixed right-4 bottom-[calc(98px+env(safe-area-inset-bottom))] z-[60] flex items-center gap-2 rounded-full border-2 border-black bg-mac-yellow px-4 py-3 font-pixel text-[15px] font-bold text-black shadow-[3px_3px_0_#000] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none sm:right-8";
+  "fixed right-4 bottom-[calc(98px+env(safe-area-inset-bottom))] z-[60] flex items-center gap-2 rounded-full border-2 border-black bg-mac-yellow px-4 py-3 text-[15px] font-bold text-black shadow-[3px_3px_0_#000] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none sm:right-8";
 
 export function WriteButton({ signedIn, signInHref, onSubmit }: Props) {
   const [open, setOpen] = useState(false);

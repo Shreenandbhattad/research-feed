@@ -123,8 +123,8 @@ export function PublicProfileView({ username, tab: initialTab }: { username: str
         tab === key ? "bg-black text-white" : "bg-white"
       }`}
     >
-      <span className={`mt-1 text-[12px] ${tab === key ? "text-white/80" : "text-mute"}`}>{label}</span>
-      <span className="font-pixel text-[22px] leading-none font-bold">{value ?? "-"}</span>
+      <span className={`mt-1 text-[13px] ${tab === key ? "text-white/80" : "text-mute"}`}>{label}</span>
+      <span className="text-[22px] leading-none font-bold">{value ?? "-"}</span>
     </button>
   );
 
@@ -134,7 +134,7 @@ export function PublicProfileView({ username, tab: initialTab }: { username: str
         <div className="flex items-center gap-4">
           <Avatar id={profile.id} name={name} avatarUrl={profile.avatarUrl} size={64} />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-pixel text-[20px] font-bold">{name}</p>
+            <p className="truncate text-[20px] font-bold">{name}</p>
             <p className="truncate text-[13px] text-mute">@{profile.username}</p>
             <div className="mt-1 flex flex-wrap gap-1.5">
               {isMe && <span className="mac-chip">This is you</span>}

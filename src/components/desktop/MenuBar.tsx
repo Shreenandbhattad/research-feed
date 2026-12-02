@@ -99,7 +99,7 @@ export function MenuBar() {
   return (
     <header
       ref={barRef}
-      className="fixed inset-x-0 top-0 z-50 flex h-[26px] items-stretch border-b-2 border-black bg-white px-1 font-pixel text-[15px] font-semibold shadow-[0_2px_0_rgb(0_0_0/0.25)]"
+      className="fixed inset-x-0 top-0 z-50 flex h-[26px] items-stretch border-b-2 border-black bg-white px-1 text-[15px] font-semibold shadow-[0_2px_0_rgb(0_0_0/0.25)]"
     >
       {button("app", <i className="mac-rainbow-v block h-[15px] w-[17px] border-[1.5px] border-black" />, "Citetheory menu")}
       <span className="flex items-center px-2 font-bold">Citetheory</span>

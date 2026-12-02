@@ -99,7 +99,7 @@ export function PeopleView() {
       )}
 
       <Panel title="Find people">
-        <label htmlFor="people-search" className="font-pixel text-[14px] font-bold">
+        <label htmlFor="people-search" className="text-[14px] font-bold">
           Search by username or name
         </label>
         <input

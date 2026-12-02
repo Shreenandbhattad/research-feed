@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCommentCount } from "@/lib/client/discuss";
-import { libraryActions, useLibrary } from "@/lib/client/library";
+import { libraryActions, useLibraryFlags } from "@/lib/client/library";
 import { taste } from "@/lib/client/taste";
 import { discussPath } from "@/lib/discuss/format";
 import { formatCount } from "@/lib/format";
@@ -22,20 +22,18 @@ type Props = {
 };
 
 const baseButtonClass =
-  "flex flex-col items-center gap-1 font-pixel text-[12px] font-semibold text-white [text-shadow:1px_1px_0_#000] focus-visible:outline-2 focus-visible:outline-white";
+  "flex flex-col items-center gap-1 text-[13px] font-semibold text-white [text-shadow:0_1px_2px_rgba(0,0,0,.6)] focus-visible:outline-2 focus-visible:outline-white";
 const bubbleClass =
   "grid size-10 place-items-center rounded-[8px] border-2 border-black bg-white text-black shadow-[2px_2px_0_#000] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none";
 
 /** Right-hand action column: upvotes, discussion, share, captions, read paper. */
 export function ActionBar({ item, compact = false, captionsOn, onToggleCaptions, onNotify, onLight = false }: Props) {
   const bubble = compact ? bubbleClass.replace("size-10", "size-9") : bubbleClass;
-  const buttonClass = onLight ? baseButtonClass.replace("text-white [text-shadow:1px_1px_0_#000]", "text-black") : baseButtonClass;
+  const buttonClass = onLight ? baseButtonClass.replace("text-white [text-shadow:0_1px_2px_rgba(0,0,0,.6)]", "text-black") : baseButtonClass;
   const label = (text: string) => (compact ? null : text);
   const [sharing, setSharing] = useState(false);
   const count = useCommentCount(item.id);
-  const { liked, saved } = useLibrary();
-  const isLiked = item.id in liked;
-  const isSaved = item.id in saved;
+  const { liked: isLiked, saved: isSaved } = useLibraryFlags(item.id);
 
   const share = () => setSharing(true);
 

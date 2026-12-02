@@ -115,7 +115,7 @@ export function InboxView() {
                       )}{" "}
                       sent you a post
                     </p>
-                    <span className="flex-none text-[12px] text-mute">{timeAgo(share.createdAt)}</span>
+                    <span className="flex-none text-[13px] text-mute">{timeAgo(share.createdAt)}</span>
                     {!share.readAt && <span className="mac-chip !bg-mac-blue !text-white">New</span>}
                   </div>
                   {share.note && <p className="px-3 pt-2 text-[14px]">&ldquo;{share.note}&rdquo;</p>}

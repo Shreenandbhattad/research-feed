@@ -66,7 +66,7 @@ export function TasteSetup({ topics, onDone }: { topics: TopicCount[]; onDone: (
         </p>
 
         <div>
-          <p className="mb-2 font-pixel text-[14px] font-bold">Fields</p>
+          <p className="mb-2 text-[14px] font-bold">Fields</p>
           <div className="flex flex-wrap gap-1.5">
             {fields.map((name) => (
               <button
@@ -85,8 +85,8 @@ export function TasteSetup({ topics, onDone }: { topics: TopicCount[]; onDone: (
         </div>
 
         <div>
-          <label htmlFor="seed-search" className="mb-2 block font-pixel text-[14px] font-bold">
-            Papers you love <span className="font-sans text-[12px] font-normal text-mute">({seeds.length} of {MAX_SEEDS})</span>
+          <label htmlFor="seed-search" className="mb-2 block text-[14px] font-bold">
+            Papers you love <span className="font-sans text-[13px] font-normal text-mute">({seeds.length} of {MAX_SEEDS})</span>
           </label>
           {seeds.length > 0 && (
             <ul className="mb-2 flex flex-col gap-1.5">
@@ -124,7 +124,7 @@ export function TasteSetup({ topics, onDone }: { topics: TopicCount[]; onDone: (
                     <li key={result.id} className="flex items-start gap-2 px-3 py-2">
                       <span className="min-w-0 flex-1">
                         <span className="line-clamp-2 block text-[13px] leading-snug font-semibold">{result.title}</span>
-                        <span className="block truncate text-[12px] text-mute">
+                        <span className="block truncate text-[13px] text-mute">
                           {[result.venue, result.year, result.source === "catalog" ? "In your feed" : "OpenAlex"].filter(Boolean).join(" · ")}
                         </span>
                       </span>

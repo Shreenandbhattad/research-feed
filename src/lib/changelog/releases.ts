@@ -7,6 +7,17 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.16.1",
+    date: "2026-12-02",
+    title: "Cleaner and quicker",
+    highlights: [
+      "Easier to read: buttons, tabs, tags and text use a clean typeface, and small text is a little bigger and darker.",
+      "Smoother scrolling: liking or saving a post no longer redraws the whole feed, and posts off screen wait until you reach them.",
+      "Reels use less power, since only the playing reel draws its blurred backdrop.",
+      "Papers no longer show publication dates in the future.",
+    ],
+  },
+  {
     version: "0.16.0",
     date: "2026-12-02",
     title: "Friends' portfolios and invites",

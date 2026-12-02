@@ -334,7 +334,7 @@ export function VideoStage({
 
   return (
     <div ref={rootRef} className="absolute inset-0 isolate overflow-hidden bg-neutral-950">
-      {!tall && backdropImage && (
+      {!tall && active && backdropImage && (
         <div
           aria-hidden="true"
           className="absolute inset-0 scale-[1.6] bg-cover bg-center opacity-60 blur-2xl [transform:translateZ(0)]"

@@ -201,7 +201,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
       <div className="mac-dither flex flex-1 flex-col gap-6 bg-[#e9e9e9] px-3 py-5 sm:px-6">
         {filter.topic && (
           <div className="mac-card flex items-center justify-between gap-3 bg-mac-note px-3 py-2">
-            <p className="font-pixel text-[15px] font-semibold">Showing #{topicLabel(filter.topic)}</p>
+            <p className="text-[15px] font-semibold">Showing #{topicLabel(filter.topic)}</p>
             <button type="button" className="mac-btn !py-0.5 !text-[13px]" onClick={() => selectTopic(null)}>
               Clear
             </button>
@@ -218,14 +218,14 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
 
         {loading && (
           <div className="mac-card mx-auto flex w-full max-w-[280px] flex-col items-center gap-3 px-5 py-4" role="status">
-            <p className="font-pixel text-[15px] font-semibold">Fetching posts</p>
+            <p className="text-[15px] font-semibold">Fetching posts</p>
             <div className="mac-progress w-full" />
           </div>
         )}
 
         {error && !loading && (
           <div className="mac-card flex flex-col gap-3 p-4" role="alert">
-            <p className="font-pixel text-[17px] font-bold">Could not load the feed</p>
+            <p className="text-[17px] font-bold">Could not load the feed</p>
             <p className="text-[13px] text-mute">{error}</p>
             <button type="button" className="mac-btn mac-btn-default w-fit" onClick={() => void loadMore()}>
               Try again
@@ -236,7 +236,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
         {exhausted && !error && (
           <div className="mac-card flex flex-col items-center gap-3 p-5 text-center">
             <span className="mac-rainbow-v block h-6 w-7 border-2 border-black" aria-hidden="true" />
-            <p className="font-pixel text-[17px] font-bold">
+            <p className="text-[17px] font-bold">
               {visible.length === 0 ? "Nothing here yet" : "You are all caught up"}
             </p>
             <p className="text-[13px] text-mute">

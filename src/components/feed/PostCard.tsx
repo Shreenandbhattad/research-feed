@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { memo, useCallback, useRef, useState } from "react";
 import { useCommentCount } from "@/lib/client/discuss";
-import { libraryActions, useLibrary } from "@/lib/client/library";
+import { libraryActions, useLibraryFlags } from "@/lib/client/library";
 import { taste } from "@/lib/client/taste";
 import { authorPath } from "@/lib/authors/path";
 import { discussPath } from "@/lib/discuss/format";
@@ -35,10 +35,8 @@ function byline(item: FeedItem): { name: string; detail: string } {
 }
 
 export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
-  const { liked, saved } = useLibrary();
+  const { liked: isLiked, saved: isSaved } = useLibraryFlags(item.id);
   const notify = useToast();
-  const isLiked = item.id in liked;
-  const isSaved = item.id in saved;
   const [burst, setBurst] = useState(0);
   const lastTap = useRef(0);
   const author = byline(item);
@@ -76,17 +74,17 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
   };
 
   return (
-    <article className="mac-card overflow-hidden" aria-label={item.title}>
+    <article className="mac-card overflow-hidden [contain-intrinsic-size:auto_560px] [content-visibility:auto]" aria-label={item.title}>
       <header className="flex items-center gap-3 border-b-2 border-black px-3 py-2">
         <span
           aria-hidden="true"
-          className="grid size-9 flex-none place-items-center border-2 border-black font-pixel text-[13px] font-bold text-white shadow-[2px_2px_0_#000]"
+          className="grid size-9 flex-none place-items-center border-2 border-black text-[13px] font-bold text-white shadow-[2px_2px_0_#000]"
           style={{ backgroundColor: pickColor(author.name, 2), textShadow: "1px 1px 0 #000" }}
         >
           {initials(author.name)}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-pixel text-[15px] leading-tight font-semibold">
+          <p className="truncate text-[15px] leading-tight font-semibold">
             {item.authors[0] ? (
               <Link href={authorPath(author.name)} className="hover:underline">
                 {author.name}
@@ -94,9 +92,9 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
             ) : (
               author.name
             )}{" "}
-            <span className="font-sans text-[12px] font-normal text-mute">{author.detail}</span>
+            <span className="font-sans text-[13px] font-normal text-mute">{author.detail}</span>
           </p>
-          <p className="flex gap-2 truncate text-[12px] text-mute">
+          <p className="flex gap-2 truncate text-[13px] text-mute">
             {item.publisher && <span>{item.publisher}</span>}
             {date && <time dateTime={item.publishedAt ?? undefined}>{date}</time>}
           </p>
@@ -147,7 +145,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         </button>
         <Link href={discussPath(item.id)} className="mac-icon-btn flex items-center gap-1" aria-label={`Discuss${comments ? ` (${comments} comments)` : ""}`}>
           <BubbleIcon size={23} />
-          {comments ? <span className="font-pixel text-[13px] font-bold">{formatCount(comments)}</span> : null}
+          {comments ? <span className="text-[13px] font-bold">{formatCount(comments)}</span> : null}
         </Link>
         {sharing && <ShareSheet item={item} onClose={() => setSharing(false)} notify={notify} />}
         <button type="button" onClick={share} className="mac-icon-btn" aria-label="Share">
@@ -166,7 +164,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
 
       <div className="flex flex-col gap-2 px-3 pt-1 pb-3">
         {(item.community?.likes != null || isLiked) && (
-          <p className="font-pixel text-[15px] font-semibold">
+          <p className="text-[15px] font-semibold">
             {item.community?.likes != null && `${formatCount(item.community.likes)} upvotes on ${item.community.name}`}
             {isLiked && <span className="ml-2 bg-mac-red px-1.5 text-white">Liked</span>}
           </p>

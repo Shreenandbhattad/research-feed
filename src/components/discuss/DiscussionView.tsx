@@ -209,7 +209,7 @@ export function DiscussionView({
                 role="tab"
                 aria-selected={sort === value}
                 onClick={() => setSort(value)}
-                className={`border-2 border-black px-2.5 py-0.5 font-pixel text-[13px] font-bold transition-colors ${sort === value ? "bg-black text-white" : "bg-white"}`}
+                className={`border-2 border-black px-2.5 py-0.5 text-[13px] font-bold transition-colors ${sort === value ? "bg-black text-white" : "bg-white"}`}
               >
                 {SORT_LABELS[value]}
               </button>
@@ -220,7 +220,7 @@ export function DiscussionView({
               type="button"
               aria-pressed={filter === "all"}
               onClick={() => setFilter("all")}
-              className={`border-2 border-black px-2 py-0.5 font-pixel text-[12px] font-bold ${filter === "all" ? "bg-black text-white" : "bg-white"}`}
+              className={`border-2 border-black px-2 py-0.5 text-[13px] font-bold ${filter === "all" ? "bg-black text-white" : "bg-white"}`}
             >
               All
             </button>
@@ -233,7 +233,7 @@ export function DiscussionView({
                   setFocusId(null);
                   setFilter(filter === kind ? "all" : kind);
                 }}
-                className={`border-2 border-black px-2 py-0.5 font-pixel text-[12px] font-bold ${
+                className={`border-2 border-black px-2 py-0.5 text-[13px] font-bold ${
                   filter === kind ? `${KIND_INFO[kind].chip} shadow-[2px_2px_0_#000]` : "bg-white"
                 }`}
               >
@@ -263,7 +263,7 @@ export function DiscussionView({
                           setHighlight(comment.id);
                           scrollToComment(comment.id);
                         }}
-                        className="mt-2 text-[12px] font-semibold text-mac-blue hover:underline"
+                        className="mt-2 text-[13px] font-semibold text-mac-blue hover:underline"
                       >
                         View in thread
                       </button>
@@ -281,7 +281,7 @@ export function DiscussionView({
             </>
           ) : tree.length === 0 ? (
             <div className="flex flex-col items-start gap-2 py-2">
-              <p className="font-pixel text-[16px] font-bold">No comments yet</p>
+              <p className="text-[16px] font-bold">No comments yet</p>
               <p className="text-[14px] text-mute">Start with a question, a critique or an insight. Tap the pen to write.</p>
             </div>
           ) : (
@@ -300,12 +300,12 @@ export function DiscussionView({
         <Panel title="About the paper">
           {item ? (
             <>
-              <p className="text-[12px] text-mute">
+              <p className="text-[13px] text-mute">
                 {[item.publisher, item.publishedAt ? formatDate(item.publishedAt) : null, SOURCE_STATUS_LABELS[item.sourceStatus]]
                   .filter(Boolean)
                   .join(" · ")}
               </p>
-              <h1 className="mt-1 font-pixel text-[18px] leading-snug font-bold">{item.title}</h1>
+              <h1 className="mt-1 text-[18px] leading-snug font-bold">{item.title}</h1>
               {item.authors.length > 0 && (
                 <p className="mt-1 line-clamp-2 text-[13px] text-mute">{item.authors.map((author) => author.name).join(", ")}</p>
               )}

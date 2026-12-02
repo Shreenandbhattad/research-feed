@@ -48,7 +48,7 @@ export function CommentCard({ comment, actions, children, onToggle, collapsed, r
             onClick={onToggle}
             aria-expanded={!collapsed}
             aria-label={collapsed ? "Expand thread" : "Collapse thread"}
-            className="grid size-5 place-items-center border-2 border-black bg-white font-mono text-[12px] leading-none font-bold"
+            className="grid size-5 place-items-center border-2 border-black bg-white font-mono text-[13px] leading-none font-bold"
           >
             {collapsed ? "+" : "-"}
           </button>
@@ -62,13 +62,13 @@ export function CommentCard({ comment, actions, children, onToggle, collapsed, r
           <span className="text-[13px] font-semibold text-mute">{name}</span>
         )}
         {!deleted && comment.kind !== "comment" && (
-          <span className={`border-2 border-black px-1.5 font-pixel text-[11px] font-bold ${KIND_INFO[comment.kind].chip}`}>
+          <span className={`border-2 border-black px-1.5 text-[13px] font-bold ${KIND_INFO[comment.kind].chip}`}>
             {KIND_INFO[comment.kind].label}
           </span>
         )}
-        <span className="text-[12px] text-mute">{timeAgo(comment.createdAt)}</span>
-        {comment.editedAt && !deleted && <span className="text-[12px] text-mute">edited</span>}
-        {collapsed && replies ? <span className="text-[12px] text-mute">({replies} {replies === 1 ? "reply" : "replies"} hidden)</span> : null}
+        <span className="text-[13px] text-mute">{timeAgo(comment.createdAt)}</span>
+        {comment.editedAt && !deleted && <span className="text-[13px] text-mute">edited</span>}
+        {collapsed && replies ? <span className="text-[13px] text-mute">({replies} {replies === 1 ? "reply" : "replies"} hidden)</span> : null}
       </header>
 
       {!collapsed && (
@@ -96,7 +96,7 @@ export function CommentCard({ comment, actions, children, onToggle, collapsed, r
           </div>
 
           {!deleted && mode !== "edit" && (
-            <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[12px] font-semibold">
+            <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[13px] font-semibold">
               <div className="flex items-center border-2 border-black bg-white">
                 <button
                   type="button"
@@ -107,7 +107,7 @@ export function CommentCard({ comment, actions, children, onToggle, collapsed, r
                 >
                   ▲
                 </button>
-                <span className="min-w-6 px-1 text-center font-pixel text-[13px]" aria-label={`Score ${comment.score}`}>
+                <span className="min-w-6 px-1 text-center text-[13px]" aria-label={`Score ${comment.score}`}>
                   {comment.score}
                 </span>
                 <button

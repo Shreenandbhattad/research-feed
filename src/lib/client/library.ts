@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type { FeedItem } from "../feed/types";
 import {
   EMPTY_LIBRARY,
@@ -37,4 +37,10 @@ export function useLibrary(): Library & { hiddenSet: Set<string> } {
   const library = useLocalStore(libraryStore);
   const hiddenSet = useMemo(() => new Set(library.hidden), [library.hidden]);
   return { ...library, hiddenSet };
+}
+
+export function useLibraryFlags(id: string): { liked: boolean; saved: boolean } {
+  const liked = useSyncExternalStore(libraryStore.subscribe, () => id in libraryStore.get().liked, () => false);
+  const saved = useSyncExternalStore(libraryStore.subscribe, () => id in libraryStore.get().saved, () => false);
+  return { liked, saved };
 }

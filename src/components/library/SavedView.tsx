@@ -24,7 +24,7 @@ function Tile({ item, onRemove, removeLabel }: { item: FeedItem; onRemove: () =>
         {poster ? (
           <>
             <Image src={poster} alt="" fill sizes="200px" className="object-cover" />
-            <span className="absolute inset-x-0 bottom-0 line-clamp-2 bg-black/70 px-1.5 py-1 text-[11px] leading-tight font-semibold text-white">
+            <span className="absolute inset-x-0 bottom-0 line-clamp-2 bg-black/70 px-1.5 py-1 text-[13px] leading-tight font-semibold text-white">
               {item.title}
             </span>
             <span className="absolute top-1.5 left-1.5 grid size-5 place-items-center border border-black bg-white">
@@ -61,13 +61,13 @@ export function SavedView() {
       <section className="flex items-center gap-4 border-b-2 border-black bg-white px-4 py-5">
         <span aria-hidden="true" className="mac-rainbow-v block size-20 flex-none border-2 border-black shadow-[3px_3px_0_#000]" />
         <div className="min-w-0 flex-1">
-          <h2 className="font-pixel text-[24px] leading-none font-bold">Your library</h2>
+          <h2 className="text-[24px] leading-none font-bold">Your library</h2>
           <p className="mt-1 text-[13px] text-mute">Everything you saved or liked, kept on this device.</p>
           <dl className="mt-3 flex gap-5">
             {stats.map((stat) => (
               <div key={stat.label} className="flex flex-col-reverse">
-                <dt className="text-[12px] text-mute">{stat.label}</dt>
-                <dd className="font-pixel text-[20px] leading-none font-bold">{stat.value}</dd>
+                <dt className="text-[13px] text-mute">{stat.label}</dt>
+                <dd className="text-[20px] leading-none font-bold">{stat.value}</dd>
               </div>
             ))}
           </dl>
@@ -91,7 +91,7 @@ export function SavedView() {
             <span className="grid size-12 place-items-center border-2 border-black bg-mac-yellow shadow-[2px_2px_0_#000]">
               {tab === "saved" ? <BookmarkIcon size={24} /> : <HeartIcon size={24} />}
             </span>
-            <p className="font-pixel text-[17px] font-bold">{tab === "saved" ? "Nothing saved yet" : "Nothing liked yet"}</p>
+            <p className="text-[17px] font-bold">{tab === "saved" ? "Nothing saved yet" : "Nothing liked yet"}</p>
             <p className="text-[13px] text-mute">
               {tab === "saved"
                 ? "Tap the bookmark on any post to keep it here."

@@ -66,7 +66,7 @@ function LikeList({ likes, showFriend }: { likes: FriendLikeEntry[]; showFriend:
           >
             {like.item.title}
           </a>
-          <p className="text-[12px] text-mute">
+          <p className="text-[13px] text-mute">
             {showFriend ? `${friendName(like.friend)} liked this` : (like.item.publisher ?? like.item.origin.label)}
           </p>
         </li>
@@ -114,7 +114,7 @@ function PaperTile({ item }: { item: FeedItem }) {
       {poster ? (
         <>
           <Image src={poster} alt="" fill sizes="200px" className="object-cover" />
-          <span className="absolute inset-x-0 bottom-0 line-clamp-2 bg-black/70 px-1.5 py-1 text-[11px] leading-tight font-semibold text-white">
+          <span className="absolute inset-x-0 bottom-0 line-clamp-2 bg-black/70 px-1.5 py-1 text-[13px] leading-tight font-semibold text-white">
             {item.title}
           </span>
         </>
@@ -179,9 +179,9 @@ export function FriendTastePanel({ friendId, name }: { friendId: string; name: s
       <div className="flex flex-col gap-4">
         {interests.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <p className="font-pixel text-[14px] font-bold">Top interests</p>
+            <p className="text-[14px] font-bold">Top interests</p>
             <InterestChips topics={interests} />
-            <p className="text-[12px] text-mute">Tap a topic to follow it too.</p>
+            <p className="text-[13px] text-mute">Tap a topic to follow it too.</p>
           </div>
         )}
         <div className="flex flex-col gap-2">
@@ -215,7 +215,7 @@ export function FriendsPicksPanel() {
       <div className="flex flex-col gap-3">
         <TopicChips likes={friends.likes} />
         <LikeList likes={friends.likes} showFriend />
-        <p className="text-[12px] text-mute">Papers your friends like also rank higher in your feed.</p>
+        <p className="text-[13px] text-mute">Papers your friends like also rank higher in your feed.</p>
       </div>
     </Panel>
   );
@@ -253,11 +253,11 @@ export function ShareLikesToggle({ userId }: { userId: string }) {
         <input type="checkbox" checked={on} disabled={busy} onChange={(event) => void change(event.target.checked)} />
         Share my interests, saves and likes with friends
       </label>
-      <p className="text-[12px] text-mute">
+      <p className="text-[13px] text-mute">
         Only friends who follow you back see your portfolio: your top interests, saved papers and likes. They also help pick
         papers for each other. Turning this off removes everything you shared.
       </p>
-      {problem && <p className="text-[12px] font-semibold text-mac-red">{problem}</p>}
+      {problem && <p className="text-[13px] font-semibold text-mac-red">{problem}</p>}
     </div>
   );
 }

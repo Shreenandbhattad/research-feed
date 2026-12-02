@@ -139,6 +139,12 @@ function authorsOf(work: OpenAlexWork): Author[] {
   return authors;
 }
 
+export function pastDate(value: string | null | undefined, now = Date.now()): string | null {
+  if (!value) return null;
+  const time = Date.parse(value);
+  return Number.isNaN(time) || time > now + DAY_MS ? null : value;
+}
+
 export function workToItem(work: OpenAlexWork, field: Field, rank: number): FeedItem {
   const topic = work.primary_topic?.display_name;
   return {
@@ -149,7 +155,7 @@ export function workToItem(work: OpenAlexWork, field: Field, rank: number): Feed
     summary: toPlainText(stripTags(reconstructAbstract(work.abstract_inverted_index))),
     authors: authorsOf(work),
     publisher: work.primary_location?.source?.display_name ?? null,
-    publishedAt: work.publication_date ?? null,
+    publishedAt: pastDate(work.publication_date),
     canonicalUrl: httpUrl(work.doi) ?? httpUrl(work.primary_location?.landing_page_url) ?? work.id,
     topics: topic && topic !== field.label ? [field.label, topic] : [field.label],
     entities: [],

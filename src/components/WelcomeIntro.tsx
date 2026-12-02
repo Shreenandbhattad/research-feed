@@ -104,7 +104,7 @@ export function WelcomeIntro() {
                   <Icon size={20} />
                 </span>
                 <span>
-                  <span className="block font-pixel text-[15px] font-bold">{title}</span>
+                  <span className="block text-[15px] font-bold">{title}</span>
                   <span className="block text-[13px] leading-snug text-[#444]">{text}</span>
                 </span>
               </li>
@@ -119,7 +119,7 @@ export function WelcomeIntro() {
                 Sign in
               </Link>
             )}
-            <span className="ml-auto text-[12px] font-semibold text-mute italic">Every post leads you deeper into its topic.</span>
+            <span className="ml-auto text-[13px] font-semibold text-mute italic">Every post leads you deeper into its topic.</span>
           </div>
         </div>
         <div className="h-1.5 w-full bg-black/10" aria-hidden="true">

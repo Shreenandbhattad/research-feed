@@ -27,7 +27,7 @@ function Bubble({
       onClick={onClick}
       aria-pressed={active}
       title={title}
-      className="group flex w-[70px] flex-none flex-col items-center gap-1.5"
+      className="group flex w-[82px] flex-none flex-col items-center gap-1.5"
     >
       <span
         className={`grid size-[62px] place-items-center rounded-full p-[3px] transition group-active:scale-95 ${
@@ -39,7 +39,7 @@ function Bubble({
         </span>
       </span>
       <span
-        className={`max-w-full truncate px-1 font-pixel text-[12px] font-semibold ${active ? "bg-black text-white" : ""}`}
+        className={`max-w-full truncate px-1 text-[12px] font-semibold tracking-tight ${active ? "bg-black text-white" : ""}`}
       >
         {label}
       </span>
@@ -64,7 +64,7 @@ export function StoriesRow({ topics, active, onSelect }: Props) {
             onClick={() => onSelect(active === topic.name ? null : topic.name)}
           >
             <span
-              className="grid size-full place-items-center font-pixel text-[17px] font-bold text-white"
+              className="grid size-full place-items-center text-[17px] font-bold text-white"
               style={{ backgroundColor: pickColor(topic.name), textShadow: "2px 2px 0 #000" }}
             >
               {initials(label)}

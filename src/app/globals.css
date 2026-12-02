@@ -5,7 +5,7 @@
   --color-accent-soft: #ff8fa3;
   --color-plat: #dddddd;
   --color-plat-dark: #cbcbcb;
-  --color-mute: #6b6b6b;
+  --color-mute: #545454;
   --color-mac-cyan: #2ec8e6;
   --color-mac-pink: #ff5fa2;
   --color-mac-yellow: #ffd12a;
@@ -143,6 +143,8 @@ video::cue {
   position: fixed;
   inset: 0;
   background-size: cover;
+  transform: translateZ(0);
+  contain: strict;
 }
 
 .mac-win {
@@ -273,9 +275,10 @@ video::cue {
     inset -1px -1px 0 #8a8a8a,
     2px 2px 0 #000;
   color: #000;
-  font-family: var(--font-pixel);
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -304,8 +307,9 @@ video::cue {
   background: #fff;
   box-shadow: 1px 1px 0 #000;
   color: #000;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
   line-height: 1.5;
 }
 
@@ -381,8 +385,8 @@ video::cue {
   border-radius: 6px 6px 0 0;
   background: var(--color-plat-dark);
   color: #333;
-  font-family: var(--font-pixel);
-  font-size: 14px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -401,8 +405,8 @@ video::cue {
   border: 2px solid #000;
   background: #fff;
   box-shadow: 3px 3px 0 #000;
-  font-family: var(--font-pixel);
-  font-size: 15px;
+  font-family: var(--font-sans);
+  font-size: 14px;
   font-weight: 600;
 }
 .mac-menu-item {

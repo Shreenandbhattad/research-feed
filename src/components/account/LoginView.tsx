@@ -96,13 +96,13 @@ export function LoginView({ next }: { next: string }) {
               <GoogleMark />
               Continue with Google
             </button>
-            <div className="my-4 flex items-center gap-3 font-pixel text-[13px] text-mute" aria-hidden="true">
+            <div className="my-4 flex items-center gap-3 text-[13px] text-mute" aria-hidden="true">
               <span className="h-0 flex-1 border-t-2 border-dotted border-black" />
               or
               <span className="h-0 flex-1 border-t-2 border-dotted border-black" />
             </div>
             <form onSubmit={send} className="flex flex-col gap-3" noValidate>
-              <label htmlFor="email" className="font-pixel text-[14px] font-bold">
+              <label htmlFor="email" className="text-[14px] font-bold">
                 Email
               </label>
               <input
@@ -126,7 +126,7 @@ export function LoginView({ next }: { next: string }) {
             <p className="text-[14px]">
               We sent a code to <span className="font-semibold">{normalizeEmail(email)}</span>.
             </p>
-            <label htmlFor="code" className="font-pixel text-[14px] font-bold">
+            <label htmlFor="code" className="text-[14px] font-bold">
               Code
             </label>
             <input
@@ -164,7 +164,7 @@ export function LoginView({ next }: { next: string }) {
         <p role="alert" aria-live="polite" className="mt-3 min-h-[20px] text-[13px] font-semibold text-mac-red">
           {error}
         </p>
-        <p className="mt-1 text-[12px] text-mute">
+        <p className="mt-1 text-[13px] text-mute">
           We store your email, your name and your library. Nothing is shared.
         </p>
       </Panel>

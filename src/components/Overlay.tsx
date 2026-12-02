@@ -32,15 +32,15 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand }: 
         aria-label={`Show details for ${item.title}`}
         className="reel-collapse pointer-events-auto flex max-w-full items-center gap-2 border-2 border-black bg-white/90 px-2 py-1 text-left text-black shadow-[2px_2px_0_#000]"
       >
-        <span className="min-w-0 truncate font-pixel text-[13px] font-bold">{item.title}</span>
-        <span className="flex-none font-pixel text-[12px] font-semibold underline">More</span>
+        <span className="min-w-0 truncate text-[13px] font-bold">{item.title}</span>
+        <span className="flex-none text-[13px] font-semibold underline">More</span>
       </button>
     );
   }
 
   return (
     <div className="reel-collapse pointer-events-auto flex flex-col gap-2 pr-2">
-      <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium">
+      <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium">
         <span className="mac-chip font-bold">{SOURCE_TYPE_LABELS[item.sourceType]}</span>
         {item.whyRecommended && <span className="mac-chip bg-mac-yellow">{item.whyRecommended}</span>}
         {item.explainer && (
@@ -50,7 +50,7 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand }: 
           </span>
         )}
         {item.community?.views != null && (
-          <span className="inline-flex items-center gap-1 font-pixel text-[12px] text-white [text-shadow:1px_1px_0_#000]">
+          <span className="inline-flex items-center gap-1 text-[13px] text-white [text-shadow:0_1px_2px_rgba(0,0,0,.6)]">
             <EyeIcon size={12} />
             {formatCount(item.community.views)} views
           </span>
@@ -58,7 +58,7 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand }: 
       </div>
 
       <h2
-        className={`font-pixel leading-tight font-bold text-balance [text-shadow:2px_2px_0_#000] ${compact ? "line-clamp-2 text-[16px]" : "text-[19px]"}`}
+        className={`leading-tight font-bold text-balance [text-shadow:0_1px_3px_rgba(0,0,0,.65)] ${compact ? "line-clamp-2 text-[16px]" : "text-[19px]"}`}
       >
         <a href={item.canonicalUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
           {item.title}
@@ -72,7 +72,7 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand }: 
               <Link
                 href={authorPath(author.name)}
                 title={author.affiliation ?? undefined}
-                className="block border border-black bg-white px-1.5 text-[12px] font-semibold text-black shadow-[1px_1px_0_#000] hover:bg-mac-yellow"
+                className="block border border-black bg-white px-1.5 text-[13px] font-semibold text-black shadow-[1px_1px_0_#000] hover:bg-mac-yellow"
               >
                 {author.name}
               </Link>
@@ -83,7 +83,7 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand }: 
               <button
                 type="button"
                 onClick={() => setShowAllAuthors((value) => !value)}
-                className="px-1.5 font-pixel text-[12px] font-semibold text-white [text-shadow:1px_1px_0_#000] hover:underline"
+                className="px-1.5 text-[13px] font-semibold text-white [text-shadow:0_1px_2px_rgba(0,0,0,.6)] hover:underline"
               >
                 {showAllAuthors ? "show less" : `+${hiddenAuthors} more`}
               </button>

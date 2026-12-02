@@ -49,7 +49,7 @@ export function Composer({ onSubmit, onCancel, initialBody = "", initialKind = "
             role="radio"
             aria-checked={kind === value}
             onClick={() => setKind(value)}
-            className={`border-2 border-black px-2 py-0.5 font-pixel text-[12px] font-bold ${
+            className={`border-2 border-black px-2 py-0.5 text-[13px] font-bold ${
               kind === value ? `${KIND_INFO[value].chip} shadow-[2px_2px_0_#000]` : "bg-[#eee] text-[#555]"
             }`}
           >
@@ -57,7 +57,7 @@ export function Composer({ onSubmit, onCancel, initialBody = "", initialKind = "
           </button>
         ))}
       </div>
-      {!compact && <p className="text-[12px] text-mute">{KIND_INFO[kind].hint}</p>}
+      {!compact && <p className="text-[13px] text-mute">{KIND_INFO[kind].hint}</p>}
       <textarea
         value={body}
         maxLength={MAX}
@@ -77,7 +77,7 @@ export function Composer({ onSubmit, onCancel, initialBody = "", initialKind = "
             Cancel
           </button>
         )}
-        <span className="ml-auto text-[11px] text-mute">Links, &gt; quotes and `code` work</span>
+        <span className="ml-auto text-[13px] text-mute">Links, &gt; quotes and `code` work</span>
       </div>
       {error && (
         <p role="alert" className="text-[13px] font-semibold text-mac-red">

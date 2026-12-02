@@ -58,7 +58,7 @@ export function InviteButton({ username }: { username: string | null }) {
           <p aria-live="polite" className={`min-h-[18px] text-[13px] font-semibold ${message?.good ? "text-mac-green" : "text-mac-red"}`}>
             {message?.text}
           </p>
-          <p className="text-[12px] text-mute">Opens an invite with a link to join, ready to send.</p>
+          <p className="text-[13px] text-mute">Opens an invite with a link to join, ready to send.</p>
         </form>
       )}
     </>
