@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { sendInvite } from "@/lib/client/invite";
+import { inviteMailto, sendInvite } from "@/lib/client/invite";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function InviteButton() {
+export function InviteButton({ username }: { username: string | null }) {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,6 +25,9 @@ export function InviteButton() {
     if (result.ok) {
       setEmail("");
       setMessage({ text: `Invite sent to ${address}.`, good: true });
+    } else if ("fallback" in result) {
+      window.location.href = inviteMailto(address, window.location.origin, username);
+      setMessage({ text: "Your email app has the invite ready to send.", good: true });
     } else {
       setMessage({ text: result.error, good: false });
     }
@@ -55,7 +58,7 @@ export function InviteButton() {
           <p aria-live="polite" className={`min-h-[18px] text-[13px] font-semibold ${message?.good ? "text-mac-green" : "text-mac-red"}`}>
             {message?.text}
           </p>
-          <p className="text-[12px] text-mute">We email them a link to join, from Citetheory. Up to 5 invites a day.</p>
+          <p className="text-[12px] text-mute">Opens an invite with a link to join, ready to send.</p>
         </form>
       )}
     </>

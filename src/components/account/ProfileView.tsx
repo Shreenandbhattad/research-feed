@@ -288,7 +288,7 @@ export function ProfileView() {
           <Link href="/people" className="mac-btn mac-btn-default">
             Find people
           </Link>
-          <InviteButton />
+          <InviteButton username={username} />
           <Link href="/inbox" className="mac-btn">
             Shared with you
             {unread > 0 && <span className="ml-1 bg-mac-red px-1.5 text-white">{unread}</span>}

@@ -258,7 +258,7 @@ Every variable is optional. See [`.env.example`](.env.example).
 | `OPENALEX_DAYS`     | `120`                             | How far back to look for new papers (7 to 730 days) |
 | `NEXT_PUBLIC_SUPABASE_URL` | none                     | Supabase project URL. With the key below, turns on sign in and synced libraries |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | none                | Supabase anon or publishable key. Safe in the browser because row level security protects the data |
-| `RESEND_API_KEY`                | none                | Server only, never `NEXT_PUBLIC_`. Lets `/api/invite` email invites from Citetheory. Without it, invites are switched off |
+| `RESEND_API_KEY`                | none                | Server only, never `NEXT_PUBLIC_`. Lets `/api/invite` email invites from Citetheory. Without it, Invite opens the user's own email app |
 | `INVITE_FROM`                   | none                | Sender for invites, on a domain verified in Resend, for example `Citetheory <invites@citetheory.app>` |
 | `OPENALEX_API_KEY`  | none                              | Free OpenAlex key from openalex.org/settings/api. Without it, requests share a small daily budget per IP address. Server only |
 
