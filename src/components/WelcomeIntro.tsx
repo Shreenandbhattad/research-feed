@@ -119,7 +119,7 @@ export function WelcomeIntro() {
                 Sign in
               </Link>
             )}
-            <span className="ml-auto text-[12px] font-semibold text-mute italic">Every post links to its source.</span>
+            <span className="ml-auto text-[12px] font-semibold text-mute italic">Every post leads you deeper into its topic.</span>
           </div>
         </div>
         <div className="h-1.5 w-full bg-black/10" aria-hidden="true">
