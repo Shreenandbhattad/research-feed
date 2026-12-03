@@ -1,48 +1,5 @@
 [
   {
-    "slug": "transformer",
-    "title": "Attention Is All You Need",
-    "summary": "The Transformer replaces recurrence with scaled dot-product attention, reaching 28.4 BLEU on WMT 2014 English to German after 3.5 days of training.",
-    "authors": [
-      "Ashish Vaswani",
-      "Noam Shazeer",
-      "Niki Parmar",
-      "Jakob Uszkoreit",
-      "Llion Jones",
-      "Aidan N. Gomez",
-      "Łukasz Kaiser",
-      "Illia Polosukhin"
-    ],
-    "publisher": "NeurIPS 2017",
-    "publishedAt": "2017-06-12",
-    "canonicalUrl": "https://arxiv.org/abs/1706.03762",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Machine Learning",
-      "Language"
-    ]
-  },
-  {
-    "slug": "chinchilla",
-    "title": "Training Compute-Optimal Large Language Models",
-    "summary": "For a fixed compute budget, model size and training data should grow in equal proportion. A 70 billion parameter model trained on 1.4 trillion tokens beat a model four times its size.",
-    "authors": [
-      "Jordan Hoffmann",
-      "Sebastian Borgeaud",
-      "Arthur Mensch",
-      "Laurent Sifre",
-      "Oriol Vinyals"
-    ],
-    "publisher": "NeurIPS 2022",
-    "publishedAt": "2022-03-29",
-    "canonicalUrl": "https://arxiv.org/abs/2203.15556",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Computer Science",
-      "cs.CL"
-    ]
-  },
-  {
     "slug": "llm-mental-health",
     "title": "Large language models as mental health resources: Patterns of use in the United States.",
     "summary": "A survey of US adults with ongoing mental health conditions finds 48.7% of chatbot users turned to them for psychological support, most reported benefits, 37.8% rated them above human therapy, and 9.0% met harmful responses.",
@@ -96,6 +53,49 @@
     "topics": [
       "Computer Science",
       "cs.LG"
+    ]
+  },
+  {
+    "slug": "chinchilla",
+    "title": "Training Compute-Optimal Large Language Models",
+    "summary": "For a fixed compute budget, model size and training data should grow in equal proportion. A 70 billion parameter model trained on 1.4 trillion tokens beat a model four times its size.",
+    "authors": [
+      "Jordan Hoffmann",
+      "Sebastian Borgeaud",
+      "Arthur Mensch",
+      "Laurent Sifre",
+      "Oriol Vinyals"
+    ],
+    "publisher": "NeurIPS 2022",
+    "publishedAt": "2022-03-29",
+    "canonicalUrl": "https://arxiv.org/abs/2203.15556",
+    "sourceStatus": "peer-reviewed",
+    "topics": [
+      "Computer Science",
+      "cs.CL"
+    ]
+  },
+  {
+    "slug": "transformer",
+    "title": "Attention Is All You Need",
+    "summary": "The Transformer replaces recurrence with scaled dot-product attention, reaching 28.4 BLEU on WMT 2014 English to German after 3.5 days of training.",
+    "authors": [
+      "Ashish Vaswani",
+      "Noam Shazeer",
+      "Niki Parmar",
+      "Jakob Uszkoreit",
+      "Llion Jones",
+      "Aidan N. Gomez",
+      "Łukasz Kaiser",
+      "Illia Polosukhin"
+    ],
+    "publisher": "NeurIPS 2017",
+    "publishedAt": "2017-06-12",
+    "canonicalUrl": "https://arxiv.org/abs/1706.03762",
+    "sourceStatus": "peer-reviewed",
+    "topics": [
+      "Machine Learning",
+      "Language"
     ]
   },
   {

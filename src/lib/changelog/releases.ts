@@ -7,6 +7,18 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.17.0",
+    date: "2026-12-04",
+    title: "A feed that keeps up with you",
+    highlights: [
+      "Open or save a paper and related work rises within the same visit, not days later.",
+      "What you just read steps aside, so the top of the feed stays fresh.",
+      "Posts you keep scrolling past slowly make way for new ones.",
+      "Explainers move more smoothly, with a progress bar that fills as each chapter plays.",
+      "Windows and panels open with smoother motion.",
+    ],
+  },
+  {
     version: "0.16.1",
     date: "2026-12-02",
     title: "Cleaner and quicker",

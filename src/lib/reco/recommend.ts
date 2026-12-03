@@ -14,6 +14,9 @@ export type Parts = {
   follow: number;
   author: number;
   social: number;
+  session: number;
+  fatigue: number;
+  repeat: number;
 };
 
 export type Because = {
@@ -30,6 +33,7 @@ export type RecommendOptions = {
   allow?: (doc: Doc) => boolean;
   config?: RecoConfig;
   social?: Social;
+  seen?: Record<string, number>;
 };
 
 const ANCHOR_VERB: Record<string, string> = {
@@ -204,6 +208,22 @@ function explain(ranked: Omit<Ranked, "reason">, profile: Profile, confident: bo
   return doc.item.whyRecommended ?? `Popular in ${field}`;
 }
 
+export function sessionVector(profile: Profile, now: number, config: RecoConfig = DEFAULT_CONFIG): Map<string, number> {
+  const since = now - config.sessionWindowHours * 3_600_000;
+  const sum = new Map<string, number>();
+  for (const anchor of profile.anchors) {
+    if (anchor.at < since || anchor.at > now + 60_000) continue;
+    const weight = 0.5 ** ((now - anchor.at) / (config.sessionHalfLifeHours * 3_600_000));
+    for (const [term, value] of anchor.terms) sum.set(term, (sum.get(term) ?? 0) + weight * value);
+  }
+  return unit(sum);
+}
+
+export function fatigueOf(count: number | undefined): number {
+  if (!count || count < 2) return 0;
+  return Math.min(1, (count - 1) / 3);
+}
+
 export function recommend(index: Index, profile: Profile, options: RecommendOptions): Ranked[] {
   const config = options.config ?? DEFAULT_CONFIG;
   const muted = new Set(profile.muted);
@@ -213,6 +233,11 @@ export function recommend(index: Index, profile: Profile, options: RecommendOpti
   const vector = profileVector(profile, index);
   const follows = new Set(profile.follows);
   const social = options.social ?? EMPTY_SOCIAL;
+  const seen = options.seen ?? {};
+  const sessionStart = options.now - config.sessionWindowHours * 3_600_000;
+  const anchored = new Set(profile.anchors.filter((anchor) => anchor.at < sessionStart).map((anchor) => anchor.id));
+  const justSeen = new Set(profile.anchors.filter((anchor) => anchor.at >= sessionStart).map((anchor) => anchor.id));
+  const session = sessionVector(profile, options.now, config);
   let learnedPeak = 0;
   for (const value of Object.values(profile.authors)) learnedPeak = Math.max(learnedPeak, value);
 
@@ -258,6 +283,9 @@ export function recommend(index: Index, profile: Profile, options: RecommendOpti
       follow: doc.authors.some((name) => follows.has(name)) ? 1 : 0,
       author: author?.value ?? 0,
       social: Math.min(1, because.friends.length / 2),
+      session: session.size && !justSeen.has(doc.item.id) ? Math.max(0, cosine(doc.vec, session)) : 0,
+      fatigue: justSeen.has(doc.item.id) || anchored.has(doc.item.id) ? 0 : fatigueOf(seen[doc.item.id]),
+      repeat: justSeen.has(doc.item.id) ? 1 : 0,
     };
     const score =
       relevanceWeight * blended +
@@ -266,7 +294,10 @@ export function recommend(index: Index, profile: Profile, options: RecommendOpti
       weights.novelty * parts.novelty * 0.3 +
       config.followBoost * parts.follow +
       config.authorBoost * parts.author +
-      config.socialBoost * parts.social;
+      config.socialBoost * parts.social +
+      config.sessionBoost * parts.session -
+      config.fatigue * parts.fatigue -
+      config.justSeenPenalty * parts.repeat;
     return { doc, score, parts, because: { ...because, author: author ? { name: author.name, partner: author.partner } : null } };
   });
   scored.sort((a, b) => b.score - a.score || (a.doc.item.id < b.doc.item.id ? -1 : 1));

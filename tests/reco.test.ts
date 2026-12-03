@@ -114,7 +114,8 @@ describe("recommend", () => {
     profile = applyEvent(profile, { type: "seed" }, subject(ITEMS[4]!), NOW);
     const ranked = recommend(index, profile, options);
     const top = ranked.slice(0, 2).map((entry) => entry.doc.item.id);
-    expect(top).toContain("a1");
+    expect(top).toContain("a2");
+    expect(top).not.toContain("a1");
     const a2 = ranked.find((entry) => entry.doc.item.id === "a2")!;
     expect(a2.reason).toMatch(/Similar to "Inflation expectations|Matches your interest in Economics/);
   });

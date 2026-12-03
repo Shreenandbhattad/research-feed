@@ -28,6 +28,7 @@ export async function fetchRankedPage(
   day: number,
   signal?: AbortSignal,
   social: Social = EMPTY_SOCIAL,
+  seen: Record<string, number> = {},
 ): Promise<FeedPage> {
   const response = await fetch("/api/recommend", {
     method: "POST",
@@ -38,6 +39,7 @@ export async function fetchRankedPage(
       limit,
       day,
       social,
+      seen,
       filter: { sourceTypes: filter.sourceTypes, videoOnly: filter.videoOnly, topic: filter.topic },
     }),
     signal,

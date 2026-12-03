@@ -207,6 +207,7 @@ export async function getRankedPage(
   seed: number,
   now: number,
   social?: Social,
+  seen?: Record<string, number>,
 ): Promise<FeedPage> {
   if (filter.generatedOnly) return sandboxPage(filter, cursor, limit);
   const catalog = await getCatalog();
@@ -218,6 +219,7 @@ export async function getRankedPage(
     count: Math.min(window, allowed.size),
     allow: (doc) => allowed.has(doc.item.id),
     social,
+    seen,
   });
   const start = Math.max(0, cursor);
   const end = start + limit;

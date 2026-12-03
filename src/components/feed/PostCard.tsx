@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { memo, useCallback, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useCommentCount } from "@/lib/client/discuss";
+import { watchImpression } from "@/lib/client/impressions";
 import { libraryActions, useLibraryFlags } from "@/lib/client/library";
 import { taste } from "@/lib/client/taste";
 import { authorPath } from "@/lib/authors/path";
@@ -36,6 +37,11 @@ function byline(item: FeedItem): { name: string; detail: string } {
 
 export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
   const { liked: isLiked, saved: isSaved } = useLibraryFlags(item.id);
+  const cardRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const card = cardRef.current;
+    return card ? watchImpression(card, item.id) : undefined;
+  }, [item.id]);
   const notify = useToast();
   const [burst, setBurst] = useState(0);
   const lastTap = useRef(0);
@@ -74,7 +80,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
   };
 
   return (
-    <article className="mac-card overflow-hidden [contain-intrinsic-size:auto_560px] [content-visibility:auto]" aria-label={item.title}>
+    <article ref={cardRef} className="mac-card overflow-hidden [contain-intrinsic-size:auto_560px] [content-visibility:auto]" aria-label={item.title}>
       <header className="flex items-center gap-3 border-b-2 border-black px-3 py-2">
         <span
           aria-hidden="true"

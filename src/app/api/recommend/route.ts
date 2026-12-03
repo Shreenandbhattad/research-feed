@@ -16,6 +16,10 @@ const bodySchema = z.object({
   limit: z.number().int().min(1).max(20).default(6),
   day: z.number().int(),
   social: socialSchema,
+  seen: z
+    .record(z.string().max(200), z.number().int().min(1).max(100))
+    .refine((value) => Object.keys(value).length <= 200)
+    .default({}),
   filter: z
     .object({
       sourceTypes: z.array(z.enum(SOURCE_TYPES)).max(SOURCE_TYPES.length).default([]),
@@ -48,6 +52,7 @@ export async function POST(request: NextRequest) {
       day,
       day * DAY_MS,
       parsed.data.social,
+      parsed.data.seen,
     );
     return NextResponse.json(page, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {

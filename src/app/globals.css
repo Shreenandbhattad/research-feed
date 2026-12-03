@@ -157,7 +157,7 @@ video::cue {
     3px 3px 0 #000,
     inset 1px 1px 0 #fff,
     inset -1px -1px 0 #888;
-  animation: mac-open 0.18s steps(4);
+  animation: mac-open 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @keyframes mac-open {
@@ -369,7 +369,7 @@ video::cue {
   background: repeating-linear-gradient(-45deg, #000 0 6px, #fff 6px 12px);
   background-size: 17px 17px;
   box-shadow: 2px 2px 0 #000;
-  animation: mac-barber 0.6s steps(4) infinite;
+  animation: mac-barber 0.9s linear infinite;
 }
 @keyframes mac-barber {
   to {
@@ -504,7 +504,7 @@ video::cue {
 }
 
 .reel-collapse {
-  animation: reel-in 0.24s steps(3) both;
+  animation: reel-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

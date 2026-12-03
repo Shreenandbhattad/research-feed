@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchFeedPage, fetchRankedPage } from "@/lib/client/api";
 import { friendSocial, useFriendLikes } from "@/lib/client/friend-likes";
+import { seenCounts } from "@/lib/client/impressions";
 import { useLibrary } from "@/lib/client/library";
 import { hasTaste, tasteStore, useTaste } from "@/lib/client/taste";
 import { currentDay } from "@/lib/reco/config";
@@ -73,7 +74,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
     try {
       const page = filter.generatedOnly
         ? await fetchFeedPage(nextCursor, pageSize, filter, controller.signal)
-        : await fetchRankedPage(snapshot.current, nextCursor, pageSize, filter, day.current, controller.signal, friendSocial());
+        : await fetchRankedPage(snapshot.current, nextCursor, pageSize, filter, day.current, controller.signal, friendSocial(), seenCounts());
       if (controller.signal.aborted) return;
       setItems((current) => {
         const seen = new Set(current.map((item) => item.id));
@@ -120,7 +121,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
     request.current = controller;
     snapshot.current = tasteStore.get();
     try {
-      const page = await fetchRankedPage(snapshot.current, 0, pageSize, filter, day.current, controller.signal, friendSocial());
+      const page = await fetchRankedPage(snapshot.current, 0, pageSize, filter, day.current, controller.signal, friendSocial(), seenCounts());
       if (controller.signal.aborted) return;
       setItems(page.items);
       setNextCursor(page.nextCursor);

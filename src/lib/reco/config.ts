@@ -35,6 +35,11 @@ export type RecoConfig = {
   socialBoost: number;
   friendTopicShare: number;
   topicSpread: number;
+  sessionBoost: number;
+  sessionHalfLifeHours: number;
+  sessionWindowHours: number;
+  fatigue: number;
+  justSeenPenalty: number;
 };
 
 export const DEFAULT_CONFIG: RecoConfig = {
@@ -71,6 +76,11 @@ export const DEFAULT_CONFIG: RecoConfig = {
   socialBoost: 0.3,
   friendTopicShare: 0.3,
   topicSpread: 0.5,
+  sessionBoost: 0.45,
+  sessionHalfLifeHours: 1,
+  sessionWindowHours: 6,
+  fatigue: 0.25,
+  justSeenPenalty: 0.6,
 };
 
 export const DAY_MS = 86_400_000;
