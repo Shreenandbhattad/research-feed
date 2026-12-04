@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00.100 --> 00:03.190
+In spring 2020, 11 European countries
+
+00:03.190 --> 00:05.260
+closed schools and locked down.
+
+00:05.260 --> 00:07.810
+By May, 12 to 15,000,000 people had been
+
+00:07.810 --> 00:11.930
+infected, between 3.2 and 4% of the population.
+
+00:12.733 --> 00:15.013
+The model starts from the reproduction number.
+
+00:15.013 --> 00:17.423
+Each country begins with its own R zero,
+
+00:17.423 --> 00:20.013
+and every intervention, once in place,
+
+00:20.013 --> 00:22.333
+multiplies it down by its own factor.
+
+00:22.333 --> 00:25.383
+Lockdown also gets a country specific effect.
+
+00:26.067 --> 00:29.517
+New infections come from past infections, scaled by R.
+
+00:29.517 --> 00:31.517
+Deaths follow infections weeks later,
+
+00:31.517 --> 00:33.667
+by the infection fatality ratio.
+
+00:33.667 --> 00:35.807
+So the model works backwards from recorded
+
+00:35.807 --> 00:38.257
+deaths to transmission weeks earlier.
+
+00:38.867 --> 00:40.717
+Only lockdown's effect could be pinned
+
+00:40.717 --> 00:43.057
+down on its own, and it was large:
+
+00:43.057 --> 00:45.707
+an 81% reduction in transmission.
+
+00:45.707 --> 00:47.977
+Across all 11 countries, R fell
+
+00:47.977 --> 00:51.487
+to an average of 0.66, below one.
+
+00:52.000 --> 00:54.390
+Comparing with a world without interventions,
+
+00:54.390 --> 00:56.890
+the authors estimate about 3.1 million
+
+00:56.890 --> 00:59.660
+deaths were averted by the start of May.
+
+01:00.100 --> 01:02.200
+The authors are clear about the limits.
+
+01:02.200 --> 01:04.820
+The model assumes that changes in R t are an immediate
+
+01:04.820 --> 01:07.350
+response to interventions rather than gradual changes
+
+01:07.350 --> 01:10.940
+in behaviour, and relies on incomplete death data.

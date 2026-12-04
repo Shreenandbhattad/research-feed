@@ -15,6 +15,7 @@ export const RELEASES: Release[] = [
       "What you just read steps aside, so the top of the feed stays fresh.",
       "Posts you keep scrolling past slowly make way for new ones.",
       "Explainers move more smoothly, with a progress bar that fills as each chapter plays.",
+      "Three new explainers beyond computer science: the first gravitational waves, the first image of a black hole, and how much Europe's lockdowns cut COVID-19 transmission.",
       "Windows and panels open with smoother motion.",
     ],
   },
