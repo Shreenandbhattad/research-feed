@@ -336,5 +336,101 @@
       "Politics",
       "Artificial intelligence"
     ]
+  },
+  {
+    "slug": "tariff-laffer",
+    "title": "Fiscal Limits to Protectionism: The 2025 U.S. Tariff Laffer Curve",
+    "summary": "Tariff revenue peaks at rates of 20 to 30 percent while U.S. welfare peaks at 0 to 10 percent; by January 2026, 20 percent of U.S. tariff rates were past their revenue peak.",
+    "authors": [
+      "Pau Pujolas",
+      "Jack Rossbach"
+    ],
+    "publisher": "arXiv",
+    "publishedAt": "2026-02-21",
+    "canonicalUrl": "https://arxiv.org/abs/2602.18938",
+    "sourceStatus": "preprint",
+    "topics": [
+      "Economics",
+      "Trade"
+    ],
+    "video": false,
+    "article": true
+  },
+  {
+    "slug": "sanctions-boomerang",
+    "title": "Do Sanctions Backfire? New Evidence on the Macroeconomic Effects of Supporting Ukraine",
+    "summary": "Sanctions on Russia raised prices in the countries imposing them by about 7.5 percent after 2022, with no robust loss in GDP per capita.",
+    "authors": [
+      "Vicente Rios",
+      "Izaskun Barba",
+      "Lisa Gianmoena"
+    ],
+    "publisher": "arXiv",
+    "publishedAt": "2026-09-11",
+    "canonicalUrl": "https://arxiv.org/abs/2609.12387",
+    "sourceStatus": "preprint",
+    "topics": [
+      "International Relations",
+      "Economics"
+    ],
+    "video": false,
+    "article": true
+  },
+  {
+    "slug": "preventive-trade-war",
+    "title": "Inefficient Peace or Preventive War?",
+    "summary": "When globalization shifts power fast, keeping some trade barriers can stop a declining power from starting a preventive trade war.",
+    "authors": [
+      "Liqun Liu",
+      "Tusi Wen"
+    ],
+    "publisher": "arXiv",
+    "publishedAt": "2021-11-30",
+    "canonicalUrl": "https://arxiv.org/abs/2111.15598",
+    "sourceStatus": "preprint",
+    "topics": [
+      "International Relations",
+      "Politics"
+    ],
+    "video": false,
+    "article": true
+  },
+  {
+    "slug": "india-emergency",
+    "title": "The Legacy of Authoritarianism in a Democracy",
+    "summary": "India's 1975 to 1977 emergency rule cost the Congress party about four points of vote share, up to 28 points in its chance of winning, and left lasting distrust of politicians.",
+    "authors": [
+      "Pramod Kumar Sur"
+    ],
+    "publisher": "arXiv",
+    "publishedAt": "2022-02-08",
+    "canonicalUrl": "https://arxiv.org/abs/2202.03682",
+    "sourceStatus": "preprint",
+    "topics": [
+      "Politics",
+      "History"
+    ],
+    "video": false,
+    "article": true
+  },
+  {
+    "slug": "regime-diffusion",
+    "title": "Unraveling 20th-century political regime dynamics using the physics of diffusion",
+    "summary": "Treating countries as particles in a space of political freedoms shows democracies change slowly, collapsing autocracies change fast, and in-between regimes are least stable.",
+    "authors": [
+      "Paula Pirker-Díaz",
+      "Matthew C. Wilson",
+      "Sönke Beier",
+      "Karoline Wiesner"
+    ],
+    "publisher": "arXiv",
+    "publishedAt": "2024-11-18",
+    "canonicalUrl": "https://arxiv.org/abs/2411.11484",
+    "sourceStatus": "preprint",
+    "topics": [
+      "Politics"
+    ],
+    "video": false,
+    "article": true
   }
 ]

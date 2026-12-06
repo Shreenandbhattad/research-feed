@@ -100,13 +100,17 @@ export const Slide = memo(function Slide({
   if (landscape && item.explainer.vertical) {
     return (
       <div className="absolute inset-0 flex justify-center bg-black">
-        <div className="relative aspect-[9/16] h-full max-w-[52%] flex-none">{stage({ showSpeed: false })}</div>
+        <div className="relative aspect-[9/16] h-full max-w-[52%] flex-none">
+          {stage({ showSpeed: false })}
+          {active && modes.length > 1 && (
+            <div className="pointer-events-none absolute inset-x-0 top-3 z-30 flex justify-center">
+              <ModeToggle mode={mode} modes={modes} />
+            </div>
+          )}
+        </div>
         <div className="relative z-20 flex w-[clamp(320px,40%,520px)] min-w-0 flex-none border-l-2 border-black bg-plat">
           <div className="flex flex-none flex-col items-center justify-between border-r-2 border-black/15 px-2 pt-[72px] pb-4">
-            <div className="flex flex-col items-center gap-2">
-              <div className="h-7">{active && mode === "watch" && <SpeedControl />}</div>
-              {active && <ModeToggle mode={mode} modes={modes} />}
-            </div>
+            <div className="h-7">{active && mode === "watch" && <SpeedControl />}</div>
             <ActionBar
               item={item}
               onLight
@@ -144,11 +148,6 @@ export const Slide = memo(function Slide({
     <>
       {stage()}
 
-      {active && modes.length > 1 && (
-        <div className={`pointer-events-none absolute right-3 z-30 ${mode === "watch" ? "top-[112px]" : "top-[72px]"}`}>
-          <ModeToggle mode={mode} modes={modes} />
-        </div>
-      )}
 
       {mode !== "read" && (
         <>

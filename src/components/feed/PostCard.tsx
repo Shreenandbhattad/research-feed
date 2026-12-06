@@ -80,7 +80,11 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
   };
 
   return (
-    <article ref={cardRef} className="mac-card overflow-hidden [contain-intrinsic-size:auto_560px] [content-visibility:auto]" aria-label={item.title}>
+    <article
+      ref={cardRef}
+      className="mac-card overflow-hidden [contain-intrinsic-size:auto_560px] [content-visibility:auto]"
+      aria-label={item.title}
+    >
       <header className="flex items-center gap-3 border-b-2 border-black px-3 py-2">
         <span
           aria-hidden="true"
@@ -132,7 +136,11 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         <div className="relative h-[150px] border-b-2 border-black select-none" onClick={onCoverTap}>
           <Cover item={item} />
           {burst > 0 && (
-            <span key={burst} aria-hidden="true" className="animate-pop pointer-events-none absolute top-1/2 left-1/2 text-mac-red">
+            <span
+              key={burst}
+              aria-hidden="true"
+              className="animate-pop pointer-events-none absolute top-1/2 left-1/2 text-mac-red"
+            >
               <HeartIcon filled size={104} strokeWidth={1.5} className="drop-shadow-[4px_4px_0_#000]" />
             </span>
           )}
@@ -149,7 +157,11 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         >
           <HeartIcon size={24} filled={isLiked} className={isLiked ? "text-mac-red" : ""} />
         </button>
-        <Link href={discussPath(item.id)} className="mac-icon-btn flex items-center gap-1" aria-label={`Discuss${comments ? ` (${comments} comments)` : ""}`}>
+        <Link
+          href={discussPath(item.id)}
+          className="mac-icon-btn flex items-center gap-1"
+          aria-label={`Discuss${comments ? ` (${comments} comments)` : ""}`}
+        >
           <BubbleIcon size={23} />
           {comments ? <span className="text-[13px] font-bold">{formatCount(comments)}</span> : null}
         </Link>
@@ -197,16 +209,27 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
             ))}
         </div>
 
-        <a
-          href={item.canonicalUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => taste.signal("open", item)}
-          className="mac-btn mt-1 w-fit"
-        >
-          <PaperIcon size={16} />
-          Read original
-        </a>
+        <div className="mt-1 flex flex-wrap gap-2">
+          {item.article && item.id.startsWith("sandbox:") && (
+            <Link
+              href={`/read/${item.id.slice("sandbox:".length)}`}
+              onClick={() => taste.signal("open", item)}
+              className="mac-btn mac-btn-default w-fit"
+            >
+              Read the explainer
+            </Link>
+          )}
+          <a
+            href={item.canonicalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => taste.signal("open", item)}
+            className="mac-btn w-fit"
+          >
+            <PaperIcon size={16} />
+            Read original
+          </a>
+        </div>
       </div>
     </article>
   );

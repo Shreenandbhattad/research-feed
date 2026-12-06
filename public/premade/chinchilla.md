@@ -8,7 +8,7 @@
 
 ### Bigger model, or more data?
 
-You have a fixed amount of computing power to train a language model. Do you spend it on a bigger model, or on more training data? Most labs chose size, and trained on about three hundred billion tokens.
+You have a fixed amount of computing power to train a language model. Do you spend it on a bigger model, or on more training data? Most labs chose size, and trained on about 300 billion tokens.
 
 ## The problem
 
@@ -33,7 +33,7 @@ $$
 
 ### Over 400 models, three estimates
 
-To estimate it, the authors trained over four hundred language models, from seventy million to over sixteen billion parameters, on five to five hundred billion tokens. They read the answer off in three ways: the minimum over training curves, isoFLOP profiles, and a fitted model of the loss.
+To estimate it, the authors trained over 400 language models, from 70 million to over 16 billion parameters, on five to 500 billion tokens. They read the answer off in three ways: the minimum over training curves, isoFLOP profiles, and a fitted model of the loss.
 
 ## The model
 
@@ -56,7 +56,7 @@ $$
 
 *Appendix D.2, Eq. (10)*
 
-Fitted to the training runs, the floor E is one point six nine. The model term shrinks with N to the power zero point three four, and the data term with D to the power zero point two eight. Both exponents are below one half.
+Fitted to the training runs, the floor E is 1.69. The model term shrinks with N to the power 0.34, and the data term with D to the power 0.28. Both exponents are below one half.
 
 $$
 \hat{L}(N,D) = 1.69 + \frac{406.4}{N^{0.34}} + \frac{410.7}{D^{0.28}}
@@ -84,7 +84,7 @@ Plotted: `1.69 + 406.4/N**0.34 + 410.7/D**0.28`
 
 *Eq. (4)*
 
-Minimising the fitted loss under the budget gives a closed form. The optimal model size grows as compute to the power a, and the optimal number of tokens as compute to the power b. Both exponents come straight from the fit: a is beta over alpha plus beta, about zero point four six, and b is about zero point five four.
+Minimising the fitted loss under the budget gives a closed form. The optimal model size grows as compute to the power a, and the optimal number of tokens as compute to the power b. Both exponents come straight from the fit: a is beta over alpha plus beta, about 0.46, and b is about 0.54.
 
 $$
 N_{opt}\propto C^{a} ,\quad D_{opt}\propto C^{b}
@@ -101,7 +101,7 @@ $$
 
 *Table 2*
 
-All three methods agree. The exponent a comes out at zero point five zero, zero point four nine, and zero point four six. Earlier work by Kaplan and colleagues found zero point seven three, which says to grow the model much faster than the data.
+All three methods agree. The exponent a comes out at 0.50, 0.49, and 0.46. Earlier work by Kaplan and colleagues found 0.73, which says to grow the model much faster than the data.
 
 - 1. Training curves: **0.50**
 - 2. IsoFLOP profiles: **0.49**
@@ -112,7 +112,7 @@ All three methods agree. The exponent a comes out at zero point five zero, zero 
 
 ### Same compute, a quarter of the size
 
-To test it, they used the same compute as their own model Gopher, with two hundred eighty billion parameters. Chinchilla had just seventy billion, but read four times more data, one point four trillion tokens.
+To test it, they used the same compute as their own model Gopher, with 280 billion parameters. Chinchilla had just 70 billion, but read four times more data, 1.4 trillion tokens.
 
 - Gopher (parameters): **280B**
 - Chinchilla (parameters): **70B**
@@ -125,7 +125,7 @@ To test it, they used the same compute as their own model Gopher, with two hundr
 
 *Table 6, 5-shot accuracy over 57 tasks*
 
-On a broad exam benchmark, the smaller model scored sixty seven point six percent. That beat what experts had forecast for twenty twenty three, and it was seven point six points above Gopher, at a quarter of the size.
+On a broad exam benchmark, the smaller model scored 67.6%. That beat what experts had forecast for 2023, and it was 7.6 points above Gopher, at a quarter of the size.
 
 - Chinchilla: **67.6%**
 

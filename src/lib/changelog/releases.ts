@@ -15,6 +15,8 @@ export const RELEASES: Release[] = [
       "Your choice is remembered, even after you close the app.",
       "Try it on Attention Is All You Need, Chinchilla and the first gravitational waves.",
       "Explainers can now show the paper's real figures, zooming in on the part being discussed.",
+      "Watch, Listen and Read now sit in the Reels title bar, so they never cover the video.",
+      "Articles render formulas properly, and new read-only explainers cover tariffs, sanctions on Russia, preventive trade wars, India's Emergency and how political regimes change.",
     ],
   },
   {

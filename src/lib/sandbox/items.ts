@@ -14,6 +14,7 @@ type Entry = {
   sourceType?: FeedItem["sourceType"];
   audio?: boolean;
   article?: boolean;
+  video?: boolean;
 };
 
 const ENTRIES = videos as Entry[];
@@ -32,8 +33,9 @@ function toItem(entry: Entry, rank: number): FeedItem {
     canonicalUrl: entry.canonicalUrl,
     topics: entry.topics,
     entities: [],
-    thumbnailUrl: `${base}.jpg`,
-    explainer: {
+    thumbnailUrl: entry.video === false ? null : `${base}.jpg`,
+    article: entry.article ? `${base}.md` : null,
+    explainer: entry.video === false ? null : {
       src: `${base}.mp4`,
       poster: `${base}.jpg`,
       captions: `${base}.vtt`,
@@ -42,7 +44,7 @@ function toItem(entry: Entry, rank: number): FeedItem {
       article: entry.article ? `${base}.md` : null,
     },
     storyIds: [],
-    whyRecommended: "Explained by a Citetheory sandbox video",
+    whyRecommended: entry.video === false ? "Explained in a Citetheory article" : "Explained by a Citetheory sandbox video",
     origin: { provider: SANDBOX_PROVIDER, label: "Sandbox", rank },
     community: null,
   };

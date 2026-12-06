@@ -1,21 +1,18 @@
-# Research Feed
+# Citetheory
 
-A personalised, source-linked feed for research papers, articles, newsletters and ongoing stories.
-You can open the original source for every item, read an explanation if one exists, and in later
-versions follow topics, people, sources and specific stories as they develop.
-
-The project started from [alphaXiv Scroll](https://github.com/m3ghajoshi/alphaxiv-doomscroll) by
-m3ghajoshi (MIT licence). That app's vertical feed, video playback, windowed rendering and paging
-are the base this project builds on.
+A personalised, source-linked feed for research papers and articles, with explainers you can watch,
+listen to or read. Every item links to its original source, and every number in our own explainers
+is checked against the paper. The project was called Research Feed until version 0.13.
 
 ## Status
 
-Early, but a full loop already works: discover a paper or article, watch a short explainer,
-discuss it, and share it with friends. The feed has two live sources: alphaXiv for computer science
-and AI papers (with video explainers), and OpenAlex for recent journal research in finance,
-economics, politics, psychology and history. The Sandbox adds our own narrated explainers of papers
-and open-licence articles. Everything is converted into one general item model that later sources
-will plug into.
+Early, but a full loop already works: discover a paper or article, watch, hear or read a short
+explainer, discuss it, share it with friends, and request an explainer of any paper you choose.
+
+At the centre is our own explainer engine (see [Our explainers](#our-explainers)), which turns a
+paper into a fact-checked video, audio explainer and article. Around it, the feed reads recent
+journal research from OpenAlex (finance, economics, politics, psychology and history) and trending
+AI papers from arXiv listings. Everything is converted into one general item model.
 
 The app looks like a classic Macintosh desktop: a menu bar, Platinum windows with pinstripe title
 bars, a colourful dock and changeable desktop pictures.
@@ -24,47 +21,71 @@ What works today:
 
 - **For You.** An Instagram-style feed of post cards. Papers with a video show their poster and
   open in Reels. Papers without one get a generated pixel cover. Each card has like, discuss,
-  share, save and hide, and double tapping a cover likes it.
-- **Recommendations.** The feed learns from what you save, open, share, like, hide and watch to
-  the end, and from the fields and papers you pick in the "Tune your feed" card. Every post says
-  why it is there. The ⋯ menu on a post offers more like this, less like this, mute a topic and
-  follow an author. Settings shows what the feed knows about you, with a reset. See
-  [Recommendations](#recommendations).
-- **Fields and topics.** A row of bubbles at the top filters the feed. The academic fields come
-  first (Finance, Economics, Politics, Psychology, History, Computer Science), then the most common
-  topics. Tabs switch between all posts and videos. The fields are mixed evenly in the feed.
-- **Reels.** A full-screen vertical video feed with swipe, tap to pause, hold for 2x speed, a
-  1x, 1.5x and 2x speed slider, captions, sideways mode, and like and save on the side rail.
-- **Sandbox.** Narrated, vertical explainer videos made by the Research Feed team, one per paper or
-  article, with captions. The files live in `public/premade/` and the list is
-  `src/lib/sandbox/videos.json`. The Reels screen opens on the alphaXiv videos, and the Sandbox
-  checkbox in its title bar switches to these. For You has a Sandbox tab too. The videos are made
-  in the separate `paper-videos` project, where `tools/make.py <slug> --publish` renders one and
-  adds it here.
-- **Saved.** A grid of everything you saved or liked.
-- **Your comments.** Everything you have written in discussions, at `/comments`, each linked back
-  to its thread.
-- **Profile and sign in.** Sign in with Google or a one-time code sent by email. Your likes, saves
-  and hidden posts are then stored with your account and follow you to every device. Without
-  sign in, the library stays in the browser. Accounts are optional and run on Supabase.
-- **Friends and sharing.** Pick a username, find people, and follow them. Two people who follow
-  each other are friends. Share opens a sheet to send a post to friends with a note, copy the
-  link, or use the phone's share menu. Sent posts land in **Shared with you**, with an unread badge
-  on the Profile icon. Profiles live at `/u/<username>` with follower and following lists.
-  Usernames are unique, and the username box says live whether a name is free.
+  share, save and hide, and double tapping a cover likes it. Author names open author pages.
+- **Recommendations.** The feed learns from what you save, open, share, like, hide and watch, from
+  the fields and papers you pick in "Tune your feed", from the authors you read and the people they
+  write with, from topics next to yours, from what your friends like, and from what you did in the
+  last few hours. Posts you keep scrolling past make way for new ones. Every post says why it is
+  there. See [Recommendations](#recommendations).
+- **Fields and topics.** A row of bubbles at the top filters the feed, and tabs switch between all
+  posts, reels and the Sandbox.
+- **Reels.** A full-screen vertical feed with swipe, tap to pause, hold for 2x speed, a speed
+  toggle, captions, and a side rail for like, discuss, share and save. The zoom box in the title
+  bar switches to fullscreen, which shows the paper's details beside the reel and stays on across
+  tabs and visits.
+- **Watch, listen or read.** On explainers that have them, tabs in the Reels title bar switch
+  between the video, a fast-paced audio explainer and a written article with properly typeset
+  formulas. The choice is remembered across visits. Articles also open on their own at
+  `/read/<slug>`.
+- **Sandbox.** Our own explainers: narrated vertical videos with captions, and read-only articles,
+  across AI, physics, astronomy, public health, psychology, economics, politics and international
+  relations. Videos show the paper's exact equations, its real figures and 3D plots of its
+  formulas. The files live in `public/premade/` and the list is `src/lib/sandbox/videos.json`.
+  They are made in the separate `paper-videos` project.
+- **Studio.** Paste a paper link, arXiv id or DOI, or upload a PDF, and an explainer is made for
+  you. Your reels appear in Studio when ready, next to the reels you saved. Requests are made by a
+  worker in `paper-videos` (`tools/worker.py`).
+- **Author pages.** `/author?name=...` shows an author's papers, citations, research topics, video
+  explainers and a graph of who they write with, using OpenAlex. Follow an author from there.
+- **Profile and sign in.** Sign in with Google or a one-time code sent by email. Likes, saves and
+  hidden posts then follow you to every device. Without sign in, the library stays in the browser.
+  Accounts are optional and run on Supabase.
+- **Friends.** Pick a username, find people and follow them. Two people who follow each other are
+  friends. A friend's profile shows their portfolio: top interests, saved papers and likes. Share a
+  post with friends, and invite someone new by email from the Profile page. Sharing with friends
+  can be switched off in Profile.
 - **Discussions.** Every post has a Reddit-style discussion at `/discuss/<item id>`: threaded
-  replies, up and down votes, Top, New and Old sorting, and labels (Question, Evidence, Take) that
-  readers can filter by. Comments support links, `>` quotes
-  and `code`, can be edited or deleted, and each has a shareable link. Anyone can read; posting
-  needs an account. The Discuss button on posts and reels opens it and shows the comment count.
-- **Settings.** Desktop pictures, library controls, What's new (every update, newest first), and an
-  About section with a Founders page.
-- **Welcome.** First-time visitors who are not signed in see a short introduction that closes
-  itself after 25 seconds (it pauses while you hover or tab into it) and never shows again.
-- **Original first.** Every item links to its original source. Papers with an arXiv ID link to
-  arxiv.org, and others link to their alphaXiv page.
-- **Source labels.** Each item shows its source type, its status (for example Preprint) and a
-  short reason it is in the feed, such as "#2 on alphaXiv Hot".
+  replies, votes, sorting and labels (Question, Evidence, Take). Anyone can read; posting needs an
+  account.
+- **Settings.** Your library (saved and liked posts), your taste, What's new, desktop pictures
+  (including Shuffle, which changes the picture every 10 minutes) and an About section.
+- **Welcome.** First-time visitors see a short introduction that closes itself and never shows
+  again.
+- **Original first.** Every item links to its original source and shows its source type, status
+  and a short reason it is in the feed.
+
+## Our explainers
+
+Every Sandbox explainer is made independently, in the separate `paper-videos` project, from the
+paper itself:
+
+1. **Read the paper.** The fetcher keeps what most text extractors drop: display equations as
+   exact TeX with their numbers, tables, footnotes, appendices, and every figure as an image with
+   its caption.
+2. **Plan once.** A single AI call writes a structured brief (question, method, equations,
+   evidence, limits) and a storyboard. This is the only AI cost, about 0.15 to 0.25 USD a paper,
+   or under a cent on a small model.
+3. **Check every number.** Before anything renders, a validator refuses any number on screen that
+   is not in the paper, any quote that is not word for word, any formula that does not typeset and
+   any plotted constant the paper does not state.
+4. **Render without AI.** Scenes are drawn with Manim: exact equations built term by term, the
+   paper's real figures with zoom-ins, 3D surfaces of its formulas, charts, networks and more,
+   with narration, captions, chapter cards and music. Eight academic colour palettes are built in.
+5. **Three formats.** The same checked storyboard becomes a video, a fast audio explainer and a
+   markdown article with typeset formulas that people and agents can read.
+
+The Studio app sends user requests to the same pipeline. Article-only explainers can be written by
+hand and checked with `tools/check_article.py`, which refuses numbers that are not in the paper.
 
 ## Roadmap
 
@@ -73,15 +94,17 @@ Work is planned in this order. Each step should be usable before the next one st
 1. **Generalise the feed.** Optional video, text cards, source labels and filters. Done.
 2. **More sources.** OpenAlex, arXiv and Crossref for papers, RSS and Atom for articles, blogs and
    newsletters, and de-duplication by DOI, arXiv ID and canonical URL.
-3. **Personal feed.** Follow topics and sources, save items, hide and mute controls, a simple
-   ranking with variety rules, and a visible reason for every item. Version 0 done (content based).
-   Next: SPECTER2 embeddings computed offline, taste synced to accounts, collaborative signals.
+3. **Personal feed.** Follow topics and sources, save items, hide and mute controls, a ranking
+   with variety rules, and a visible reason for every item. Done: content, authors, co-authors,
+   topic neighbours, friends, session intent and fatigue. Next: embeddings computed offline and
+   taste synced to accounts.
 4. **Story tracking.** Create a story from one or more sources, attach new sources to it, show a
    timeline, and write short cited updates that report only what changed.
-5. **Research explainers.** Structured, evidence-linked explanations at easy, medium and
-   technical levels, then diagrams and charts, and short reels only once the visuals are reliable.
+5. **Research explainers.** Fact-checked video, audio and written explainers with exact
+   equations and real figures are live. Next: explainers for every paper on request, at easy,
+   medium and technical levels.
 
-Accounts, friends, sharing and discussions have shipped. Private accounts, follow requests,
+Accounts, friends, portfolios, sharing, discussions and Studio have shipped. Private accounts, follow requests,
 reporting and blocking, native apps and payments are not built yet. The running task list is
 kept in the project's `research/todo.md`.
 
@@ -91,10 +114,11 @@ kept in the project's `research/todo.md`.
 | ---------- | ------------------------------------------------------------------------ |
 | Framework  | Next.js 16 (App Router, React 19, TypeScript, strict mode)               |
 | Styling    | Tailwind CSS v4                                                          |
-| Data       | alphaXiv's public feed API (MCP `get_hot_feed` as a fallback) and the OpenAlex works API |
+| Data       | OpenAlex works API, arXiv listings, and our own explainers |
+| Explainers | Python, Manim, matplotlib mathtext, edge-tts and ffmpeg, in `paper-videos` |
 | Accounts and data | Supabase (Postgres with row level security, email code and Google sign in) |
 | Validation | zod, for environment variables, query parameters and upstream payloads   |
-| Tests      | Vitest, run against fixtures modelled on real alphaXiv responses. The database rules are tested separately in PGlite |
+| Tests      | Vitest with fixtures for every source. The database rules are tested separately in PGlite |
 
 ## How the data works
 
@@ -113,35 +137,13 @@ reviewed. The catalog takes one item from each source and field in turn, so no s
 the feed, and removes duplicates by id and canonical URL. If one source fails, the others are
 still served.
 
-To add a sandbox video by hand, copy its `.mp4`, `.vtt` captions and `.jpg` poster into
-`public/premade/` and add one entry to `src/lib/sandbox/videos.json` (the `paper-videos` tool does
-both). `sourceType` can be `paper` or `article`. Sandbox items never mix into the other tabs.
+To add a Sandbox explainer by hand, copy its `.mp4`, `.vtt` captions and `.jpg` poster (and
+optionally `.mp3` and `.md`) into `public/premade/` and add one entry to
+`src/lib/sandbox/videos.json`. The `paper-videos` tools do both. An article-only entry sets
+`"video": false` and `"article": true`.
 
-The alphaXiv source works like this:
-
-```
-Browser > /api/feed?cursor=N&type=&video= > src/lib/alphaxiv/feed.ts (cached for CACHE_TTL_SECONDS)
-  1. For each list in FEED_LISTS (default Hot:30 Days, then Likes:All time),
-     read pages 0 to FEED_MAX_PAGES-1 of api.alphaxiv.org/papers/v3/feed.
-     Pages are fetched 4 at a time, and a failed page is skipped.
-  2. Convert every paper to a FeedItem, de-duplicated across lists.
-     Papers keep their video explainer when they have one.
-  3. Apply the requested filter and return one page.
-  Fallback, when the feed API fails and ALPHAXIV_API_KEY is set:
-     MCP get_hot_feed, then each paper's /abs/<id> page.
-```
-
-- **The feed API is undocumented.** alphaXiv could change it without notice, so it is kept inside
-  its own adapter in `src/lib/alphaxiv/`. The parser ignores unknown fields, skips papers that
-  don't fit, and only fails if the paper list itself disappears.
-- **All alphaXiv requests go through the server.** The feed API only allows CORS for
-  alphaxiv.org, and the MCP endpoint refuses browsers. The browser only calls `/api/feed`.
-- **No home page scraping.** alphaXiv's robots.txt disallows `/?` URLs, so the app never reads
-  them. `/abs/<id>` pages are allowed.
-- **Videos stream directly** from `explainers.assets.alphaxiv.org` to the browser. They are never
-  proxied.
-- alphaXiv does not publish which model made an explainer, so the badge only says "Video
-  explainer".
+Trending AI papers come from alphaXiv's public listings through a small adapter in
+`src/lib/alphaxiv/`, read on the server and cached. Its settings are in `.env.example`.
 
 ## Directory structure
 
@@ -150,9 +152,15 @@ Browser > /api/feed?cursor=N&type=&video= > src/lib/alphaxiv/feed.ts (cached for
 src/
   app/
     api/feed/route.ts         GET /api/feed with validated cursor, limit, type, video and topic
+    api/recommend/route.ts    POST /api/recommend: a ranked page for a taste profile
+    api/seed/route.ts         paper search for "Tune your feed"
+    api/invite/route.ts       sends an invite email when Resend is set up
     page.tsx                  For You
     reels/page.tsx            Reels, optionally starting at ?start=<item id>
-    saved/page.tsx            Saved
+    read/[slug]/page.tsx      a Sandbox article
+    studio/page.tsx           Studio: request explainers, see your reels and saved reels
+    author/page.tsx           author page with papers, videos and collaborators
+    saved/page.tsx            saved and liked posts, opened from Settings
     login/page.tsx            Sign in with Google or an email code
     profile/page.tsx          Profile, username, friends, library counts and sign out
     u/[username]/page.tsx     Public profile with followers and following
@@ -166,8 +174,13 @@ src/
     desktop/                  menu bar, window, dock, wallpaper and toast alerts
     feed/                     For You feed, post card, generated cover, topic stories row
     library/SavedView.tsx     saved and liked grid
+    reel/                     paper panel, Watch, Listen and Read tabs and views
+    article/ArticleBody.tsx   article renderer with KaTeX formulas
+    studio/StudioView.tsx     Studio requests and reels
+    authors/                  author page and collaboration graph
     account/                  login and profile views, and the library sync hook
-    social/                   avatar, follow button, share sheet, people, inbox, public profile
+    social/                   avatar, follow button, share sheet, people, inbox, public profile,
+                              friend portfolios and the invite button
     discuss/                  discussion page, threaded comment, composer, comment text
     settings/                 settings panels
     Feed.tsx                  Reels: snap scroller, windowed rendering, paging, keyboard
@@ -187,23 +200,24 @@ src/
     account/validate.ts       email, code, name and redirect checks
     social/                   username rules and relative times
     discuss/                  labels, thread building and sorting, comment formatting
-    sandbox/                  the team's own explainer videos (items.ts reads videos.json)
+    sandbox/                  our own explainers (items.ts reads videos.json)
+    reco/                     the recommendation engine (see Recommendations)
+    article/markdown.ts       safe markdown parser for articles
+    openalex/author.ts        author pages from OpenAlex
+    studio/link.ts            turns a link, arXiv id or DOI into a paper URL
     changelog/releases.ts     the What's new release notes
-    client/                   browser stores (library, wallpaper, speed), the API client,
-                              the Supabase client, sign in state and library sync
+    client/                   browser stores (library, taste, wallpaper, speed, reel mode, view
+                              preferences, impressions), the API client, the Supabase client,
+                              sign in, library and likes sync, friends, Studio and invites
     palette.ts                colours, initials and generated cover blocks
-    alphaxiv/
-      feed.ts                 builds the alphaXiv catalog and serves feed pages
-      feed-api.ts             feed API client and lenient parser
-      item.ts                 converts an alphaXiv paper to a FeedItem
-      mcp.ts, paper-page.ts   MCP fallback
-      html.ts, schema.ts, ids.ts, http.ts, cache.ts, types.ts
+    alphaxiv/                 adapter for the arXiv listings (trending AI papers)
     config.ts                 zod-validated environment variables
     format.ts                 counts, dates and plain-text helpers
 supabase/schema.sql           profiles and libraries tables with row level security
 supabase/social.sql           usernames, follows and shares, with their security rules
 supabase/discussions.sql      discussions, comments and votes, with their security rules
 supabase/performance.sql      search indexes and the friends_of function
+supabase/discussion-labels.sql the Question, Evidence and Take labels
 supabase/friend-likes.sql     likes shared with friends, readable only by mutual friends
 supabase/studio.sql           Studio reel requests, PDF uploads and finished reels
 supabase/portfolio.sql        saves and top interests shared with friends, for portfolios
@@ -243,16 +257,8 @@ Every variable is optional. See [`.env.example`](.env.example).
 
 | Variable            | Default                           | Purpose |
 | ------------------- | --------------------------------- | ------- |
-| `FEED_LISTS`        | `Hot:30 Days,Likes:All time`      | alphaXiv lists to read, in order. Sorts: Hot, Likes, Views, Comments, GitHub, Recent. Intervals: 3 Days, 7 Days, 30 Days, 90 Days, All time |
-| `FEED_PAGE_SIZE`    | `100`                             | Papers per alphaXiv request (5 to 100) |
-| `FEED_MAX_PAGES`    | `4`                               | Pages read per list (1 to 20). Every paper is now kept, so 1 or 2 pages is usually enough |
-| `FEED_SOURCE`       | `auto`                            | `auto` uses the feed API and falls back to MCP if a key is set. `feed-api` or `mcp` forces one |
-| `ALPHAXIV_API_URL`  | `https://api.alphaxiv.org`        | Feed API base URL |
-| `ALPHAXIV_API_KEY`  | none                              | alphaXiv MCP key, only needed for the MCP fallback. Server only |
-| `ALPHAXIV_MCP_URL`  | `https://api.alphaxiv.org/mcp/v1` | MCP endpoint (streamable HTTP) |
-| `ALPHAXIV_BASE_URL` | `https://www.alphaxiv.org`        | Where `/abs/<id>` pages are read from (MCP fallback) |
-| `HOT_FEED_LIMIT`    | `60`                              | Papers the MCP fallback reads (1 to 200) |
-| `CACHE_TTL_SECONDS` | `1800`                            | How long the server keeps the built catalog. alphaXiv feed pages can be up to about 5 MB each |
+| `FEED_*`, `ALPHAXIV_*`, `HOT_FEED_LIMIT` | see `.env.example` | Settings for the arXiv listings adapter |
+| `CACHE_TTL_SECONDS` | `1800` | How long the server keeps the built catalog |
 | `OPENALEX_FIELDS`   | `finance,economics,politics,psychology,history` | Academic fields read from OpenAlex, in order, or `none` to turn OpenAlex off |
 | `OPENALEX_PER_FIELD`| `30`                              | Papers per field (1 to 100) |
 | `OPENALEX_DAYS`     | `120`                             | How far back to look for new papers (7 to 730 days) |
@@ -280,7 +286,7 @@ rows, which the database enforces.
    private PDF uploads and the public reels bucket). Reels are made by `tools/worker.py` in the
    paper-videos repo. All files are safe to run again.
 3. **Authentication, Emails, Templates.** In both **Magic link** and **Confirm signup**, put the
-   code in the email, for example `<p>Your Research Feed code is <strong>{{ .Token }}</strong></p>`.
+   code in the email, for example `<p>Your Citetheory code is <strong>{{ .Token }}</strong></p>`.
    Without `{{ .Token }}` people get a link instead of a code.
 4. **Authentication, URL Configuration.** Set Site URL to the live site. Add redirect URLs
    `http://localhost:3000/login**` and `https://<your-domain>/login**`.
@@ -297,32 +303,35 @@ with your account. After that the account is the source of truth: changes upload
 and the app pulls the latest copy whenever the tab comes back into view. Signing out clears the
 library from that browser.
 
-### MCP fallback (optional)
-
-The feed works without a key. To add the MCP fallback, create a key in alphaXiv under
-**Settings, MCP/API**, put it in `.env.local` as `ALPHAXIV_API_KEY`, and restart the server. To
-force the MCP route, also set `FEED_SOURCE=mcp`. The key is sent as a bearer token from the server
-and never reaches the browser.
-
 ## Recommendations
 
 The engine lives in `src/lib/reco/` and is plain TypeScript with no model to host.
 
 - **Items.** Each item becomes a weighted term vector (title words count twice, IDF from the
-  catalog), plus its topics, authors, age and a quality prior (citations, or alphaXiv likes,
+  catalog), plus its topics, authors, age and a quality prior (citations, or community likes,
   views and comments, scaled within its field, with small bonuses for peer review and video).
-- **Taste.** A profile of term and topic weights built from signals. Strong: save, open the
-  original, share, watch to the end, seed papers. Light: like, a long view. Negative: a fast skip,
-  hide, less like this. Older signals fade with a 45 day half-life.
+- **Taste.** A profile of term, topic and author weights built from signals. Strong: save, open
+  the original, share, watch to the end, seed papers. Light: like, a long view. Negative: a fast
+  skip, hide, less like this. Older signals fade with a 45 day half-life.
+- **People.** Followed authors rank higher, and so do authors you keep reading. A co-author graph
+  built from the catalog lifts papers by the people they write with.
+- **Topics.** Topics that often appear together spread interest to their neighbours, so a feed can
+  grow beyond the topics you started with.
+- **Friends.** Papers mutual friends liked, and topics they read, get a lift. Friends' likes are
+  read from Supabase with row level security and sent with each request in summary form.
+- **This visit.** What you engaged with in the last 6 hours counts extra, so related work rises
+  within the same visit. Papers you just engaged with step aside for a few hours, and posts you
+  keep scrolling past without engaging slowly sink.
 - **Score.** Relevance, recency, quality and novelty, blended with named weights in
   `config.ts`. While the profile is thin, recency and quality carry more of the score.
 - **Variety.** MMR re-ranking keeps near-duplicates apart, no topic fills more than 5 of any 8
   slots, and about one slot in six goes to a nearby field, picked with a daily seed.
-- **Why this.** One sentence from the biggest reason: a followed author, a similar paper you saved,
-  a matching interest, or the item's own standing.
-- **Privacy.** The profile is kept in the browser (`rf-taste-v1`) and sent with each request. The
-  server ranks and forgets it.
-- **Tests.** `tests/reco.test.ts` covers the parts. `tests/reco-sim.test.ts` runs 40 simulated
+- **Why this.** One sentence from the biggest reason: a followed author, friends who liked it, a
+  co-author, a similar paper you saved, a matching or nearby interest, or the item's own standing.
+- **Privacy.** The profile (`rf-taste-v1`) and the count of posts you have seen (`rf-seen-v1`) stay
+  in the browser and are sent with each request. The server ranks and forgets them.
+- **Tests.** `tests/reco.test.ts`, `tests/reco-network.test.ts` and `tests/reco-session.test.ts`
+  cover the parts. `tests/reco-sim.test.ts` runs 40 simulated
   readers over 1,200 items: precision in later sessions is about 0.77, against about 0.2 for
   random, popular and newest.
 
@@ -360,34 +369,31 @@ Invalid values return a 400 with an error message.
 {
   "items": [
     {
-      "id": "alphaxiv:2611.24778",
+      "id": "sandbox:transformer",
       "sourceType": "paper",
-      "sourceStatus": "preprint",
-      "title": "Counterfactual World Models: JEPAs That Reason About \"What If\"",
-      "summary": "Summary of the paper.",
-      "authors": [{ "name": "Yann LeCun", "profileUrl": "https://www.alphaxiv.org/@yann-lecun", "affiliation": "NYU" }],
-      "publisher": "arXiv",
-      "publishedAt": "2026-11-18T17:24:00.000Z",
-      "canonicalUrl": "https://arxiv.org/abs/2611.24778",
-      "topics": ["cs.LG"],
+      "sourceStatus": "peer-reviewed",
+      "title": "Attention Is All You Need",
+      "summary": "The Transformer replaces recurrence with scaled dot-product attention.",
+      "authors": [{ "name": "Ashish Vaswani", "profileUrl": null, "affiliation": null }],
+      "publisher": "NeurIPS 2017",
+      "publishedAt": "2017-06-12",
+      "canonicalUrl": "https://arxiv.org/abs/1706.03762",
+      "topics": ["Machine Learning", "Language"],
       "entities": [],
-      "thumbnailUrl": "https://explainers.assets.alphaxiv.org/<hash>.jpg",
+      "thumbnailUrl": "/premade/transformer.jpg",
       "explainer": {
-        "src": "https://explainers.assets.alphaxiv.org/<hash>.mp4",
-        "poster": "https://explainers.assets.alphaxiv.org/<hash>.jpg",
-        "captions": "https://explainers.assets.alphaxiv.org/<hash>.vtt"
+        "src": "/premade/transformer.mp4",
+        "poster": "/premade/transformer.jpg",
+        "captions": "/premade/transformer.vtt",
+        "vertical": true,
+        "audio": "/premade/transformer.mp3",
+        "article": "/premade/transformer.md"
       },
+      "article": "/premade/transformer.md",
       "storyIds": [],
-      "whyRecommended": "#2 on alphaXiv Hot",
-      "origin": { "provider": "alphaxiv", "label": "Hot", "rank": 2 },
-      "community": {
-        "name": "alphaXiv",
-        "url": "https://www.alphaxiv.org/abs/2611.24778",
-        "discussionUrl": "https://www.alphaxiv.org/abs/2611.24778#discussion",
-        "views": 7696,
-        "likes": 414,
-        "comments": null
-      }
+      "whyRecommended": "Explained by a Citetheory sandbox video",
+      "origin": { "provider": "sandbox", "label": "Sandbox", "rank": 1 },
+      "community": null
     }
   ],
   "nextCursor": 5,          // pass back to get the next page, null at the end
@@ -398,7 +404,8 @@ Invalid values return a 400 with an error message.
 }
 ```
 
-`explainer` and `thumbnailUrl` are `null` for items without a video, and `community` is `null` for
+`explainer` and `thumbnailUrl` are `null` for items without a video, `audio` and `article` are
+`null` when there is no listen or read version, and `community` is `null` for
 sources that have no community page. `comments` is `null` when the source gives no count, and the
 UI then shows **Discuss**.
 
@@ -410,7 +417,8 @@ UI then shows **Discuss**.
 | Tap a video, `space`            | Pause or resume, showing the mute, play and rotate buttons while paused |
 | "Tap for sound", `m`            | Mute or unmute the whole feed |
 | Press and hold a video          | Play at 2x speed until you let go |
-| Rotate button (while paused)    | Sideways mode for holding the phone horizontally |
+| Zoom box in the Reels title bar | Fullscreen, with the paper's details beside the reel |
+| Watch, Listen, Read tabs        | Switch how to take in an explainer (remembered) |
 | Tap the progress bar            | Seek |
 | CC                              | Captions on or off |
 | more, less                      | Expand or collapse a summary |
@@ -434,9 +442,9 @@ PORT=3000 npm start
 ```
 
 Vercel works with the default settings, and so does any Node host. The feed is built at request
-time, so builds never need network access to alphaXiv. The server needs outbound HTTPS to
-`api.alphaxiv.org`, and to `www.alphaxiv.org` if the MCP fallback is used. The catalog cache is in
-memory, so each server instance builds its own.
+time, so builds never need network access to the sources. The server needs outbound HTTPS to
+OpenAlex and the arXiv listings. The catalog cache is in memory, so each server instance builds its
+own. Studio reels are made on a separate machine by `paper-videos/tools/worker.py`.
 
 ## Releasing
 
@@ -448,26 +456,27 @@ the same `version` in `package.json`. Settings shows these in What's new, newest
 ## Speed and security
 
 - The built feed catalog is cached compressed in the Next.js data cache, so a new server instance
-  answers in about 0.1 s instead of rebuilding it from alphaXiv and OpenAlex (about 4 s).
+  answers in about 0.1 s instead of rebuilding it from its sources (about 4 s).
 - The sign-in library loads after the page appears, not before.
 - Discussions arrive with the page from the server, then refresh in the browser.
 - Reels decode one video per slide (no blurred copy), and remember where each video was paused.
 - Every response carries a Content Security Policy, HSTS, `X-Frame-Options: DENY`,
   `nosniff`, a strict referrer policy and a permissions policy (see `next.config.ts`). Scripts
-  may only come from this site, connections only to this site and Supabase, media only from this
-  site and alphaXiv.
+  may only come from this site, connections only to this site and Supabase, and media only from
+  this site, Supabase Storage (Studio reels) and the listings' video host.
 - All user data is protected by row level security in Supabase. The rules are tested in
   PGlite against every file in `supabase/`.
 
 ## Content and sources
 
-Videos, abstracts, author names and counts belong to alphaXiv, the publishers and the authors.
+Papers, abstracts, figures and author names belong to the publishers and the authors. Our own
+explainers quote figures and equations from openly available papers and always link to the
+original.
 The app links to the original for every item and does not republish full text. New sources should
 use documented APIs or RSS and Atom feeds, and respect each source's terms, rate limits and
 licences.
 
 ## License
 
-[MIT](LICENSE). Based on [alphaXiv Scroll](https://github.com/m3ghajoshi/alphaxiv-doomscroll),
-copyright (c) 2026 m3ghajoshi. The original copyright and licence notice are kept in
-[LICENSE](LICENSE).
+[MIT](LICENSE). The reel player began from an MIT-licensed project by m3ghajoshi; its copyright
+notice is kept in [LICENSE](LICENSE).

@@ -10,13 +10,13 @@
 
 *Abbott et al. 2016, Fig. 1*
 
-On September fourteenth, twenty fifteen, both LIGO detectors heard the same faint chirp. In a fraction of a second, its pitch swept up from thirty five to two hundred and fifty hertz, exactly the sound of two black holes spiralling together.
+On September fourteenth, 2015, both LIGO detectors heard the same faint chirp. In a fraction of a second, its pitch swept up from 35 to 250 hertz, exactly the sound of two black holes spiralling together.
 
 ### Weighing black holes by sound
 
 *Eq. for the chirp mass*
 
-How fast the pitch rises gives the chirp mass, a combination of the two masses. Measuring f and its rate of change, the authors found about thirty solar masses, so the pair weighed over seventy suns.
+How fast the pitch rises gives the chirp mass, a combination of the two masses. Measuring f and its rate of change, the authors found about 30 solar masses, so the pair weighed over 70 suns.
 
 $$
 \mathcal{M} = \frac{(m_{1}m_{2})^{3/5}}{(m_{1}+m_{2})^{1/5}}
@@ -34,7 +34,7 @@ $$
 
 *Source frame, 90% credible*
 
-The black holes held thirty six and twenty nine solar masses. They merged into one of sixty two. The missing three solar masses did not vanish.
+The black holes held 36 and 29 solar masses. They merged into one of 62. The missing three solar masses did not vanish.
 
 - First black hole: **36 M☉**
 - Second black hole: **29 M☉**
@@ -62,7 +62,7 @@ $$
 
 ### Not a fluke
 
-Was it noise? The signal reached a signal to noise ratio of twenty four, a significance over five point one sigma. A false alarm this strong happens less than once in two hundred and three thousand years.
+Was it noise? The signal reached a signal to noise ratio of 24, a significance over 5.1 sigma. A false alarm this strong happens less than once in 203,000 years.
 
 **5.1σ** significance
 
@@ -70,7 +70,7 @@ Was it noise? The signal reached a signal to noise ratio of twenty four, a signi
 
 ## The takeaway
 
-The takeaway. This was the first direct detection of gravitational waves, and the first proof that pairs of black holes exist and merge. Each mass carries a ninety percent credible range.
+The takeaway. This was the first direct detection of gravitational waves, and the first proof that pairs of black holes exist and merge. Each mass carries a 90% credible range.
 
 - First direct gravitational waves
 - Black hole pairs exist and merge

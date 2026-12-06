@@ -32,6 +32,7 @@ export const feedItemSchema = z.object({
     .nullable(),
   storyIds: z.array(z.string()),
   whyRecommended: nullableString,
+  article: nullableString.optional(),
   citations: z.number().nullable().optional(),
   origin: z.object({ provider: z.string(), label: z.string(), rank: nullableNumber }),
   community: z

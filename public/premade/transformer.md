@@ -60,7 +60,7 @@ $$
 
 *Section 3.2.2*
 
-One attention is not enough. The model runs h of them in parallel, each on its own learned projection of the queries, keys and values. It concatenates the heads, then mixes them with one more matrix. Each head can attend to a different kind of relation. The base model uses eight heads, each sixty four wide.
+One attention is not enough. The model runs h of them in parallel, each on its own learned projection of the queries, keys and values. It concatenates the heads, then mixes them with one more matrix. Each head can attend to a different kind of relation. The base model uses eight heads, each 64 wide.
 
 $$
 \mathrm{MultiHead}(Q,K,V) = \mathrm{Concat}(\mathrm{head}_{1},\ldots,\mathrm{head}_{h}) W^{O}
@@ -85,7 +85,7 @@ Here is the full model from the paper. On the left, the encoder: a stack of six 
 
 *Section 3.5*
 
-Attention alone ignores word order. So each position gets a fixed signature added to its embedding. Even dimensions use a sine, odd dimensions a cosine, and the wavelength grows geometrically with the dimension, from two pi to ten thousand times two pi.
+Attention alone ignores word order. So each position gets a fixed signature added to its embedding. Even dimensions use a sine, odd dimensions a cosine, and the wavelength grows geometrically with the dimension, from two pi to 10,000 times two pi.
 
 $$
 PE_{(pos,2i)} = \sin(pos/10000^{2i/d_{model}})
@@ -134,7 +134,7 @@ $$
 
 *Table 2, WMT 2014*
 
-The evidence is translation. On English to German, the strongest earlier systems scored between about twenty four and twenty six BLEU. The big Transformer scored twenty eight point four, more than two points above every previous model, ensembles included.
+The evidence is translation. On English to German, the strongest earlier systems scored between about 24 and 26 BLEU. The big Transformer scored 28.4, more than two points above every previous model, ensembles included.
 
 - GNMT + RL: **24.6**
 - ConvS2S: **25.16**

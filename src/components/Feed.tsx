@@ -7,6 +7,8 @@ import { sidewaysStore, useSideways } from "@/lib/client/view-prefs";
 import type { FeedFilter, FeedItem, FeedPage } from "@/lib/feed/types";
 import { useActiveIndex } from "@/hooks/useActiveIndex";
 import { ModeSwitch } from "./reel/ModeSwitch";
+import { ModeToggle } from "./reel/ModeToggle";
+import { effectiveMode, modesFor, useReelMode } from "@/lib/client/reel-mode";
 import { Slide } from "./Slide";
 import { BackIcon, VolumeOffIcon } from "./icons";
 
@@ -206,6 +208,9 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
   const notify = useCallback((message: string) => setToast(message), []);
 
   const activeHasVideo = items[activeIndex]?.explainer != null;
+  const chosenMode = useReelMode();
+  const activeModes = modesFor(items[activeIndex]?.explainer ?? null);
+  const activeMode = effectiveMode(chosenMode, items[activeIndex]?.explainer ?? null);
   const exhausted = nextCursor === null && !loading;
   const showEndCard = items.length > 0 && exhausted;
   const isEmpty = items.length === 0 && exhausted && !error;
@@ -300,9 +305,15 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
         </>
       ) : (
         <header className="safe-top pointer-events-none absolute inset-x-0 top-0 z-40 bg-plat text-black">
-          <div className="mac-tbar pointer-events-auto !mx-0">
+          <div className="mac-tbar pointer-events-auto relative !mx-0">
             <Link href="/" className="mac-box block" aria-label="Close Reels" />
-            <h1 className="mac-title">Reels</h1>
+            {activeModes.length > 1 ? (
+              <div className="absolute left-1/2 -translate-x-1/2">
+                <ModeToggle mode={activeMode} modes={activeModes} light />
+              </div>
+            ) : (
+              <h1 className="mac-title">Reels</h1>
+            )}
             <ModeSwitch sandbox={filter.generatedOnly} className="ml-auto" />
             <button
               type="button"

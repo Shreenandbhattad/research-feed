@@ -1,51 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { MODE_LABELS, setReelMode, type ReelMode } from "@/lib/client/reel-mode";
 
-const IDLE_MS = 2500;
-
-export function ModeToggle({ mode, modes }: { mode: ReelMode; modes: ReelMode[] }) {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const timer = setTimeout(() => setOpen(false), IDLE_MS);
-    return () => clearTimeout(timer);
-  }, [open, mode]);
-
+export function ModeToggle({ mode, modes, light = false }: { mode: ReelMode; modes: ReelMode[]; light?: boolean }) {
   if (modes.length < 2) return null;
-
-  if (!open) {
+  if (light) {
     return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={`Showing ${MODE_LABELS[mode]}. Change how to take in this explainer`}
-        className="pointer-events-auto rounded-[7px] border-2 border-black bg-white px-2.5 py-0.5 text-[13px] font-bold text-black shadow-[2px_2px_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-      >
-        {MODE_LABELS[mode]}
-      </button>
+      <div role="tablist" aria-label="How to take in this explainer" className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-black/25 bg-white p-0.5">
+        {modes.map((option) => (
+          <button
+            key={option}
+            type="button"
+            role="tab"
+            aria-selected={option === mode}
+            onClick={() => setReelMode(option)}
+            className={`rounded-full px-2.5 py-px text-[12px] font-semibold transition-colors ${option === mode ? "bg-black text-white" : "text-black/70 hover:text-black"}`}
+          >
+            {MODE_LABELS[option]}
+          </button>
+        ))}
+      </div>
     );
   }
-
   return (
     <div
-      role="radiogroup"
+      role="tablist"
       aria-label="How to take in this explainer"
-      className="pointer-events-auto flex overflow-hidden rounded-[7px] border-2 border-black bg-white shadow-[2px_2px_0_#000]"
+      className="pointer-events-auto flex items-center gap-0.5 rounded-full bg-black/55 p-1 shadow-lg ring-1 ring-white/15 backdrop-blur-md"
     >
       {modes.map((option) => (
         <button
           key={option}
           type="button"
-          role="radio"
-          aria-checked={option === mode}
-          onClick={() => {
-            setReelMode(option);
-            setOpen(false);
-          }}
-          className={`px-2.5 py-0.5 text-[13px] font-bold ${option === mode ? "bg-black text-white" : "text-black hover:bg-[#eee]"}`}
+          role="tab"
+          aria-selected={option === mode}
+          onClick={() => setReelMode(option)}
+          className={`rounded-full px-3.5 py-1 text-[13px] font-semibold transition-colors ${
+            option === mode ? "bg-white text-black" : "text-white/80 hover:text-white"
+          }`}
         >
           {MODE_LABELS[option]}
         </button>

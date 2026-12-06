@@ -17,7 +17,7 @@ type Props = {
 export default async function Reels({ searchParams }: Props) {
   const { start, mode } = await searchParams;
   const generated = mode === "sandbox";
-  const filter = generated ? GENERATED_FILTER : VIDEO_FILTER;
+  const filter = generated ? { ...GENERATED_FILTER, videoOnly: true } : VIDEO_FILTER;
   let initialPage: FeedPage | null = null;
   let initialError: string | null = null;
   try {
