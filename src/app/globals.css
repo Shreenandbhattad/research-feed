@@ -627,3 +627,21 @@ video::cue {
     transform: scaleX(0);
   }
 }
+
+.listen-bar {
+  animation: listen-bar 0.9s ease-in-out infinite alternate;
+  transform-origin: bottom;
+}
+@keyframes listen-bar {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .listen-bar {
+    animation: none;
+  }
+}

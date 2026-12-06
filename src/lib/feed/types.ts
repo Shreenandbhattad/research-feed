@@ -44,6 +44,8 @@ export type VideoExplainer = {
   captions: string | null;
   /** 9:16 video that fills the screen instead of sitting in a 16:9 frame. */
   vertical?: boolean;
+  audio?: string | null;
+  article?: string | null;
 };
 
 export type Origin = {

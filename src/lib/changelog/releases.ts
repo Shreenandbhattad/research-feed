@@ -7,6 +7,17 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.18.0",
+    date: "2026-12-06",
+    title: "Watch, listen or read",
+    highlights: [
+      "A new toggle under the speed button: watch the explainer, listen to a fast audio version, or read it as an article.",
+      "Your choice is remembered, even after you close the app.",
+      "Try it on Attention Is All You Need, Chinchilla and the first gravitational waves.",
+      "Explainers can now show the paper's real figures, zooming in on the part being discussed.",
+    ],
+  },
+  {
     version: "0.17.0",
     date: "2026-12-04",
     title: "A feed that keeps up with you",

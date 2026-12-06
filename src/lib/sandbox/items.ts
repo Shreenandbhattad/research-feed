@@ -12,6 +12,8 @@ type Entry = {
   sourceStatus: FeedItem["sourceStatus"];
   topics: string[];
   sourceType?: FeedItem["sourceType"];
+  audio?: boolean;
+  article?: boolean;
 };
 
 const ENTRIES = videos as Entry[];
@@ -31,7 +33,14 @@ function toItem(entry: Entry, rank: number): FeedItem {
     topics: entry.topics,
     entities: [],
     thumbnailUrl: `${base}.jpg`,
-    explainer: { src: `${base}.mp4`, poster: `${base}.jpg`, captions: `${base}.vtt`, vertical: true },
+    explainer: {
+      src: `${base}.mp4`,
+      poster: `${base}.jpg`,
+      captions: `${base}.vtt`,
+      vertical: true,
+      audio: entry.audio ? `${base}.mp3` : null,
+      article: entry.article ? `${base}.md` : null,
+    },
     storyIds: [],
     whyRecommended: "Explained by a Citetheory sandbox video",
     origin: { provider: SANDBOX_PROVIDER, label: "Sandbox", rank },

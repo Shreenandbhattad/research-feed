@@ -18,206 +18,224 @@ That made long sentences slow to train,
 00:13.850 --> 00:16.420
 and made distant words hard to connect.
 
-00:17.367 --> 00:20.437
+00:17.167 --> 00:20.237
 The Transformer drops recurrence entirely.
 
-00:20.437 --> 00:24.067
-In self attention, every word scores its relevance to
+00:20.237 --> 00:23.247
+In self attention, every word scores its
 
-00:24.067 --> 00:27.247
-every other word in a single step, and builds its
+00:23.247 --> 00:26.667
+relevance to every other word in a single step.
 
-00:27.247 --> 00:30.737
-new representation from the words that matter most.
+00:26.667 --> 00:29.867
+In the paper's own example, the word making attends
 
-00:30.737 --> 00:34.017
-Here, the word it draws mostly on animal.
+00:29.867 --> 00:32.797
+straight across the sentence to more difficult.
 
-00:34.867 --> 00:37.237
+00:33.667 --> 00:36.037
 The mechanism is one equation.
 
-00:37.237 --> 00:41.527
+00:36.037 --> 00:40.327
 Every word sends a query, and offers a key and a value.
 
-00:41.527 --> 00:45.187
+00:40.327 --> 00:43.987
 The output is a softmax, taken over each query times
 
-00:45.187 --> 00:49.457
+00:43.987 --> 00:48.257
 each key, scaled down, and then used to mix the values.
 
-00:49.457 --> 00:53.357
+00:48.257 --> 00:52.157
 Every pair is scored at once, with matrix products.
 
-00:53.357 --> 00:56.687
+00:52.157 --> 00:55.487
 Here Q, K and V hold the queries, keys
 
-00:56.687 --> 00:59.897
+00:55.487 --> 00:58.697
 and values, and d k is their width.
 
-01:00.800 --> 01:02.330
+00:59.400 --> 01:00.930
 Why the square root?
 
-01:02.330 --> 01:04.890
+01:00.930 --> 01:03.490
 Suppose the parts of a query and a key are
 
-01:04.890 --> 01:08.450
+01:03.490 --> 01:07.050
 independent, with mean zero and variance one.
 
-01:08.450 --> 01:10.620
+01:07.050 --> 01:09.220
 Their dot product adds up d k such
 
-01:10.620 --> 01:13.780
+01:09.220 --> 01:12.380
 terms, so its variance is d k.
 
-01:13.780 --> 01:15.780
+01:12.380 --> 01:14.380
 Large scores push the softmax
 
-01:15.780 --> 01:18.290
+01:14.380 --> 01:16.890
 into regions with tiny gradients.
 
-01:18.290 --> 01:20.430
+01:16.890 --> 01:19.030
 Dividing by the square root of d k
 
-01:20.430 --> 01:22.840
+01:19.030 --> 01:21.440
 brings the variance back to one.
 
-01:23.733 --> 01:25.893
+01:22.133 --> 01:24.293
 One attention is not enough.
 
-01:25.893 --> 01:29.443
+01:24.293 --> 01:27.843
 The model runs h of them in parallel, each on its own
 
-01:29.443 --> 01:33.133
+01:27.843 --> 01:31.533
 learned projection of the queries, keys and values.
 
-01:33.133 --> 01:35.303
+01:31.533 --> 01:33.703
 It concatenates the heads, then
 
-01:35.303 --> 01:37.813
+01:33.703 --> 01:36.213
 mixes them with one more matrix.
 
-01:37.813 --> 01:40.973
+01:36.213 --> 01:39.373
 Each head can attend to a different kind of relation.
 
-01:40.973 --> 01:44.983
+01:39.373 --> 01:43.383
 The base model uses eight heads, each 64 wide.
 
-01:45.800 --> 01:48.490
+01:44.100 --> 01:46.680
+Here is the full model from the paper.
+
+01:46.680 --> 01:48.910
+On the left, the encoder:
+
+01:48.910 --> 01:51.890
+a stack of six identical layers, each with
+
+01:51.890 --> 01:55.350
+self attention and a feed forward network.
+
+01:55.350 --> 01:57.750
+On the right, the decoder, which also
+
+01:57.750 --> 02:00.040
+attends to the encoder's output.
+
+02:01.133 --> 02:03.823
 Attention alone ignores word order.
 
-01:48.490 --> 01:50.360
+02:03.823 --> 02:05.693
 So each position gets a fixed
 
-01:50.360 --> 01:52.680
+02:05.693 --> 02:08.013
 signature added to its embedding.
 
-01:52.680 --> 01:56.660
+02:08.013 --> 02:11.993
 Even dimensions use a sine, odd dimensions a cosine,
 
-01:56.660 --> 01:59.080
+02:11.993 --> 02:14.413
 and the wavelength grows geometrically with the
 
-01:59.080 --> 02:03.500
+02:14.413 --> 02:18.833
 dimension, from two pi to 10,000 times two pi.
 
-02:04.433 --> 02:06.963
+02:19.567 --> 02:22.097
 Plotted over position and dimension,
 
-02:06.963 --> 02:09.043
+02:22.097 --> 02:24.177
 the code becomes a surface.
 
-02:09.043 --> 02:10.923
+02:24.177 --> 02:26.057
 Low dimensions ripple quickly
 
-02:10.923 --> 02:13.133
+02:26.057 --> 02:28.267
 from one position to the next.
 
-02:13.133 --> 02:17.263
+02:28.267 --> 02:32.397
 High dimensions change slowly, across many words.
 
-02:17.263 --> 02:19.803
+02:32.397 --> 02:34.937
 The authors chose this form so the model could
 
-02:19.803 --> 02:22.583
+02:34.937 --> 02:37.717
 attend by relative position, since a fixed
 
-02:22.583 --> 02:25.493
+02:37.717 --> 02:40.627
 offset is a linear function of the code.
 
-02:26.267 --> 02:27.887
+02:41.200 --> 02:42.820
 Why does this pay off?
 
-02:27.887 --> 02:31.787
+02:42.820 --> 02:46.720
 A self attention layer costs n squared times d,
 
-02:31.787 --> 02:35.337
+02:46.720 --> 02:50.270
 against n times d squared for a recurrent layer.
 
-02:35.337 --> 02:37.707
+02:50.270 --> 02:52.640
 That is cheaper when sentences are shorter than
 
-02:37.707 --> 02:40.637
+02:52.640 --> 02:55.570
 the representation, which is the usual case.
 
-02:40.637 --> 02:42.357
+02:55.570 --> 02:57.290
 And it needs a constant number of
 
-02:42.357 --> 02:45.887
+02:57.290 --> 03:00.820
 sequential steps, where recurrence needs n.
 
-02:46.600 --> 02:48.850
+03:01.333 --> 03:03.583
 The evidence is translation.
 
-02:48.850 --> 02:51.890
+03:03.583 --> 03:06.623
 On English to German, the strongest earlier
 
-02:51.890 --> 02:56.690
+03:06.623 --> 03:11.423
 systems scored between about 24 and 26 BLEU.
 
-02:56.690 --> 03:01.300
+03:11.423 --> 03:16.033
 The big Transformer scored 28.4, more than two points
 
-03:01.300 --> 03:05.170
+03:16.033 --> 03:19.903
 above every previous model, ensembles included.
 
-03:06.100 --> 03:08.560
+03:20.633 --> 03:23.093
 The cost grows with the square of the sequence
 
-03:08.560 --> 03:11.670
+03:23.093 --> 03:26.203
 length, and the authors flag it themselves.
 
-03:11.670 --> 03:14.730
+03:26.203 --> 03:29.263
 To improve computational performance for tasks
 
-03:14.730 --> 03:18.060
+03:29.263 --> 03:32.593
 involving very long sequences, self attention
 
-03:18.060 --> 03:21.010
+03:32.593 --> 03:35.543
 could be restricted to a neighborhood of size r.
 
-03:21.010 --> 03:22.760
+03:35.543 --> 03:37.293
 Their positional waves also did
 
-03:22.760 --> 03:24.870
+03:37.293 --> 03:39.403
 no better than learned positions.
 
-03:25.967 --> 03:27.117
+03:40.300 --> 03:41.450
 The takeaway.
 
-03:27.117 --> 03:31.057
+03:41.450 --> 03:45.390
 Attention alone, without recurrence, can model language:
 
-03:31.057 --> 03:34.367
+03:45.390 --> 03:48.700
 every word scores every other in one step,
 
-03:34.367 --> 03:37.837
+03:48.700 --> 03:52.170
 scaled so the softmax keeps its gradients.
 
-03:37.837 --> 03:41.007
+03:52.170 --> 03:55.340
 It trained faster and translated better.
 
-03:41.007 --> 03:43.127
+03:55.340 --> 03:57.460
 Its cost grows with the square of the
 
-03:43.127 --> 03:46.237
+03:57.460 --> 04:00.570
 length, a limit later work still attacks.
