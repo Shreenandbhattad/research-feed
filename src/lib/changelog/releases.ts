@@ -7,6 +7,30 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.20.0",
+    date: "2026-12-15",
+    title: "Studio runs on its own",
+    highlights: [
+      "Send a paper to Studio and it starts being made right away, in the cloud. No waiting for someone's computer to be on.",
+      "Every Studio reel now comes as a video, an audio version and an article, in the same formal look as the seasons.",
+      "Reels made from a paper link join the Sandbox feed for everyone to watch, listen or read.",
+      "Reels made from an uploaded PDF stay private to you.",
+    ],
+  },
+  {
+    version: "0.19.0",
+    date: "2026-12-15",
+    title: "Seasons",
+    highlights: [
+      "The first season, How big should a model be?, follows one argument across three papers: Kaplan's scaling laws, Chinchilla's challenge, and LLaMA pushing past it.",
+      "Each episode starts with a quick recall and a prediction, then you watch, listen or read, then see the answer in the paper's own words.",
+      "Every link between episodes is the next paper's own sentence citing the last one, checked against the cited source.",
+      "A new episode unlocks each day, or watch the next one straight away if you cannot wait.",
+      "A new, more formal look for explainers, with the season, episode and chapter always in view.",
+      "Every explainer now comes as a video, an audio version and an article. The older sandbox reels are retired.",
+    ],
+  },
+  {
     version: "0.18.0",
     date: "2026-12-06",
     title: "Watch, listen or read",

@@ -20,6 +20,8 @@ import {
   type SourceType,
   type TopicCount,
 } from "@/lib/feed/types";
+import { SEASONS } from "@/lib/seasons";
+import { SeasonCard } from "../seasons/SeasonCard";
 import { PostCard } from "./PostCard";
 import { StoriesRow } from "./StoriesRow";
 import { TasteSetup } from "./TasteSetup";
@@ -208,6 +210,8 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
             </button>
           </div>
         )}
+
+        {!filtered && SEASONS.map((season) => <SeasonCard key={season.slug} season={season} />)}
 
         {!filtered && !hasTaste(profile) && <TasteSetup topics={topics} onDone={() => void personalise()} />}
 

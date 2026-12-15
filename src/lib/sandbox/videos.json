@@ -1,140 +1,5 @@
 [
   {
-    "slug": "transformer",
-    "title": "Attention Is All You Need",
-    "summary": "The Transformer replaces recurrence with scaled dot-product attention, reaching 28.4 BLEU on WMT 2014 English to German after 3.5 days of training.",
-    "authors": [
-      "Ashish Vaswani",
-      "Noam Shazeer",
-      "Niki Parmar",
-      "Jakob Uszkoreit",
-      "Llion Jones",
-      "Aidan N. Gomez",
-      "Łukasz Kaiser",
-      "Illia Polosukhin"
-    ],
-    "publisher": "NeurIPS 2017",
-    "publishedAt": "2017-06-12",
-    "canonicalUrl": "https://arxiv.org/abs/1706.03762",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Machine Learning",
-      "Language"
-    ],
-    "audio": true,
-    "article": true
-  },
-  {
-    "slug": "covid-npi",
-    "title": "Estimating the effects of non-pharmaceutical interventions on COVID-19 in Europe",
-    "summary": "A model of deaths in 11 European countries found lockdowns cut transmission by about 81%, drove the reproduction number below 1, and averted about 3.1 million deaths by 4 May 2020.",
-    "authors": [
-      "Seth Flaxman",
-      "Swapnil Mishra",
-      "Axel Gandy",
-      "Samir Bhatt"
-    ],
-    "publisher": "Nature",
-    "publishedAt": "2020-06-08",
-    "canonicalUrl": "https://doi.org/10.1038/s41586-020-2405-7",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Public Health",
-      "Epidemiology"
-    ]
-  },
-  {
-    "slug": "m87",
-    "title": "First M87 Event Horizon Telescope Results. I. The Shadow of the Supermassive Black Hole",
-    "summary": "An Earth-sized radio array observing at 1.3 mm imaged a 42 microarcsecond ring around the black hole in M87, implying a mass of 6.5 billion suns.",
-    "authors": [
-      "The Event Horizon Telescope Collaboration"
-    ],
-    "publisher": "The Astrophysical Journal Letters",
-    "publishedAt": "2019-04-10",
-    "canonicalUrl": "https://arxiv.org/abs/1906.11238",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Astronomy",
-      "Physics"
-    ]
-  },
-  {
-    "slug": "ligo",
-    "title": "Observation of Gravitational Waves from a Binary Black Hole Merger",
-    "summary": "On 14 September 2015 both LIGO detectors caught a 0.2 second chirp from two black holes of 36 and 29 solar masses merging, with 3.0 solar masses radiated as gravitational waves.",
-    "authors": [
-      "LIGO Scientific Collaboration",
-      "Virgo Collaboration"
-    ],
-    "publisher": "Physical Review Letters",
-    "publishedAt": "2016-02-11",
-    "canonicalUrl": "https://arxiv.org/abs/1602.03837",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Physics",
-      "Astronomy"
-    ],
-    "article": true,
-    "audio": true
-  },
-  {
-    "slug": "llm-mental-health",
-    "title": "Large language models as mental health resources: Patterns of use in the United States.",
-    "summary": "A survey of US adults with ongoing mental health conditions finds 48.7% of chatbot users turned to them for psychological support, most reported benefits, 37.8% rated them above human therapy, and 9.0% met harmful responses.",
-    "authors": [
-      "Tony G. Rousmaniere",
-      "Yimeng Zhang",
-      "Xu Li",
-      "Siddharth Shah"
-    ],
-    "publisher": "Practice Innovations",
-    "publishedAt": "2026-06-01",
-    "canonicalUrl": "https://doi.org/10.1037/pri0000292",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Psychology",
-      "Artificial intelligence"
-    ]
-  },
-  {
-    "slug": "ai-chatbot-cbt",
-    "title": "A CBT chatbot for student depression and loneliness: a randomized trial",
-    "summary": "In a randomized trial with 100 Chinese university students, one week with a CBT-based AI chatbot reduced depression and loneliness, but not anxiety, with the biggest gains for students under high financial stress.",
-    "authors": [
-      "Yahui Wang",
-      "Xuhong Li",
-      "Qiaochu Zhang",
-      "Dannii Yuen-Lan Yeung",
-      "Yihan Wu"
-    ],
-    "publisher": "JMIR mhealth and uhealth",
-    "publishedAt": "2025-08-29",
-    "canonicalUrl": "https://doi.org/10.2196/63806",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Psychology",
-      "Artificial intelligence"
-    ]
-  },
-  {
-    "slug": "lottery-ticket",
-    "title": "The Lottery Ticket Hypothesis: Finding Sparse, Trainable Neural Networks",
-    "summary": "Big neural networks contain small subnetworks that, reset to their original starting weights, train on their own to match the full network. The lucky initialization, not just the shape, is what makes them work.",
-    "authors": [
-      "Jonathan Frankle",
-      "Michael Carbin"
-    ],
-    "publisher": "ICLR 2019",
-    "publishedAt": "2018-03-09",
-    "canonicalUrl": "https://arxiv.org/abs/1803.03635",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Computer Science",
-      "cs.LG"
-    ]
-  },
-  {
     "slug": "chinchilla",
     "title": "Training Compute-Optimal Large Language Models",
     "summary": "For a fixed compute budget, model size and training data should grow in equal proportion. A 70 billion parameter model trained on 1.4 trillion tokens beat a model four times its size.",
@@ -152,285 +17,60 @@
     "topics": [
       "Computer Science",
       "cs.CL"
-    ],
-    "article": true,
-    "audio": true
-  },
-  {
-    "slug": "owid-child-mortality",
-    "title": "Mortality in the past: every second child died",
-    "summary": "For most of history, about half of all children died, in every society studied. Today the global rate is around 4%, and the best-off countries show what is possible.",
-    "authors": [
-      "Max Roser"
-    ],
-    "publisher": "Our World in Data",
-    "publishedAt": "2023-04-11",
-    "canonicalUrl": "https://ourworldindata.org/child-mortality-in-the-past",
-    "sourceStatus": "reporting",
-    "sourceType": "article",
-    "topics": [
-      "History",
-      "Global health"
     ]
   },
   {
-    "slug": "owid-awful-better",
-    "title": "The world is awful. The world is much better. The world can be much better.",
-    "summary": "Using child mortality as the example, Max Roser argues three statements are true at once: 16,000 children still die every day, far fewer than in the past, and millions more could be saved.",
+    "slug": "scaling-laws",
+    "title": "Scaling Laws for Neural Language Models",
+    "summary": "Language model loss falls as a smooth power law in model size, data and compute, and the authors advise spending extra compute mostly on bigger models.",
     "authors": [
-      "Max Roser"
-    ],
-    "publisher": "Our World in Data",
-    "publishedAt": "2022-07-20",
-    "canonicalUrl": "https://ourworldindata.org/much-better-awful-can-be-better",
-    "sourceStatus": "opinion",
-    "sourceType": "article",
-    "topics": [
-      "Global health",
-      "Economics"
-    ]
-  },
-  {
-    "slug": "police-presence",
-    "title": "Smartphone Data Reveal Neighborhood-Level Racial Disparities in Police Presence",
-    "summary": "Using anonymized smartphone data on nearly 10,000 officers in 21 large US cities, this study finds police spend more time in neighborhoods with more Black residents, even after controls, and that presence explains 57% of the higher arrest rate there.",
-    "authors": [
-      "M. Keith Chen",
-      "Katherine L. Christensen",
-      "E John",
-      "Emily Greene Owens",
-      "Yilin Zhuo"
-    ],
-    "publisher": "The Review of Economics and Statistics",
-    "publishedAt": "2025-11-01",
-    "canonicalUrl": "https://doi.org/10.1162/rest_a_01370",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Politics",
-      "Economics"
-    ]
-  },
-  {
-    "slug": "covid-democracy",
-    "title": "Pandemics meet democracy: the footprint of COVID-19 on democratic attitudes",
-    "summary": "Following the same Spanish citizens across eight survey waves from 2020 to 2024, this study finds the pandemic caused a sudden, lasting shift toward technocratic preferences, while willingness to give up freedoms faded fast.",
-    "authors": [
-      "Francesc Amat",
-      "Andreu Arenas",
-      "Albert Falcó-Gimeno",
-      "Jordi Muñoz"
-    ],
-    "publisher": "Political Science Research and Methods",
-    "publishedAt": "2025-07-15",
-    "canonicalUrl": "https://doi.org/10.1017/psrm.2025.10035",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Politics"
-    ]
-  },
-  {
-    "slug": "sanctions-mortality",
-    "title": "Effects of international sanctions on age-specific mortality: a cross-national panel data analysis",
-    "summary": "Across 152 countries from 1971 to 2021, sanctions caused higher mortality, hitting young children hardest. Unilateral sanctions are linked to about 564,258 deaths a year, similar to the toll of armed conflict.",
-    "authors": [
-      "Francisco R. Rodríguez",
-      "Sílvio Rendón",
-      "Mark Weisbrot"
-    ],
-    "publisher": "The Lancet Global Health",
-    "publishedAt": "2025-07-22",
-    "canonicalUrl": "https://doi.org/10.1016/s2214-109x(25)00189-5",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Economics",
-      "Politics"
-    ]
-  },
-  {
-    "slug": "diabetes-cost",
-    "title": "The global macroeconomic burden of diabetes mellitus",
-    "summary": "A macroeconomic model of 204 countries puts the cost of diabetes from 2020 to 2050 at INT$10.2 trillion, or INT$78.8 trillion once unpaid family care is counted, with the largest totals in the US, China and India.",
-    "authors": [
-      "Simiao Chen",
-      "Zhong Cao",
-      "Wenjin Chen",
-      "Jinghan Zhao",
-      "Lirui Jiao",
-      "Klaus Prettner",
-      "Michael Kühn",
-      "An Pan",
-      "Till Bärnighausen",
-      "David E. Bloom"
-    ],
-    "publisher": "Nature Medicine",
-    "publishedAt": "2025-12-29",
-    "canonicalUrl": "https://doi.org/10.1038/s41591-025-04027-5",
-    "sourceStatus": "peer-reviewed",
-    "topics": [
-      "Economics"
-    ]
-  },
-  {
-    "slug": "memo",
-    "title": "MeMo: Memory as a Model",
-    "summary": "Instead of searching a document database, train a small memory model on the documents and let a frozen LLM ask it questions. Same memory, a stronger LLM on top, and NarrativeQA accuracy goes from 27% to 54%.",
-    "authors": [
-      "Ryan Wei Heng Quek",
-      "Sanghyuk Lee",
-      "Alfred Wei Lun Leong",
-      "Arun Verma",
-      "Alok Prakash",
-      "Nancy F. Chen",
-      "Bryan Kian Hsiang Low",
-      "Daniela Rus",
-      "Armando Solar-Lezama"
+      "Jared Kaplan",
+      "Sam McCandlish",
+      "Tom Henighan",
+      "Tom B. Brown",
+      "Benjamin Chess",
+      "Rewon Child",
+      "Scott Gray",
+      "Alec Radford",
+      "Jeffrey Wu",
+      "Dario Amodei"
     ],
     "publisher": "arXiv",
-    "publishedAt": "2026-05-14",
-    "canonicalUrl": "https://arxiv.org/abs/2605.15156",
+    "publishedAt": "2020-01-23",
+    "canonicalUrl": "https://arxiv.org/abs/2001.08361",
     "sourceStatus": "preprint",
     "topics": [
-      "Computer Science",
-      "Artificial intelligence"
+      "Machine Learning",
+      "Language"
     ]
   },
   {
-    "slug": "theory-of-mind",
-    "title": "LLMs achieve adult human performance on higher-order theory of mind tasks",
-    "summary": "Can a language model follow what Anna thinks that Ben believes that Cara knows? A new test of nested mind reading, answered by five models and a group of adults, shows the largest models matching adults, and what seems to make the difference.",
+    "slug": "llama",
+    "title": "LLaMA: Open and Efficient Foundation Language Models",
+    "summary": "Smaller models trained on far more public data: LLaMA-13B outperforms GPT-3 (175B) on most benchmarks, because a smaller model trained longer is cheaper to serve.",
     "authors": [
-      "Winnie Street",
-      "John Oliver Siy",
-      "Geoff Keeling",
-      "Adrien Baranes",
-      "Benjamin Barnett",
-      "Michael McKibben",
-      "Tatenda Kanyere",
-      "Alison Lentz",
-      "Blaise Agüera y Arcas",
-      "Robin I. M. Dunbar"
+      "Hugo Touvron",
+      "Thibaut Lavril",
+      "Gautier Izacard",
+      "Xavier Martinet",
+      "Marie-Anne Lachaux",
+      "Timothée Lacroix",
+      "Baptiste Rozière",
+      "Naman Goyal",
+      "Eric Hambro",
+      "Faisal Azhar",
+      "Aurelien Rodriguez",
+      "Armand Joulin",
+      "Edouard Grave",
+      "Guillaume Lample"
     ],
-    "publisher": "Frontiers in Human Neuroscience",
-    "publishedAt": "2026-01-02",
-    "canonicalUrl": "https://doi.org/10.3389/fnhum.2025.1633272",
-    "sourceStatus": "peer-reviewed",
+    "publisher": "arXiv",
+    "publishedAt": "2023-02-27",
+    "canonicalUrl": "https://arxiv.org/abs/2302.13971",
+    "sourceStatus": "preprint",
     "topics": [
-      "Psychology",
-      "Artificial intelligence"
+      "Machine Learning",
+      "Language"
     ]
-  },
-  {
-    "slug": "election-ai",
-    "title": "Artificial Intelligence in Election Campaigns: Perceptions, Penalties, and Implications",
-    "summary": "Three preregistered studies with over 7,600 Americans show people dislike deceptive AI in campaigns, yet the parties that use it pay no price, and the public turns to stricter regulation instead.",
-    "authors": [
-      "Andreas Jungherr",
-      "Adrian Rauchfleisch",
-      "Alexander Wuttke"
-    ],
-    "publisher": "arXiv",
-    "publishedAt": "2024-08-08",
-    "canonicalUrl": "https://arxiv.org/abs/2408.12613",
-    "sourceStatus": "preprint",
-    "topics": [
-      "Politics",
-      "Artificial intelligence"
-    ]
-  },
-  {
-    "slug": "tariff-laffer",
-    "title": "Fiscal Limits to Protectionism: The 2025 U.S. Tariff Laffer Curve",
-    "summary": "Tariff revenue peaks at rates of 20 to 30 percent while U.S. welfare peaks at 0 to 10 percent; by January 2026, 20 percent of U.S. tariff rates were past their revenue peak.",
-    "authors": [
-      "Pau Pujolas",
-      "Jack Rossbach"
-    ],
-    "publisher": "arXiv",
-    "publishedAt": "2026-02-21",
-    "canonicalUrl": "https://arxiv.org/abs/2602.18938",
-    "sourceStatus": "preprint",
-    "topics": [
-      "Economics",
-      "Trade"
-    ],
-    "video": false,
-    "article": true
-  },
-  {
-    "slug": "sanctions-boomerang",
-    "title": "Do Sanctions Backfire? New Evidence on the Macroeconomic Effects of Supporting Ukraine",
-    "summary": "Sanctions on Russia raised prices in the countries imposing them by about 7.5 percent after 2022, with no robust loss in GDP per capita.",
-    "authors": [
-      "Vicente Rios",
-      "Izaskun Barba",
-      "Lisa Gianmoena"
-    ],
-    "publisher": "arXiv",
-    "publishedAt": "2026-09-11",
-    "canonicalUrl": "https://arxiv.org/abs/2609.12387",
-    "sourceStatus": "preprint",
-    "topics": [
-      "International Relations",
-      "Economics"
-    ],
-    "video": false,
-    "article": true
-  },
-  {
-    "slug": "preventive-trade-war",
-    "title": "Inefficient Peace or Preventive War?",
-    "summary": "When globalization shifts power fast, keeping some trade barriers can stop a declining power from starting a preventive trade war.",
-    "authors": [
-      "Liqun Liu",
-      "Tusi Wen"
-    ],
-    "publisher": "arXiv",
-    "publishedAt": "2021-11-30",
-    "canonicalUrl": "https://arxiv.org/abs/2111.15598",
-    "sourceStatus": "preprint",
-    "topics": [
-      "International Relations",
-      "Politics"
-    ],
-    "video": false,
-    "article": true
-  },
-  {
-    "slug": "india-emergency",
-    "title": "The Legacy of Authoritarianism in a Democracy",
-    "summary": "India's 1975 to 1977 emergency rule cost the Congress party about four points of vote share, up to 28 points in its chance of winning, and left lasting distrust of politicians.",
-    "authors": [
-      "Pramod Kumar Sur"
-    ],
-    "publisher": "arXiv",
-    "publishedAt": "2022-02-08",
-    "canonicalUrl": "https://arxiv.org/abs/2202.03682",
-    "sourceStatus": "preprint",
-    "topics": [
-      "Politics",
-      "History"
-    ],
-    "video": false,
-    "article": true
-  },
-  {
-    "slug": "regime-diffusion",
-    "title": "Unraveling 20th-century political regime dynamics using the physics of diffusion",
-    "summary": "Treating countries as particles in a space of political freedoms shows democracies change slowly, collapsing autocracies change fast, and in-between regimes are least stable.",
-    "authors": [
-      "Paula Pirker-Díaz",
-      "Matthew C. Wilson",
-      "Sönke Beier",
-      "Karoline Wiesner"
-    ],
-    "publisher": "arXiv",
-    "publishedAt": "2024-11-18",
-    "canonicalUrl": "https://arxiv.org/abs/2411.11484",
-    "sourceStatus": "preprint",
-    "topics": [
-      "Politics"
-    ],
-    "video": false,
-    "article": true
   }
 ]

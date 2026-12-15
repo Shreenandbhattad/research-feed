@@ -22,6 +22,7 @@
     "Helvetica Neue", Arial, sans-serif;
   --font-pixel: var(--font-pix), ui-monospace, monospace;
   --font-mono: Monaco, "SF Mono", ui-monospace, Menlo, monospace;
+  --font-serif: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, "Times New Roman", serif;
 }
 
 html,

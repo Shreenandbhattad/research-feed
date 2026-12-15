@@ -12,17 +12,15 @@ describe("sandbox items", () => {
     for (const item of SANDBOX_ITEMS) {
       expect(feedItemSchema.safeParse(item).success).toBe(true);
       expect(item.origin.provider).toBe(SANDBOX_PROVIDER);
-      expect(item.explainer ? item.explainer.vertical === true : Boolean(item.article)).toBe(true);
+      expect(item.explainer?.vertical).toBe(true);
     }
     expect(new Set(SANDBOX_ITEMS.map((item) => item.id)).size).toBe(SANDBOX_ITEMS.length);
   });
 
-  it("point at files that exist in public", () => {
+  it("always offer watch, listen and read, with every file in public", () => {
     for (const item of SANDBOX_ITEMS) {
-      const files = item.explainer
-        ? [item.explainer.src, item.explainer.poster, item.explainer.captions, item.explainer.audio, item.explainer.article].filter(Boolean)
-        : [item.article];
-      expect(files.length).toBeGreaterThan(0);
+      const explainer = item.explainer!;
+      const files = [explainer.src, explainer.poster, explainer.captions, explainer.audio, explainer.article, item.article];
       for (const file of files) {
         expect(file).toBeTruthy();
         expect(existsSync(join(process.cwd(), "public", String(file)))).toBe(true);
@@ -30,11 +28,10 @@ describe("sandbox items", () => {
     }
   });
 
-  it("keeps article-only items out of the reels", async () => {
+  it("put every item in the reels", async () => {
     const { getFeedPage } = await import("@/lib/feed/catalog");
     const reels = await getFeedPage(0, 50, { ...GENERATED_FILTER, videoOnly: true });
-    expect(reels.items.every((item) => item.explainer !== null)).toBe(true);
-    expect(reels.items.length).toBe(SANDBOX_ITEMS.filter((item) => item.explainer).length);
+    expect(reels.items.length).toBe(SANDBOX_ITEMS.length);
   });
 
   it("are served by the sandbox filter and start at a requested id", async () => {

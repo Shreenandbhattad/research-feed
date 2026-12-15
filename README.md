@@ -33,18 +33,18 @@ What works today:
   toggle, captions, and a side rail for like, discuss, share and save. The zoom box in the title
   bar switches to fullscreen, which shows the paper's details beside the reel and stays on across
   tabs and visits.
-- **Watch, listen or read.** On explainers that have them, tabs in the Reels title bar switch
-  between the video, a fast-paced audio explainer and a written article with properly typeset
-  formulas. The choice is remembered across visits. Articles also open on their own at
+- **Watch, listen or read.** Every Sandbox explainer comes as a video, a fast-paced audio
+  explainer and a written article with properly typeset formulas; tabs in the Reels title bar
+  switch between them. The choice is remembered across visits. Articles also open on their own at
   `/read/<slug>`.
-- **Sandbox.** Our own explainers: narrated vertical videos with captions, and read-only articles,
-  across AI, physics, astronomy, public health, psychology, economics, politics and international
-  relations. Videos show the paper's exact equations, its real figures and 3D plots of its
-  formulas. The files live in `public/premade/` and the list is `src/lib/sandbox/videos.json`.
-  They are made in the separate `paper-videos` project.
+- **Seasons.** The Sandbox is told as seasons: papers linked into one argument, with a recall, a
+  prediction, the explainer and a checked reveal in each episode. The first season, How big should
+  a model be?, sits at the top of For You.
 - **Studio.** Paste a paper link, arXiv id or DOI, or upload a PDF, and an explainer is made for
-  you. Your reels appear in Studio when ready, next to the reels you saved. Requests are made by a
-  worker in `paper-videos` (`tools/worker.py`).
+  you. Your reels appear in Studio when ready, next to the reels you saved, as a video, an audio
+  version and an article. Reels are made in the cloud by a GitHub Actions worker in `paper-videos`,
+  woken the moment you send a paper. Reels from a link join the Sandbox feed for everyone; uploaded
+  PDFs stay private.
 - **Author pages.** `/author?name=...` shows an author's papers, citations, research topics, video
   explainers and a graph of who they write with, using OpenAlex. Follow an author from there.
 - **Profile and sign in.** Sign in with Google or a one-time code sent by email. Likes, saves and
@@ -84,8 +84,25 @@ paper itself:
 5. **Three formats.** The same checked storyboard becomes a video, a fast audio explainer and a
    markdown article with typeset formulas that people and agents can read.
 
-The Studio app sends user requests to the same pipeline. Article-only explainers can be written by
-hand and checked with `tools/check_article.py`, which refuses numbers that are not in the paper.
+The Studio app sends user requests to the same pipeline. The storyboard step can use Claude or any
+OpenAI-compatible endpoint; the same checks judge every reply. After a request is saved, the app
+calls `/api/studio/wake`, which checks the person has a queued job and dispatches the `Studio`
+workflow in the paper-videos repo. The workflow also runs every six hours as a safety net. Finished
+link reels are read from the `public_reels` view and shown in the Sandbox feed as `studio:<id>`.
+
+### Seasons
+
+The Sandbox is organised as seasons: a few papers linked into one argument. The first,
+**How big should a model be?**, runs Kaplan et al. (2020), then Hoffmann et al. (2022, Chinchilla),
+then Touvron et al. (2023, LLaMA). Each episode is a short flow: recall the last episode, predict
+the answer, watch, listen or read, then see the answer in the paper's own words with its figure and
+the authors' stated limits. Episodes unlock one a day, with an option to go early, and progress is
+kept on the device.
+
+No quote, no edge: every link between episodes is the next paper's own sentence citing the last
+one. `tools/check_season.py` in `paper-videos` refuses a season unless every such sentence, every
+prediction answer and every limit is word for word in its paper, and every citation label resolves
+to a reference titled as the cited paper. Each season names a human editor.
 
 ## Roadmap
 
@@ -155,9 +172,11 @@ src/
     api/recommend/route.ts    POST /api/recommend: a ranked page for a taste profile
     api/seed/route.ts         paper search for "Tune your feed"
     api/invite/route.ts       sends an invite email when Resend is set up
+    api/studio/wake/route.ts  starts the cloud Studio worker for a queued request
     page.tsx                  For You
     reels/page.tsx            Reels, optionally starting at ?start=<item id>
     read/[slug]/page.tsx      a Sandbox article
+    season/[slug]/            a season and its episode flow
     studio/page.tsx           Studio: request explainers, see your reels and saved reels
     author/page.tsx           author page with papers, videos and collaborators
     saved/page.tsx            saved and liked posts, opened from Settings
@@ -201,10 +220,13 @@ src/
     social/                   username rules and relative times
     discuss/                  labels, thread building and sorting, comment formatting
     sandbox/                  our own explainers (items.ts reads videos.json)
+    seasons/                  season data from check_season.py and the unlock rules
     reco/                     the recommendation engine (see Recommendations)
     article/markdown.ts       safe markdown parser for articles
     openalex/author.ts        author pages from OpenAlex
     studio/link.ts            turns a link, arXiv id or DOI into a paper URL
+    studio/reels.ts           turns public Studio reels into Sandbox feed items
+    studio/wake.ts            the GitHub workflow dispatch request
     changelog/releases.ts     the What's new release notes
     client/                   browser stores (library, taste, wallpaper, speed, reel mode, view
                               preferences, impressions), the API client, the Supabase client,
@@ -266,6 +288,8 @@ Every variable is optional. See [`.env.example`](.env.example).
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | none                | Supabase anon or publishable key. Safe in the browser because row level security protects the data |
 | `RESEND_API_KEY`                | none                | Server only, never `NEXT_PUBLIC_`. Lets `/api/invite` email invites from Citetheory. Without it, Invite opens the user's own email app |
 | `INVITE_FROM`                   | none                | Sender for invites, on a domain verified in Resend, for example `Citetheory <invites@citetheory.app>` |
+| `GITHUB_DISPATCH_REPO`          | none                | Server only. The paper-videos repo as `owner/name`, for example `you/paper-videos` |
+| `GITHUB_DISPATCH_TOKEN`         | none                | Server only, never `NEXT_PUBLIC_`. Fine-grained token with Contents read and write on that repo. Lets `/api/studio/wake` start the Studio worker. Without it, reels wait for the six-hourly run |
 | `OPENALEX_API_KEY`  | none                              | Free OpenAlex key from openalex.org/settings/api. Without it, requests share a small daily budget per IP address. Server only |
 
 ### Accounts (optional)
@@ -444,7 +468,8 @@ PORT=3000 npm start
 Vercel works with the default settings, and so does any Node host. The feed is built at request
 time, so builds never need network access to the sources. The server needs outbound HTTPS to
 OpenAlex and the arXiv listings. The catalog cache is in memory, so each server instance builds its
-own. Studio reels are made on a separate machine by `paper-videos/tools/worker.py`.
+own. Studio reels are made by `paper-videos/tools/worker.py`, run by GitHub Actions, never by this
+server.
 
 ## Releasing
 

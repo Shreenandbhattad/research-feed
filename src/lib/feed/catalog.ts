@@ -7,6 +7,7 @@ import { loadAlphaxivCatalog } from "../alphaxiv/feed";
 import { getConfig, type AppConfig } from "../config";
 import { loadOpenAlexBuckets } from "../openalex/source";
 import { SANDBOX_ITEMS } from "../sandbox/items";
+import { STUDIO_PREFIX, toStudioItems } from "../studio/reels";
 import { buildIndex, type Index } from "../reco/index-build";
 import type { Social } from "../reco/social";
 import type { Profile } from "../reco/profile";
@@ -125,13 +126,42 @@ function pageOf(catalog: Prepared, items: FeedItem[], cursor: number, limit: num
   };
 }
 
+const studioCache = new TtlCache<FeedItem[]>(60_000, 1);
+const STUDIO_LIMIT = 200;
+
+async function fetchStudioItems(): Promise<FeedItem[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return [];
+  const query = `select=*&order=published_at.desc&limit=${STUDIO_LIMIT}`;
+  const response = await fetch(`${url.replace(/\/$/, "")}/rest/v1/public_reels?${query}`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+    cache: "no-store",
+    signal: AbortSignal.timeout(5_000),
+  });
+  if (!response.ok) throw new Error(`public_reels ${response.status}`);
+  return toStudioItems(await response.json());
+}
+
+export async function getStudioItems(): Promise<FeedItem[]> {
+  try {
+    return await studioCache.get("public", fetchStudioItems);
+  } catch {
+    return [];
+  }
+}
+
+async function generatedItems(): Promise<FeedItem[]> {
+  return [...SANDBOX_ITEMS, ...(await getStudioItems())];
+}
+
 /**
  * Returns one page of the feed. The full list of explainers is small (tens of
  * videos), so it is built once per cache period and paged in memory; `cursor`
  * is an index into it.
  */
-function sandboxPage(filter: FeedFilter, cursor: number, limit: number, id?: string): FeedPage {
-  const items = applyFeedFilter(SANDBOX_ITEMS, filter);
+async function sandboxPage(filter: FeedFilter, cursor: number, limit: number, id?: string): Promise<FeedPage> {
+  const items = applyFeedFilter(await generatedItems(), filter);
   const start = id === undefined ? Math.max(0, cursor) : Math.max(0, items.findIndex((item) => item.id === id));
   const end = start + limit;
   return {
@@ -171,6 +201,7 @@ export async function getFeedPageAt(
 export async function findItem(id: string): Promise<FeedItem | null> {
   const sandbox = SANDBOX_ITEMS.find((item) => item.id === id);
   if (sandbox) return sandbox;
+  if (id.startsWith(STUDIO_PREFIX)) return (await getStudioItems()).find((item) => item.id === id) ?? null;
   try {
     const catalog = await getCatalog();
     return catalog.items.find((item) => item.id === id) ?? null;

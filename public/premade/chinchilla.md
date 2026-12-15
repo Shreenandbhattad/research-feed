@@ -4,30 +4,17 @@
 
 > For a fixed compute budget, model size and training data should grow in equal proportion. A 70 billion parameter model trained on 1.4 trillion tokens beat a model four times its size.
 
+*Episode 2 of 3: How big should a model be?*
+
+**Previously.** Kaplan et al.: optimal model size grows as compute to the power 0.73. Spend it on the model.
+
+**Before you read.** A new team re-measures with over 400 models. When you double the model size, what should happen to the training data?
+
 ## The question
 
 ### Bigger model, or more data?
 
 You have a fixed amount of computing power to train a language model. Do you spend it on a bigger model, or on more training data? Most labs chose size, and trained on about 300 billion tokens.
-
-## The problem
-
-### The question, stated exactly
-
-*Hoffmann et al. 2022, Eq. (1)*
-
-The paper states the problem exactly. For a compute budget C, find the model size N and the number of training tokens D, searching only over the choices that cost exactly C floating point operations, that give the lowest final loss. Here C is compute, N is parameters, and D is tokens.
-
-$$
-N_{opt}(C),\ D_{opt}(C) = \mathrm{argmin}_{\mathrm{FLOPs}(N,D)=C} L(N,D)
-$$
-
-- $N_{opt}(C),\ D_{opt}(C)$: best size and data
-- $\mathrm{argmin}_{\mathrm{FLOPs}(N,D)=C}$: every split that costs C
-- $L(N,D)$: final loss
-- $C$: compute budget, in FLOPs
-- $N$: model parameters
-- $D$: training tokens
 
 ## The method
 
@@ -97,9 +84,7 @@ $$
 - $N_{opt}\propto C^{a}$: model size
 - $D_{opt}\propto C^{b}$: training tokens
 
-### Exponent a, by method
-
-*Table 2*
+### Exponent a, by method (Table 2)
 
 All three methods agree. The exponent a comes out at 0.50, 0.49, and 0.46. Earlier work by Kaplan and colleagues found 0.73, which says to grow the model much faster than the data.
 
@@ -107,6 +92,12 @@ All three methods agree. The exponent a comes out at 0.50, 0.49, and 0.46. Earli
 - 2. IsoFLOP profiles: **0.49**
 - 3. Parametric fit: **0.46**
 - Kaplan et al. (2020): **0.73**
+
+### Two forecasts, one chart
+
+The paper's first figure shows the disagreement. The dashed line is the Kaplan projection, where model size climbs steeply with compute. The three new estimates rise far more slowly. At Gopher's budget, they point to a model of about 70 billion parameters, not 280.
+
+*See Figure 1 in the paper: Fig. 1: optimal parameters against training FLOPs.*
 
 ## The test
 
@@ -153,4 +144,14 @@ The takeaway. Under a fixed budget, grow parameters and training tokens in equal
 
 ---
 
-Written from a fact-checked storyboard: every number shown was checked against the paper before publishing.
+### Next episode: LLaMA: Open and Efficient Foundation Language Models
+
+> For instance, although Hoffmann et al. (2022) recommends training a 10B model on 200B tokens, we find that the performance of a 7B model continues to improve even after 1T tokens.
+>
+> Touvron et al., arXiv 2023, 1 Introduction
+
+*Checked against the cited source.*
+
+---
+
+Every number and quote here was checked against the cited source before publishing.
