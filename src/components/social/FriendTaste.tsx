@@ -102,7 +102,6 @@ function InterestChips({ topics }: { topics: string[] }) {
 function reelOrPaper(item: FeedItem): { href: string; internal: boolean } {
   if (!item.explainer) return { href: item.canonicalUrl, internal: false };
   const params = new URLSearchParams({ start: item.id });
-  if (item.id.startsWith("sandbox:")) params.set("mode", "sandbox");
   return { href: `/reels?${params.toString()}`, internal: true };
 }
 

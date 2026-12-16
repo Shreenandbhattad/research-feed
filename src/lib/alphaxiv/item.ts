@@ -16,6 +16,7 @@ export type AlphaxivPaper = {
   likes: number | null;
   comments: number | null;
   explainer: VideoExplainer | null;
+  details?: string | null;
 };
 
 export function whyRecommended(collection: Collection, rank: number): string {
@@ -41,6 +42,7 @@ export function alphaxivPaperToItem(paper: AlphaxivPaper, collection: Collection
     entities: [],
     thumbnailUrl: paper.explainer?.poster ?? null,
     explainer: paper.explainer,
+    details: paper.details ?? null,
     storyIds: [],
     whyRecommended: whyRecommended(collection, rank),
     origin: { provider: "alphaxiv", label: collection.label, rank },

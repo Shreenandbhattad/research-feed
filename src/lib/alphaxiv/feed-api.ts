@@ -170,6 +170,7 @@ export function feedPaperToItem(
     paper.feed_description ||
     paper.paper_summary?.feedDescription ||
     "";
+  const abstract = toPlainText(paper.abstract ?? "");
   return alphaxivPaperToItem(
     {
       id: paper.universal_paper_id,
@@ -184,6 +185,7 @@ export function feedPaperToItem(
       // The feed has no comment count; the UI shows "Discuss" instead of a number.
       comments: null,
       explainer: toExplainer(paper, baseUrl),
+      details: abstract && abstract !== toPlainText(summary) ? abstract : null,
     },
     collection,
     rank,

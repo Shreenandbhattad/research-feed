@@ -44,8 +44,6 @@ export type VideoExplainer = {
   captions: string | null;
   /** 9:16 video that fills the screen instead of sitting in a 16:9 frame. */
   vertical?: boolean;
-  audio?: string | null;
-  article?: string | null;
 };
 
 export type Origin = {
@@ -79,7 +77,7 @@ export type FeedItem = {
   explainer: VideoExplainer | null;
   storyIds: string[];
   whyRecommended: string | null;
-  article?: string | null;
+  details?: string | null;
   citations?: number | null;
   origin: Origin;
   community: Community | null;
@@ -88,17 +86,15 @@ export type FeedItem = {
 export type FeedFilter = {
   sourceTypes: SourceType[];
   videoOnly: boolean;
-  generatedOnly: boolean;
+  similarTo: string | null;
   topic: string | null;
 };
 
-export const EMPTY_FILTER: FeedFilter = { sourceTypes: [], videoOnly: false, generatedOnly: false, topic: null };
+export const EMPTY_FILTER: FeedFilter = { sourceTypes: [], videoOnly: false, similarTo: null, topic: null };
 
 export const VIDEO_FILTER: FeedFilter = { ...EMPTY_FILTER, videoOnly: true };
 
-export const SANDBOX_PROVIDER = "sandbox";
-
-export const GENERATED_FILTER: FeedFilter = { ...EMPTY_FILTER, generatedOnly: true };
+export const STUDIO_PROVIDER = "studio";
 
 export type TopicCount = {
   name: string;

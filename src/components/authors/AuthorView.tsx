@@ -15,9 +15,7 @@ type Props = {
 };
 
 function reelHref(item: FeedItem): string {
-  const sandbox = item.id.startsWith("sandbox:");
   const params = new URLSearchParams({ start: item.id });
-  if (sandbox) params.set("mode", "sandbox");
   return `/reels?${params.toString()}`;
 }
 

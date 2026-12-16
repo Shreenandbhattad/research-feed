@@ -7,6 +7,7 @@ import { formatCount } from "@/lib/format";
 import { SOURCE_TYPE_LABELS, type FeedItem } from "@/lib/feed/types";
 import { ExpandableText } from "./ExpandableText";
 import { EyeIcon, SparkIcon } from "./icons";
+import { ReadMore, SimilarLink } from "./reel/ReadMore";
 
 const VISIBLE_AUTHORS = 3;
 
@@ -16,9 +17,10 @@ type Props = {
   compact?: boolean;
   collapsed?: boolean;
   onExpand?: () => void;
+  onHold?: (held: boolean) => void;
 };
 
-export function Overlay({ item, compact = false, collapsed = false, onExpand }: Props) {
+export function Overlay({ item, compact = false, collapsed = false, onExpand, onHold }: Props) {
   const [showAllAuthors, setShowAllAuthors] = useState(false);
   const visible = compact ? 2 : VISIBLE_AUTHORS;
   const authors = showAllAuthors ? item.authors : item.authors.slice(0, visible);
@@ -93,6 +95,13 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand }: 
       )}
 
       {!compact && <ExpandableText text={item.summary} lines={2} />}
+      <div className="flex flex-wrap items-start gap-3">
+        <ReadMore item={item} onDark onOpenChange={onHold} />
+        <SimilarLink
+          item={item}
+          className="w-fit text-[13px] font-semibold text-white underline [text-shadow:0_1px_2px_rgba(0,0,0,.6)]"
+        />
+      </div>
     </div>
   );
 }

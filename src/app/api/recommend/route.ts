@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
       parseProfile(parsed.data.profile),
       cursor,
       limit,
-      { ...filter, generatedOnly: false },
+      { ...filter, similarTo: null },
       day,
       day * DAY_MS,
       parsed.data.social,

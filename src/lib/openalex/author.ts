@@ -4,7 +4,6 @@ import { fetchJson } from "../alphaxiv/http";
 import { getConfig } from "../config";
 import { getCatalogIndex } from "../feed/catalog";
 import type { FeedItem } from "../feed/types";
-import { SANDBOX_ITEMS } from "../sandbox/items";
 import { parseWorksResponse, workToItem, WORK_FIELDS, type OpenAlexWork } from "./works";
 
 const AUTHORS_API = "https://api.openalex.org/authors";
@@ -114,7 +113,7 @@ function byAuthor(items: FeedItem[], name: string): FeedItem[] {
 export async function getAuthorPage(name: string): Promise<AuthorPage | null> {
   const index = await getCatalogIndex();
   const catalog = index ? index.docs.map((doc) => doc.item) : [];
-  const local = byAuthor([...SANDBOX_ITEMS, ...catalog], name);
+  const local = byAuthor(catalog, name);
   const videos = local.filter((item) => item.explainer);
   const inFeed = local.filter((item) => !item.explainer);
 

@@ -70,7 +70,7 @@ describe("getFeedPage (feed API)", () => {
   it("starts a page at a given item and falls back to the start", async () => {
     vi.stubGlobal("fetch", vi.fn(async (input: string | URL) => respond(new URL(String(input)))));
     const { getFeedPageAt } = await import("@/lib/feed/catalog");
-    const videos = { sourceTypes: [], videoOnly: true, generatedOnly: false, topic: null };
+    const videos = { sourceTypes: [], videoOnly: true, similarTo: null, topic: null };
 
     const page = await getFeedPageAt("alphaxiv:2611.glm-5", 1, videos);
     expect(page.items.map((item) => item.id)).toEqual(["alphaxiv:2611.glm-5"]);
@@ -84,16 +84,16 @@ describe("getFeedPage (feed API)", () => {
     vi.stubGlobal("fetch", vi.fn(async (input: string | URL) => respond(new URL(String(input)))));
     const { getFeedPage } = await import("@/lib/feed/catalog");
 
-    const videos = await getFeedPage(0, 2, { sourceTypes: [], videoOnly: true, generatedOnly: false, topic: null });
+    const videos = await getFeedPage(0, 2, { sourceTypes: [], videoOnly: true, similarTo: null, topic: null });
     expect(videos.total).toBe(3);
     expect(videos.items.map((item) => item.id)).toEqual(["alphaxiv:2611.24778", "alphaxiv:2611.glm-5"]);
     expect(videos.nextCursor).toBe(2);
 
-    const last = await getFeedPage(2, 2, { sourceTypes: [], videoOnly: true, generatedOnly: false, topic: null });
+    const last = await getFeedPage(2, 2, { sourceTypes: [], videoOnly: true, similarTo: null, topic: null });
     expect(last.items.map((item) => item.id)).toEqual(["alphaxiv:2611.23001"]);
     expect(last.nextCursor).toBeNull();
 
-    const articles = await getFeedPage(0, 5, { sourceTypes: ["article"], videoOnly: false, generatedOnly: false, topic: null });
+    const articles = await getFeedPage(0, 5, { sourceTypes: ["article"], videoOnly: false, similarTo: null, topic: null });
     expect(articles.items).toEqual([]);
     expect(articles.total).toBe(0);
     expect(articles.sourceTypes).toEqual(["paper"]);

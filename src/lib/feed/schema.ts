@@ -26,13 +26,11 @@ export const feedItemSchema = z.object({
       poster: nullableString,
       captions: nullableString,
       vertical: z.boolean().optional(),
-      audio: nullableString.optional(),
-      article: nullableString.optional(),
     })
     .nullable(),
   storyIds: z.array(z.string()),
   whyRecommended: nullableString,
-  article: nullableString.optional(),
+  details: nullableString.optional(),
   citations: z.number().nullable().optional(),
   origin: z.object({ provider: z.string(), label: z.string(), rank: nullableNumber }),
   community: z

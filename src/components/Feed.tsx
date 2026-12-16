@@ -6,9 +6,6 @@ import { fetchFeedPage } from "@/lib/client/api";
 import { sidewaysStore, useSideways } from "@/lib/client/view-prefs";
 import type { FeedFilter, FeedItem, FeedPage } from "@/lib/feed/types";
 import { useActiveIndex } from "@/hooks/useActiveIndex";
-import { ModeSwitch } from "./reel/ModeSwitch";
-import { ModeToggle } from "./reel/ModeToggle";
-import { effectiveMode, modesFor, useReelMode } from "@/lib/client/reel-mode";
 import { Slide } from "./Slide";
 import { BackIcon, VolumeOffIcon } from "./icons";
 
@@ -208,9 +205,7 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
   const notify = useCallback((message: string) => setToast(message), []);
 
   const activeHasVideo = items[activeIndex]?.explainer != null;
-  const chosenMode = useReelMode();
-  const activeModes = modesFor(items[activeIndex]?.explainer ?? null);
-  const activeMode = effectiveMode(chosenMode, items[activeIndex]?.explainer ?? null);
+  const branch = filter.similarTo ? (items.find((item) => item.id === filter.similarTo) ?? null) : null;
   const exhausted = nextCursor === null && !loading;
   const showEndCard = items.length > 0 && exhausted;
   const isEmpty = items.length === 0 && exhausted && !error;
@@ -298,29 +293,33 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
               <span aria-hidden="true" className="mac-box mac-box-zoom block" />
             </button>
           )}
-          <ModeSwitch
-            sandbox={filter.generatedOnly}
-            className="absolute top-3 right-3 z-40 border-2 border-black bg-white px-2 py-1 shadow-[2px_2px_0_#000]"
-          />
+          {filter.similarTo && (
+            <Link
+              href="/reels"
+              className="absolute top-3 right-3 z-40 max-w-[50%] truncate border-2 border-black bg-white px-2 py-1 text-[13px] font-semibold text-black shadow-[2px_2px_0_#000]"
+            >
+              Similar reels · Back to all
+            </Link>
+          )}
         </>
       ) : (
         <header className="safe-top pointer-events-none absolute inset-x-0 top-0 z-40 bg-plat text-black">
           <div className="mac-tbar pointer-events-auto relative !mx-0">
             <Link href="/" className="mac-box block" aria-label="Close Reels" />
-            {activeModes.length > 1 ? (
-              <div className="absolute left-1/2 -translate-x-1/2">
-                <ModeToggle mode={activeMode} modes={activeModes} light />
-              </div>
-            ) : (
-              <h1 className="mac-title">Reels</h1>
+            <h1 className="mac-title max-w-[60%] truncate" title={branch?.title}>
+              {filter.similarTo ? "Similar reels" : "Reels"}
+            </h1>
+            {filter.similarTo && (
+              <Link href="/reels" className="ml-auto text-[13px] font-semibold underline">
+                All reels
+              </Link>
             )}
-            <ModeSwitch sandbox={filter.generatedOnly} className="ml-auto" />
             <button
               type="button"
               onClick={toggleLandscape}
               aria-pressed={false}
               aria-label="Zoom window"
-              className="mac-box mac-box-zoom ml-3"
+              className={`mac-box mac-box-zoom ${filter.similarTo ? "ml-3" : "ml-auto"}`}
             />
           </div>
         </header>
@@ -365,8 +364,8 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
             <div className="mac-card flex max-w-sm flex-col gap-2 p-4 text-black">
               <p className="text-[17px] font-bold">No reels right now</p>
               <p className="text-[13px] text-mute">
-                {filter.generatedOnly
-                  ? "No sandbox reels are available right now. Check back soon."
+                {filter.similarTo
+                  ? "We could not find reels like that one yet."
                   : "None of the sources have a video explainer right now. Check back soon."}
               </p>
               <Link href="/" className="mac-btn w-fit">
@@ -382,14 +381,16 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
               <span className="mac-rainbow-v block h-6 w-7 border-2 border-black" aria-hidden="true" />
               <p className="text-[17px] font-bold">You are all caught up</p>
               <p className="text-[13px] text-mute">
-                {filter.generatedOnly ? "That is every sandbox reel we have right now." : "That is every reel we have right now."}
+                {filter.similarTo
+                  ? `That is every reel we found like ${branch?.title ?? "that one"}.`
+                  : "That is every reel we have right now."}
               </p>
               <div className="flex gap-3">
                 <button type="button" onClick={restart} className="mac-btn">
                   Watch again
                 </button>
-                <Link href="/" className="mac-btn">
-                  Back to the feed
+                <Link href={filter.similarTo ? "/reels" : "/"} className="mac-btn">
+                  {filter.similarTo ? "All reels" : "Back to the feed"}
                 </Link>
               </div>
             </div>

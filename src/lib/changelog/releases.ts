@@ -7,6 +7,17 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.21.0",
+    date: "2026-12-16",
+    title: "Read summary and Similar reels",
+    highlights: [
+      "Read summary, under each reel's description, opens the paper's longer summary beside the reel while it keeps playing.",
+      "Similar reels starts a branch of reels on papers like the one you are watching. All reels takes you back.",
+      "Reels are video only again. Seasons, the Sandbox and the listen and read versions are retired.",
+      "Studio explainers are now two minute animations built around one small worked example, and they join the main Reels feed.",
+    ],
+  },
+  {
     version: "0.20.0",
     date: "2026-12-15",
     title: "Studio runs on its own",

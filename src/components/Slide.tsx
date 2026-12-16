@@ -7,10 +7,6 @@ import { Overlay } from "./Overlay";
 import { PaperPanel } from "./reel/PaperPanel";
 import { SpeedControl } from "./SpeedControl";
 import { VideoStage } from "./VideoStage";
-import { ListenStage } from "./reel/ListenStage";
-import { ModeToggle } from "./reel/ModeToggle";
-import { ReadStage } from "./reel/ReadStage";
-import { effectiveMode, modesFor, useReelMode } from "@/lib/client/reel-mode";
 import { taste } from "@/lib/client/taste";
 
 type Props = {
@@ -45,17 +41,19 @@ export const Slide = memo(function Slide({
   onNotify,
 }: Props) {
   const [collapsed, setCollapsed] = useState(false);
+  const [held, setHeld] = useState(false);
   const [wasActive, setWasActive] = useState(active);
   if (wasActive !== active) {
     setWasActive(active);
     setCollapsed(false);
+    setHeld(false);
   }
 
   useEffect(() => {
-    if (!active || collapsed) return;
+    if (!active || collapsed || held) return;
     const timer = setTimeout(() => setCollapsed(true), COLLAPSE_AFTER_MS);
     return () => clearTimeout(timer);
-  }, [active, collapsed]);
+  }, [active, collapsed, held]);
 
   const expand = useCallback(() => setCollapsed(false), []);
   const watched = useCallback(
@@ -67,50 +65,34 @@ export const Slide = memo(function Slide({
     [item],
   );
 
-  const chosen = useReelMode();
-
   if (!item.explainer) return null;
 
   const explainer = item.explainer;
-  const modes = modesFor(explainer);
-  const mode = effectiveMode(chosen, explainer);
-  const stage = (videoProps: Partial<React.ComponentProps<typeof VideoStage>> = {}) =>
-    mode === "listen" && explainer.audio ? (
-      <ListenStage src={explainer.audio} poster={explainer.poster} title={item.title} active={active} />
-    ) : mode === "read" && explainer.article ? (
-      <ReadStage src={explainer.article} active={active} />
-    ) : (
-      <VideoStage
-        explainer={explainer}
-        title={item.title}
-        paperUrl={item.community?.url ?? item.canonicalUrl}
-        active={active}
-        preload={preload}
-        muted={muted}
-        captionsOn={captionsOn}
-        landscape={landscape}
-        onToggleMute={onToggleMute}
-        onToggleLandscape={onToggleLandscape}
-        onAutoplayBlocked={onAutoplayBlocked}
-        onWatched={watched}
-        {...videoProps}
-      />
-    );
+  const stage = (videoProps: Partial<React.ComponentProps<typeof VideoStage>> = {}) => (
+    <VideoStage
+      explainer={explainer}
+      title={item.title}
+      paperUrl={item.community?.url ?? item.canonicalUrl}
+      active={active}
+      preload={preload}
+      muted={muted}
+      captionsOn={captionsOn}
+      landscape={landscape}
+      onToggleMute={onToggleMute}
+      onToggleLandscape={onToggleLandscape}
+      onAutoplayBlocked={onAutoplayBlocked}
+      onWatched={watched}
+      {...videoProps}
+    />
+  );
 
   if (landscape && item.explainer.vertical) {
     return (
       <div className="absolute inset-0 flex justify-center bg-black">
-        <div className="relative aspect-[9/16] h-full max-w-[52%] flex-none">
-          {stage({ showSpeed: false })}
-          {active && modes.length > 1 && (
-            <div className="pointer-events-none absolute inset-x-0 top-3 z-30 flex justify-center">
-              <ModeToggle mode={mode} modes={modes} />
-            </div>
-          )}
-        </div>
+        <div className="relative aspect-[9/16] h-full max-w-[52%] flex-none">{stage({ showSpeed: false })}</div>
         <div className="relative z-20 flex w-[clamp(320px,40%,520px)] min-w-0 flex-none border-l-2 border-black bg-plat">
           <div className="flex flex-none flex-col items-center justify-between border-r-2 border-black/15 px-2 pt-[72px] pb-4">
-            <div className="h-7">{active && mode === "watch" && <SpeedControl />}</div>
+            <div className="h-7">{active && <SpeedControl />}</div>
             <ActionBar
               item={item}
               onLight
@@ -134,7 +116,13 @@ export const Slide = memo(function Slide({
         <div className="relative min-w-0 flex-1">
           {stage()}
           <div className="safe-bottom pointer-events-none absolute right-3 bottom-3 z-20">
-            <ActionBar item={item} compact captionsOn={captionsOn} onToggleCaptions={onToggleCaptions} onNotify={onNotify} />
+            <ActionBar
+              item={item}
+              compact
+              captionsOn={captionsOn}
+              onToggleCaptions={onToggleCaptions}
+              onNotify={onNotify}
+            />
           </div>
         </div>
         <div className="relative z-20 w-[clamp(240px,36%,420px)] flex-none">
@@ -147,38 +135,32 @@ export const Slide = memo(function Slide({
   return (
     <>
       {stage()}
+      {/* Legibility gradient behind the overlays. */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-transparent ${
+          collapsed ? "h-[22%]" : landscape ? "h-[40%]" : "h-[55%]"
+        }`}
+      />
 
-
-      {mode !== "read" && (
-        <>
-          {/* Legibility gradient behind the overlays. */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-transparent ${
-              collapsed ? "h-[22%]" : landscape ? "h-[40%]" : "h-[55%]"
-            }`}
+      <div
+        className={`safe-bottom pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end gap-3 px-3 ${
+          landscape ? "pb-3" : "pb-5"
+        }`}
+      >
+        <div className={`min-w-0 flex-1 ${landscape ? "max-w-[60%]" : ""}`}>
+          <Overlay item={item} compact={landscape} collapsed={collapsed} onExpand={expand} onHold={setHeld} />
+        </div>
+        <div className="ml-auto shrink-0 pb-1">
+          <ActionBar
+            item={item}
+            compact={landscape}
+            captionsOn={captionsOn}
+            onToggleCaptions={onToggleCaptions}
+            onNotify={onNotify}
           />
-
-          <div
-            className={`safe-bottom pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end gap-3 px-3 ${
-              landscape ? "pb-3" : "pb-5"
-            }`}
-          >
-            <div className={`min-w-0 flex-1 ${landscape ? "max-w-[60%]" : ""}`}>
-              <Overlay item={item} compact={landscape} collapsed={collapsed} onExpand={expand} />
-            </div>
-            <div className="ml-auto shrink-0 pb-1">
-              <ActionBar
-                item={item}
-                compact={landscape}
-                captionsOn={captionsOn}
-                onToggleCaptions={onToggleCaptions}
-                onNotify={onNotify}
-              />
-            </div>
-          </div>
-        </>
-      )}
+        </div>
+      </div>
     </>
   );
 });

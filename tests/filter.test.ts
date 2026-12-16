@@ -19,15 +19,18 @@ describe("parseFeedFilter", () => {
     expect(parseFeedFilter(new URLSearchParams("type=paper,article&video=1&topic=cs.LG"))).toEqual({
       sourceTypes: ["paper", "article"],
       videoOnly: true,
-      generatedOnly: false,
+      similarTo: null,
       topic: "cs.LG",
     });
     expect(parseFeedFilter(new URLSearchParams("video=0&topic=%20"))).toEqual(EMPTY_FILTER);
   });
 
-  it("reads the generated flag and rejects bad values", () => {
-    expect(parseFeedFilter(new URLSearchParams("generated=1"))).toEqual({ ...EMPTY_FILTER, generatedOnly: true });
-    expect(parseFeedFilter(new URLSearchParams("generated=2"))).toBeNull();
+  it("reads the similar reel and rejects very long ids", () => {
+    expect(parseFeedFilter(new URLSearchParams("similar=alphaxiv:2611.24778"))).toEqual({
+      ...EMPTY_FILTER,
+      similarTo: "alphaxiv:2611.24778",
+    });
+    expect(parseFeedFilter(new URLSearchParams(`similar=${"x".repeat(301)}`))).toBeNull();
   });
 
   it("removes repeated types", () => {

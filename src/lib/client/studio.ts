@@ -17,8 +17,6 @@ export type VideoJob = {
   videoUrl: string | null;
   posterUrl: string | null;
   captionsUrl: string | null;
-  audioUrl: string | null;
-  articleUrl: string | null;
   isPublic: boolean;
   createdAt: string;
 };
@@ -45,8 +43,6 @@ function toJob(row: Record<string, unknown>): VideoJob | null {
     videoUrl: text(row.video_url),
     posterUrl: text(row.poster_url),
     captionsUrl: text(row.captions_url),
-    audioUrl: text(row.audio_url),
-    articleUrl: text(row.article_url),
     isPublic: row.is_public === true,
     createdAt: String(row.created_at ?? ""),
   };
@@ -121,7 +117,7 @@ export function useVideoJobs(): { jobs: VideoJob[]; loading: boolean; refresh: (
       if (!supabase) return;
       const { data } = await supabase
         .from("video_jobs")
-        .select("id, kind, source_url, title, status, error, video_url, poster_url, captions_url, audio_url, article_url, is_public, created_at")
+        .select("id, kind, source_url, title, status, error, video_url, poster_url, captions_url, is_public, created_at")
         .order("created_at", { ascending: false })
         .limit(50);
       if (cancelled) return;

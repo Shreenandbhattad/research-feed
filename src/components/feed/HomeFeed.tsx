@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fetchFeedPage, fetchRankedPage } from "@/lib/client/api";
+import { fetchRankedPage } from "@/lib/client/api";
 import { friendSocial, useFriendLikes } from "@/lib/client/friend-likes";
 import { seenCounts } from "@/lib/client/impressions";
 import { useLibrary } from "@/lib/client/library";
@@ -11,7 +11,6 @@ import { sameFilter } from "@/lib/feed/filter";
 import { topicLabel } from "@/lib/feed/topics";
 import {
   EMPTY_FILTER,
-  GENERATED_FILTER,
   SOURCE_TYPE_LABELS,
   VIDEO_FILTER,
   type FeedFilter,
@@ -20,8 +19,6 @@ import {
   type SourceType,
   type TopicCount,
 } from "@/lib/feed/types";
-import { SEASONS } from "@/lib/seasons";
-import { SeasonCard } from "../seasons/SeasonCard";
 import { PostCard } from "./PostCard";
 import { StoriesRow } from "./StoriesRow";
 import { TasteSetup } from "./TasteSetup";
@@ -38,7 +35,6 @@ function tabsFor(sourceTypes: SourceType[]): Tab[] {
   const tabs: Tab[] = [
     { label: "All posts", filter: EMPTY_FILTER },
     { label: "Reels", filter: VIDEO_FILTER },
-    { label: "Sandbox", filter: GENERATED_FILTER },
   ];
   if (sourceTypes.length > 1) {
     for (const type of sourceTypes) {
@@ -74,9 +70,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const page = filter.generatedOnly
-        ? await fetchFeedPage(nextCursor, pageSize, filter, controller.signal)
-        : await fetchRankedPage(snapshot.current, nextCursor, pageSize, filter, day.current, controller.signal, friendSocial(), seenCounts());
+      const page = await fetchRankedPage(snapshot.current, nextCursor, pageSize, filter, day.current, controller.signal, friendSocial(), seenCounts());
       if (controller.signal.aborted) return;
       setItems((current) => {
         const seen = new Set(current.map((item) => item.id));
@@ -117,7 +111,6 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
   useEffect(() => () => request.current?.abort(), []);
 
   const personalise = useCallback(async () => {
-    if (filter.generatedOnly) return;
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
@@ -210,8 +203,6 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
             </button>
           </div>
         )}
-
-        {!filtered && SEASONS.map((season) => <SeasonCard key={season.slug} season={season} />)}
 
         {!filtered && !hasTaste(profile) && <TasteSetup topics={topics} onDone={() => void personalise()} />}
 

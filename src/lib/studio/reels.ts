@@ -1,4 +1,4 @@
-import { SANDBOX_PROVIDER, SOURCE_STATUSES, type FeedItem, type SourceStatus } from "../feed/types";
+import { SOURCE_STATUSES, STUDIO_PROVIDER, type FeedItem, type SourceStatus } from "../feed/types";
 
 export const STUDIO_PREFIX = "studio:";
 
@@ -30,10 +30,8 @@ export function toStudioItem(row: Record<string, unknown>, rank: number): FeedIt
   const src = link(row.video_url);
   const poster = link(row.poster_url);
   const captions = link(row.captions_url);
-  const audio = link(row.audio_url);
-  const article = link(row.article_url);
   const paper = row.paper && typeof row.paper === "object" ? (row.paper as Record<string, unknown>) : null;
-  if (!id || !src || !poster || !captions || !audio || !article || !paper) return null;
+  if (!id || !src || !poster || !paper) return null;
   const title = text(paper.title);
   const canonicalUrl = link(paper.canonicalUrl) ?? link(row.source_url);
   if (!title || !canonicalUrl) return null;
@@ -50,11 +48,11 @@ export function toStudioItem(row: Record<string, unknown>, rank: number): FeedIt
     topics: strings(paper.topics, 8),
     entities: [],
     thumbnailUrl: poster,
-    article,
-    explainer: { src, poster, captions, vertical: true, audio, article },
+    details: text(paper.details),
+    explainer: { src, poster, captions, vertical: paper.vertical === true },
     storyIds: [],
-    whyRecommended: "Made in the Studio by a reader: watch, listen or read",
-    origin: { provider: SANDBOX_PROVIDER, label: "Studio", rank },
+    whyRecommended: "Made in the Studio by a reader",
+    origin: { provider: STUDIO_PROVIDER, label: "Studio", rank },
     community: null,
   };
 }

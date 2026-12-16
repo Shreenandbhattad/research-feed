@@ -2,22 +2,23 @@ import type { Metadata } from "next";
 import { Wallpaper } from "@/components/desktop/Wallpaper";
 import { Feed } from "@/components/Feed";
 import { getFeedPage, getFeedPageAt } from "@/lib/feed/catalog";
-import { GENERATED_FILTER, VIDEO_FILTER, type FeedPage } from "@/lib/feed/types";
+import { VIDEO_FILTER, type FeedFilter, type FeedPage } from "@/lib/feed/types";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Reels" };
 
 const PAGE_SIZE = 4;
+const MAX_ID_LENGTH = 300;
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export default async function Reels({ searchParams }: Props) {
-  const { start, mode } = await searchParams;
-  const generated = mode === "sandbox";
-  const filter = generated ? { ...GENERATED_FILTER, videoOnly: true } : VIDEO_FILTER;
+  const { start, similar } = await searchParams;
+  const similarTo = typeof similar === "string" && similar !== "" && similar.length <= MAX_ID_LENGTH ? similar : null;
+  const filter: FeedFilter = { ...VIDEO_FILTER, similarTo };
   let initialPage: FeedPage | null = null;
   let initialError: string | null = null;
   try {
@@ -33,7 +34,7 @@ export default async function Reels({ searchParams }: Props) {
     <>
       <Wallpaper />
       <Feed
-        key={generated ? "sandbox" : "original"}
+        key={similarTo ?? "all"}
         initialPage={initialPage}
         initialError={initialError}
         pageSize={PAGE_SIZE}

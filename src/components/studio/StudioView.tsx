@@ -22,7 +22,6 @@ const STATUS: Record<VideoJob["status"], { label: string; tone: string }> = {
 
 function reelHref(item: FeedItem): string {
   const params = new URLSearchParams({ start: item.id });
-  if (item.id.startsWith("sandbox:")) params.set("mode", "sandbox");
   return `/reels?${params.toString()}`;
 }
 
@@ -131,7 +130,7 @@ function MakeReel({ userId, onSent }: { userId: string; onSent: () => void }) {
         <p className="text-[13px] text-mute">Up to 3 a day. A reel takes about 10 to 20 minutes.</p>
       </div>
       <p className="text-[13px] text-mute">
-        Only send papers you are allowed to share. Reels from a link join the Sandbox feed for everyone; uploaded PDFs stay private to you. Every number in the reel is checked against the paper before it is made.
+        Only send papers you are allowed to share. Reels from a link join the Reels feed for everyone; uploaded PDFs stay private to you. Every number in the reel is checked against the paper before it is made.
       </p>
     </form>
   );
@@ -169,23 +168,13 @@ function JobCard({ job, onRemoved }: { job: VideoJob; onRemoved: () => void }) {
           preload="metadata"
           poster={job.posterUrl ?? undefined}
           src={job.videoUrl}
-          className="aspect-[9/16] w-full max-w-[260px] border-2 border-black bg-black"
+          className="aspect-video w-full max-w-[420px] border-2 border-black bg-black"
         >
           {job.captionsUrl && <track kind="captions" src={job.captionsUrl} srcLang="en" label="English" default />}
         </video>
       )}
-      {job.status === "done" && job.audioUrl && (
-        <audio controls preload="none" src={job.audioUrl} className="w-full max-w-[260px]" aria-label={`Listen to ${name}`} />
-      )}
       {job.status === "done" && (
-        <p className="flex flex-wrap items-center gap-3 text-[13px] text-mute">
-          {job.articleUrl && (
-            <a href={job.articleUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-black underline">
-              Read the article
-            </a>
-          )}
-          <span>{job.isPublic ? "Shared in the Sandbox feed" : "Private to you"}</span>
-        </p>
+        <p className="text-[13px] text-mute">{job.isPublic ? "Shared in the Reels feed" : "Private to you"}</p>
       )}
       {job.status === "failed" && job.error && <p className="text-[13px] text-mute">{job.error}</p>}
       {(job.status === "queued" || job.status === "working") && (

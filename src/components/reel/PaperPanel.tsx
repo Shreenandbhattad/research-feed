@@ -7,6 +7,7 @@ import { isBroadTopic, topicLabel } from "@/lib/feed/topics";
 import { SOURCE_STATUS_LABELS, SOURCE_TYPE_LABELS, type FeedItem } from "@/lib/feed/types";
 import { formatDate } from "@/lib/format";
 import { PaperIcon } from "../icons";
+import { ReadMore, SimilarLink } from "./ReadMore";
 
 type Props = {
   item: FeedItem;
@@ -55,6 +56,7 @@ export function PaperPanel({ item, underControls = true }: Props) {
       )}
 
       <p className="text-[14px] leading-relaxed whitespace-pre-line">{item.summary}</p>
+      <ReadMore item={item} />
 
       {topics.length > 0 && (
         <div className="flex flex-wrap gap-1.5" aria-label="Topics">
@@ -76,16 +78,19 @@ export function PaperPanel({ item, underControls = true }: Props) {
         </div>
       )}
 
-      <a
-        href={item.canonicalUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={() => taste.signal("open", item)}
-        className="mac-btn mt-auto w-fit"
-      >
-        <PaperIcon size={16} />
-        Read the paper
-      </a>
+      <div className="mt-auto flex flex-wrap gap-2">
+        <a
+          href={item.canonicalUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => taste.signal("open", item)}
+          className="mac-btn w-fit"
+        >
+          <PaperIcon size={16} />
+          Read the paper
+        </a>
+        <SimilarLink item={item} />
+      </div>
     </aside>
   );
 }

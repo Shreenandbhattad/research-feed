@@ -22,8 +22,6 @@ create table if not exists public.video_jobs (
   constraint video_jobs_error_length check (error is null or char_length(error) <= 500)
 );
 
-alter table public.video_jobs add column if not exists audio_url text;
-alter table public.video_jobs add column if not exists article_url text;
 alter table public.video_jobs add column if not exists paper jsonb;
 alter table public.video_jobs add column if not exists is_public boolean not null default false;
 
@@ -42,7 +40,7 @@ create policy "Request a video as yourself" on public.video_jobs
     (select auth.uid()) = user_id
     and status = 'queued'
     and error is null and video_url is null and poster_url is null and captions_url is null
-    and audio_url is null and article_url is null and paper is null and not is_public
+    and paper is null and not is_public
     and (pdf_path is null or pdf_path like ((select auth.uid())::text || '/%'))
   );
 
@@ -78,8 +76,8 @@ values ('paper-uploads', 'paper-uploads', false, 20971520, array['application/pd
 on conflict (id) do update set public = false, file_size_limit = 20971520, allowed_mime_types = array['application/pdf'];
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('studio-reels', 'studio-reels', true, 104857600, array['video/mp4', 'image/jpeg', 'text/vtt', 'audio/mpeg', 'text/markdown'])
-on conflict (id) do update set public = true, allowed_mime_types = array['video/mp4', 'image/jpeg', 'text/vtt', 'audio/mpeg', 'text/markdown'];
+values ('studio-reels', 'studio-reels', true, 104857600, array['video/mp4', 'image/jpeg', 'text/vtt'])
+on conflict (id) do update set public = true, allowed_mime_types = array['video/mp4', 'image/jpeg', 'text/vtt'];
 
 drop policy if exists "Upload your own papers" on storage.objects;
 create policy "Upload your own papers" on storage.objects
@@ -99,11 +97,12 @@ create policy "Delete your own papers" on storage.objects
     bucket_id = 'paper-uploads' and (storage.foldername(name))[1] = (select auth.uid())::text
   );
 
-create or replace view public.public_reels as
-  select id, updated_at as published_at, source_url, video_url, poster_url, captions_url, audio_url, article_url, paper
+drop view if exists public.public_reels;
+create view public.public_reels as
+  select id, updated_at as published_at, source_url, video_url, poster_url, captions_url, paper
   from public.video_jobs
   where status = 'done' and is_public and kind = 'link'
-    and video_url is not null and audio_url is not null and article_url is not null and paper is not null;
+    and video_url is not null and poster_url is not null and paper is not null;
 
 revoke all on public.public_reels from anon, authenticated;
 grant select on public.public_reels to anon, authenticated;

@@ -210,15 +210,6 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         </div>
 
         <div className="mt-1 flex flex-wrap gap-2">
-          {item.article && item.id.startsWith("sandbox:") && (
-            <Link
-              href={`/read/${item.id.slice("sandbox:".length)}`}
-              onClick={() => taste.signal("open", item)}
-              className="mac-btn mac-btn-default w-fit"
-            >
-              Read the explainer
-            </Link>
-          )}
           <a
             href={item.canonicalUrl}
             target="_blank"

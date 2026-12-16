@@ -1,16 +1,17 @@
 # Citetheory
 
-A personalised, source-linked feed for research papers and articles, with explainers you can watch,
-listen to or read. Every item links to its original source, and every number in our own explainers
-is checked against the paper. The project was called Research Feed until version 0.13.
+A personalised, source-linked feed for research papers and articles, with two minute video
+explainers. Every item links to its original source, and every number in our own explainers is
+checked against the paper. The project was called Research Feed until version 0.13.
 
 ## Status
 
-Early, but a full loop already works: discover a paper or article, watch, hear or read a short
-explainer, discuss it, share it with friends, and request an explainer of any paper you choose.
+Early, but a full loop already works: discover a paper or article, watch a short explainer, follow
+it into similar papers, discuss it, share it with friends, and request an explainer of any paper you
+choose.
 
 At the centre is our own explainer engine (see [Our explainers](#our-explainers)), which turns a
-paper into a fact-checked video, audio explainer and article. Around it, the feed reads recent
+paper into a fact-checked two minute animation. Around it, the feed reads recent
 journal research from OpenAlex (finance, economics, politics, psychology and history) and trending
 AI papers from arXiv listings. Everything is converted into one general item model.
 
@@ -28,23 +29,20 @@ What works today:
   last few hours. Posts you keep scrolling past make way for new ones. Every post says why it is
   there. See [Recommendations](#recommendations).
 - **Fields and topics.** A row of bubbles at the top filters the feed, and tabs switch between all
-  posts, reels and the Sandbox.
+  posts, reels and source types.
 - **Reels.** A full-screen vertical feed with swipe, tap to pause, hold for 2x speed, a speed
   toggle, captions, and a side rail for like, discuss, share and save. The zoom box in the title
   bar switches to fullscreen, which shows the paper's details beside the reel and stays on across
   tabs and visits.
-- **Watch, listen or read.** Every Sandbox explainer comes as a video, a fast-paced audio
-  explainer and a written article with properly typeset formulas; tabs in the Reels title bar
-  switch between them. The choice is remembered across visits. Articles also open on their own at
-  `/read/<slug>`.
-- **Seasons.** The Sandbox is told as seasons: papers linked into one argument, with a recall, a
-  prediction, the explainer and a checked reveal in each episode. The first season, How big should
-  a model be?, sits at the top of For You.
+- **Read summary.** Under a reel's description, Read summary opens the paper's longer summary (the
+  abstract, or our written summary) beside the reel while it keeps playing.
+- **Similar reels.** One tap starts a branch of reels on papers like the one you are watching,
+  ranked by shared words, topics and authors. It lives in the address (`/reels?similar=<id>`), so it
+  lasts for the session and All reels brings you back.
 - **Studio.** Paste a paper link, arXiv id or DOI, or upload a PDF, and an explainer is made for
-  you. Your reels appear in Studio when ready, next to the reels you saved, as a video, an audio
-  version and an article. Reels are made in the cloud by a GitHub Actions worker in `paper-videos`,
-  woken the moment you send a paper. Reels from a link join the Sandbox feed for everyone; uploaded
-  PDFs stay private.
+  you. Your reels appear in Studio when ready, next to the reels you saved. Reels are made in the
+  cloud by a GitHub Actions worker in `paper-videos`, woken the moment you send a paper. Reels from
+  a link join the Reels feed for everyone; uploaded PDFs stay private.
 - **Author pages.** `/author?name=...` shows an author's papers, citations, research topics, video
   explainers and a graph of who they write with, using OpenAlex. Follow an author from there.
 - **Profile and sign in.** Sign in with Google or a one-time code sent by email. Likes, saves and
@@ -66,43 +64,26 @@ What works today:
 
 ## Our explainers
 
-Every Sandbox explainer is made independently, in the separate `paper-videos` project, from the
-paper itself:
+Our explainers are made in the separate `paper-videos` project, from the paper itself, in the same
+two minute landscape form as the alphaXiv explainers in the feed:
 
-1. **Read the paper.** The fetcher keeps what most text extractors drop: display equations as
-   exact TeX with their numbers, tables, footnotes, appendices, and every figure as an image with
-   its caption.
-2. **Plan once.** A single AI call writes a structured brief (question, method, equations,
-   evidence, limits) and a storyboard. This is the only AI cost, about 0.15 to 0.25 USD a paper,
-   or under a cent on a small model.
-3. **Check every number.** Before anything renders, a validator refuses any number on screen that
-   is not in the paper, any quote that is not word for word, any formula that does not typeset and
-   any plotted constant the paper does not state.
-4. **Render without AI.** Scenes are drawn with Manim: exact equations built term by term, the
-   paper's real figures with zoom-ins, 3D surfaces of its formulas, charts, networks and more,
-   with narration, captions, chapter cards and music. Eight academic colour palettes are built in.
-5. **Three formats.** The same checked storyboard becomes a video, a fast audio explainer and a
-   markdown article with typeset formulas that people and agents can read.
+1. **Read the paper.** The fetcher keeps display equations, tables, footnotes, appendices and
+   figures.
+2. **Write the script.** A model writes about 300 words in 12 to 18 beats around one small concrete
+   example, the toy: the problem shown on the toy, the standard method, the paper's idea step by
+   step, the headline result with exact numbers, the limits and a short recap. Every number about
+   results must appear in the paper as written, or the script goes back for a fix.
+3. **Animate it.** A second model call writes the Manim code for that toy, beat by beat, against a
+   small scene kit. The code is checked against an allowlist and rendered without keys or network.
+   Text off the frame, overlapping labels and tracebacks go back to the model until the draft is
+   clean.
+4. **Render.** 1080p, each beat's voice placed where its animation starts, captions from the word
+   timings, a poster, a short summary and the longer Read summary text.
 
-The Studio app sends user requests to the same pipeline. The storyboard step can use Claude or any
-OpenAI-compatible endpoint; the same checks judge every reply. After a request is saved, the app
-calls `/api/studio/wake`, which checks the person has a queued job and dispatches the `Studio`
-workflow in the paper-videos repo. The workflow also runs every six hours as a safety net. Finished
-link reels are read from the `public_reels` view and shown in the Sandbox feed as `studio:<id>`.
-
-### Seasons
-
-The Sandbox is organised as seasons: a few papers linked into one argument. The first,
-**How big should a model be?**, runs Kaplan et al. (2020), then Hoffmann et al. (2022, Chinchilla),
-then Touvron et al. (2023, LLaMA). Each episode is a short flow: recall the last episode, predict
-the answer, watch, listen or read, then see the answer in the paper's own words with its figure and
-the authors' stated limits. Episodes unlock one a day, with an option to go early, and progress is
-kept on the device.
-
-No quote, no edge: every link between episodes is the next paper's own sentence citing the last
-one. `tools/check_season.py` in `paper-videos` refuses a season unless every such sentence, every
-prediction answer and every limit is word for word in its paper, and every citation label resolves
-to a reference titled as the cited paper. Each season names a human editor.
+The Studio app sends user requests to this pipeline. After a request is saved, the app calls
+`/api/studio/wake`, which checks the person has a queued job and dispatches the `Studio` workflow in
+the paper-videos repo. The workflow also runs every six hours as a safety net. Finished link reels
+are read from the `public_reels` view and join the catalog as `studio:<id>`.
 
 ## Roadmap
 
@@ -154,10 +135,8 @@ reviewed. The catalog takes one item from each source and field in turn, so no s
 the feed, and removes duplicates by id and canonical URL. If one source fails, the others are
 still served.
 
-To add a Sandbox explainer by hand, copy its `.mp4`, `.vtt` captions and `.jpg` poster (and
-optionally `.mp3` and `.md`) into `public/premade/` and add one entry to
-`src/lib/sandbox/videos.json`. The `paper-videos` tools do both. An article-only entry sets
-`"video": false` and `"article": true`.
+Our own explainers come from the Studio: every finished reel from a paper link is read from the
+Supabase `public_reels` view, refreshed every minute, and merged into the catalog.
 
 Trending AI papers come from alphaXiv's public listings through a small adapter in
 `src/lib/alphaxiv/`, read on the server and cached. Its settings are in `.env.example`.
@@ -175,8 +154,6 @@ src/
     api/studio/wake/route.ts  starts the cloud Studio worker for a queued request
     page.tsx                  For You
     reels/page.tsx            Reels, optionally starting at ?start=<item id>
-    read/[slug]/page.tsx      a Sandbox article
-    season/[slug]/            a season and its episode flow
     studio/page.tsx           Studio: request explainers, see your reels and saved reels
     author/page.tsx           author page with papers, videos and collaborators
     saved/page.tsx            saved and liked posts, opened from Settings
@@ -193,8 +170,7 @@ src/
     desktop/                  menu bar, window, dock, wallpaper and toast alerts
     feed/                     For You feed, post card, generated cover, topic stories row
     library/SavedView.tsx     saved and liked grid
-    reel/                     paper panel, Watch, Listen and Read tabs and views
-    article/ArticleBody.tsx   article renderer with KaTeX formulas
+    reel/                     paper panel, Read summary and Similar reels
     studio/StudioView.tsx     Studio requests and reels
     authors/                  author page and collaboration graph
     account/                  login and profile views, and the library sync hook
@@ -219,13 +195,10 @@ src/
     account/validate.ts       email, code, name and redirect checks
     social/                   username rules and relative times
     discuss/                  labels, thread building and sorting, comment formatting
-    sandbox/                  our own explainers (items.ts reads videos.json)
-    seasons/                  season data from check_season.py and the unlock rules
     reco/                     the recommendation engine (see Recommendations)
-    article/markdown.ts       safe markdown parser for articles
     openalex/author.ts        author pages from OpenAlex
     studio/link.ts            turns a link, arXiv id or DOI into a paper URL
-    studio/reels.ts           turns public Studio reels into Sandbox feed items
+    studio/reels.ts           turns public Studio reels into feed items
     studio/wake.ts            the GitHub workflow dispatch request
     changelog/releases.ts     the What's new release notes
     client/                   browser stores (library, taste, wallpaper, speed, reel mode, view
@@ -386,6 +359,7 @@ a title, DOI, arXiv id or OpenAlex id, 3 to 300 characters.
 | `type`    | all     | Comma list of `paper`, `article`, `blog`, `newsletter`, `update` |
 | `video`   | `0`     | `1` returns only items with a video explainer |
 | `topic`   | none    | Only items tagged with this topic, for example `cs.LG` |
+| `similar` | none    | An item id: that item first, then up to 40 items most like it |
 
 Invalid values return a 400 with an error message.
 
@@ -393,30 +367,28 @@ Invalid values return a 400 with an error message.
 {
   "items": [
     {
-      "id": "sandbox:transformer",
+      "id": "studio:6f1c2b9e-0d4a-4c1e-9a55-2f0e8c1d7b31",
       "sourceType": "paper",
-      "sourceStatus": "peer-reviewed",
-      "title": "Attention Is All You Need",
-      "summary": "The Transformer replaces recurrence with scaled dot-product attention.",
-      "authors": [{ "name": "Ashish Vaswani", "profileUrl": null, "affiliation": null }],
-      "publisher": "NeurIPS 2017",
-      "publishedAt": "2017-06-12",
-      "canonicalUrl": "https://arxiv.org/abs/1706.03762",
-      "topics": ["Machine Learning", "Language"],
+      "sourceStatus": "preprint",
+      "title": "e-means: outperforming k-means (in one-tenth the epochs)",
+      "summary": "An exponential moving average version of mini-batch k-means.",
+      "authors": [{ "name": "Swann Bessa", "profileUrl": null, "affiliation": null }],
+      "publisher": "arXiv",
+      "publishedAt": "2026-11-06",
+      "canonicalUrl": "https://arxiv.org/abs/2611.09501",
+      "topics": ["Clustering"],
       "entities": [],
-      "thumbnailUrl": "/premade/transformer.jpg",
+      "thumbnailUrl": "https://<project>.supabase.co/storage/v1/object/public/studio-reels/<id>.jpg",
       "explainer": {
-        "src": "/premade/transformer.mp4",
-        "poster": "/premade/transformer.jpg",
-        "captions": "/premade/transformer.vtt",
-        "vertical": true,
-        "audio": "/premade/transformer.mp3",
-        "article": "/premade/transformer.md"
+        "src": "https://<project>.supabase.co/storage/v1/object/public/studio-reels/<id>.mp4",
+        "poster": "https://<project>.supabase.co/storage/v1/object/public/studio-reels/<id>.jpg",
+        "captions": "https://<project>.supabase.co/storage/v1/object/public/studio-reels/<id>.vtt",
+        "vertical": false
       },
-      "article": "/premade/transformer.md",
+      "details": "The longer text that Read summary opens.",
       "storyIds": [],
-      "whyRecommended": "Explained by a Citetheory sandbox video",
-      "origin": { "provider": "sandbox", "label": "Sandbox", "rank": 1 },
+      "whyRecommended": "Made in the Studio by a reader",
+      "origin": { "provider": "studio", "label": "Studio", "rank": 0 },
       "community": null
     }
   ],
@@ -428,8 +400,8 @@ Invalid values return a 400 with an error message.
 }
 ```
 
-`explainer` and `thumbnailUrl` are `null` for items without a video, `audio` and `article` are
-`null` when there is no listen or read version, and `community` is `null` for
+`explainer` and `thumbnailUrl` are `null` for items without a video, `details` is missing or `null`
+when there is no longer summary, and `community` is `null` for
 sources that have no community page. `comments` is `null` when the source gives no count, and the
 UI then shows **Discuss**.
 
@@ -442,7 +414,8 @@ UI then shows **Discuss**.
 | "Tap for sound", `m`            | Mute or unmute the whole feed |
 | Press and hold a video          | Play at 2x speed until you let go |
 | Zoom box in the Reels title bar | Fullscreen, with the paper's details beside the reel |
-| Watch, Listen, Read tabs        | Switch how to take in an explainer (remembered) |
+| Read summary                    | Open the longer summary beside the playing reel |
+| Similar reels                   | Branch into reels on papers like this one; All reels goes back |
 | Tap the progress bar            | Seek |
 | CC                              | Captions on or off |
 | more, less                      | Expand or collapse a summary |

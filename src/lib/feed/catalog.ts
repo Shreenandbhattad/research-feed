@@ -6,8 +6,8 @@ import { TtlCache } from "../alphaxiv/cache";
 import { loadAlphaxivCatalog } from "../alphaxiv/feed";
 import { getConfig, type AppConfig } from "../config";
 import { loadOpenAlexBuckets } from "../openalex/source";
-import { SANDBOX_ITEMS } from "../sandbox/items";
-import { STUDIO_PREFIX, toStudioItems } from "../studio/reels";
+import { toStudioItems } from "../studio/reels";
+import { similarDocs } from "../reco/similar";
 import { buildIndex, type Index } from "../reco/index-build";
 import type { Social } from "../reco/social";
 import type { Profile } from "../reco/profile";
@@ -17,7 +17,7 @@ import { dedupeItems, interleave } from "./merge";
 import { topTopics } from "./topics";
 import {
   EMPTY_FILTER,
-  SANDBOX_PROVIDER,
+  STUDIO_PROVIDER,
   type FeedFilter,
   type FeedItem,
   type FeedPage,
@@ -105,7 +105,7 @@ async function loadShared(config: AppConfig): Promise<Catalog> {
   if (!process.env.NEXT_RUNTIME || config.cacheTtlMs === 0) return loadCatalog(config);
   const packed = unstable_cache(
     async () => gzipSync(JSON.stringify(await loadCatalog(config))).toString("base64"),
-    ["catalog-v1", cacheKey(config)],
+    ["catalog-v2", cacheKey(config)],
     { revalidate: Math.max(60, Math.round(config.cacheTtlMs / 1000)), tags: ["catalog"] },
   );
   return JSON.parse(gunzipSync(Buffer.from(await packed(), "base64")).toString("utf8")) as Catalog;
@@ -151,29 +151,38 @@ export async function getStudioItems(): Promise<FeedItem[]> {
   }
 }
 
-async function generatedItems(): Promise<FeedItem[]> {
-  return [...SANDBOX_ITEMS, ...(await getStudioItems())];
+const merged = new WeakMap<Prepared, { studio: FeedItem[]; value: Prepared }>();
+
+async function getFullCatalog(): Promise<Prepared> {
+  const [base, studio] = await Promise.all([getCatalog(), getStudioItems()]);
+  if (studio.length === 0) return base;
+  const hit = merged.get(base);
+  if (hit && hit.studio === studio) return hit.value;
+  const value = prepare({
+    ...base,
+    items: dedupeItems(interleave([base.items, studio])),
+    providers: [...base.providers, STUDIO_PROVIDER],
+  });
+  merged.set(base, { studio, value });
+  return value;
 }
 
-/**
- * Returns one page of the feed. The full list of explainers is small (tens of
- * videos), so it is built once per cache period and paged in memory; `cursor`
- * is an index into it.
- */
-async function sandboxPage(filter: FeedFilter, cursor: number, limit: number, id?: string): Promise<FeedPage> {
-  const items = applyFeedFilter(await generatedItems(), filter);
-  const start = id === undefined ? Math.max(0, cursor) : Math.max(0, items.findIndex((item) => item.id === id));
-  const end = start + limit;
-  return {
-    items: items.slice(start, end),
-    nextCursor: end < items.length ? end : null,
-    scanned: items.length,
-    total: items.length,
-    sourceTypes: sourceTypesIn(items),
-    topics: [],
-    source: null,
-    providers: [SANDBOX_PROVIDER],
-  };
+const SIMILAR_LIMIT = 40;
+
+function similarItems(catalog: Prepared, filter: FeedFilter, id: string): FeedItem[] {
+  const index = indexFor(catalog);
+  const source = index.byId.get(id);
+  if (!source) return [];
+  const allowed = new Set(applyFeedFilter(catalog.items, { ...filter, similarTo: null }).map((item) => item.id));
+  const similar = similarDocs(index, id, (doc) => allowed.has(doc.item.id), SIMILAR_LIMIT).map((doc) => ({
+    ...doc.item,
+    whyRecommended: `Similar to ${source.item.title}`,
+  }));
+  return [source.item, ...similar];
+}
+
+function filtered(catalog: Prepared, filter: FeedFilter): FeedItem[] {
+  return filter.similarTo ? similarItems(catalog, filter, filter.similarTo) : applyFeedFilter(catalog.items, filter);
 }
 
 export async function getFeedPage(
@@ -181,9 +190,8 @@ export async function getFeedPage(
   limit = 5,
   filter: FeedFilter = EMPTY_FILTER,
 ): Promise<FeedPage> {
-  if (filter.generatedOnly) return sandboxPage(filter, cursor, limit);
-  const catalog = await getCatalog();
-  return pageOf(catalog, applyFeedFilter(catalog.items, filter), cursor, limit);
+  const catalog = await getFullCatalog();
+  return pageOf(catalog, filtered(catalog, filter), cursor, limit);
 }
 
 export async function getFeedPageAt(
@@ -191,19 +199,15 @@ export async function getFeedPageAt(
   limit = 5,
   filter: FeedFilter = EMPTY_FILTER,
 ): Promise<FeedPage> {
-  if (filter.generatedOnly) return sandboxPage(filter, 0, limit, id);
-  const catalog = await getCatalog();
-  const items = applyFeedFilter(catalog.items, filter);
+  const catalog = await getFullCatalog();
+  const items = filtered(catalog, filter);
   const index = items.findIndex((item) => item.id === id);
   return pageOf(catalog, items, Math.max(0, index), limit);
 }
 
 export async function findItem(id: string): Promise<FeedItem | null> {
-  const sandbox = SANDBOX_ITEMS.find((item) => item.id === id);
-  if (sandbox) return sandbox;
-  if (id.startsWith(STUDIO_PREFIX)) return (await getStudioItems()).find((item) => item.id === id) ?? null;
   try {
-    const catalog = await getCatalog();
+    const catalog = await getFullCatalog();
     return catalog.items.find((item) => item.id === id) ?? null;
   } catch {
     return null;
@@ -224,7 +228,7 @@ function indexFor(catalog: Prepared): Index {
 
 export async function getCatalogIndex(): Promise<Index | null> {
   try {
-    return indexFor(await getCatalog());
+    return indexFor(await getFullCatalog());
   } catch {
     return null;
   }
@@ -240,8 +244,7 @@ export async function getRankedPage(
   social?: Social,
   seen?: Record<string, number>,
 ): Promise<FeedPage> {
-  if (filter.generatedOnly) return sandboxPage(filter, cursor, limit);
-  const catalog = await getCatalog();
+  const catalog = await getFullCatalog();
   const allowed = new Set(applyFeedFilter(catalog.items, filter).map((item) => item.id));
   const window = Math.min(MAX_RANKED, Math.max(0, cursor) + limit);
   const ranked = recommend(indexFor(catalog), profile, {

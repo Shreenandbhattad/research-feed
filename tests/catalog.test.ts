@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EMPTY_FILTER, GENERATED_FILTER, SANDBOX_PROVIDER, VIDEO_FILTER } from "@/lib/feed/types";
-import { SANDBOX_ITEMS } from "@/lib/sandbox/items";
+import { EMPTY_FILTER, VIDEO_FILTER } from "@/lib/feed/types";
 import { fixture } from "./load-fixture";
 
 function respond(url: URL): Response {
@@ -50,12 +49,11 @@ describe("getFeedPage (all sources)", () => {
 
     const originals = await getFeedPage(0, 10, VIDEO_FILTER);
     expect(originals.items.map((item) => item.id)).toEqual(["alphaxiv:2611.24778", "alphaxiv:2611.glm-5"]);
-    expect(originals.items.every((item) => item.origin.provider !== SANDBOX_PROVIDER)).toBe(true);
 
-    const sandbox = await getFeedPage(0, 10, GENERATED_FILTER);
-    expect(sandbox.items.map((item) => item.id)).toEqual(SANDBOX_ITEMS.slice(0, 10).map((item) => item.id));
-    expect(sandbox.providers).toEqual([SANDBOX_PROVIDER]);
-    expect(page.items.some((item) => item.origin.provider === SANDBOX_PROVIDER)).toBe(false);
+    const similar = await getFeedPage(0, 10, { ...VIDEO_FILTER, similarTo: "alphaxiv:2611.24778" });
+    expect(similar.items[0]?.id).toBe("alphaxiv:2611.24778");
+    expect(similar.items.every((item) => item.explainer !== null)).toBe(true);
+    expect(new Set(similar.items.map((item) => item.id)).size).toBe(similar.items.length);
 
     const finance = await getFeedPage(0, 10, { ...EMPTY_FILTER, topic: "Finance" });
     expect(finance.items.map((item) => item.id)).toEqual(["openalex:W1825609847", "openalex:W3196334736"]);

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/client/auth";
 import { libraryActions, useLibrary } from "@/lib/client/library";
 import { deleteShare, loadInbox, markRead, type Share } from "@/lib/client/social";
-import { SANDBOX_PROVIDER, type FeedItem } from "@/lib/feed/types";
+import { type FeedItem } from "@/lib/feed/types";
 import { timeAgo } from "@/lib/social/time";
 import { profilePath } from "@/lib/social/username";
 import { useToast } from "../desktop/Toast";
@@ -29,8 +29,7 @@ function showsImage(url: string | null): url is string {
 
 function watchHref(item: FeedItem): string | null {
   if (!item.explainer) return null;
-  const sandbox = item.origin.provider === SANDBOX_PROVIDER ? "mode=sandbox&" : "";
-  return `/reels?${sandbox}start=${encodeURIComponent(item.id)}`;
+  return `/reels?start=${encodeURIComponent(item.id)}`;
 }
 
 export function InboxView() {

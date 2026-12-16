@@ -8,7 +8,7 @@ import { deleteComment, editComment, loadDiscussion, loadMyVotes, postComment, s
 import { KIND_INFO, KINDS, type Kind } from "@/lib/discuss/kinds";
 import { discussPath } from "@/lib/discuss/format";
 import { buildTree, compare, countByKind, findNode, nextVote, SORT_LABELS, SORTS, type Comment, type Sort } from "@/lib/discuss/tree";
-import { SANDBOX_PROVIDER, SOURCE_STATUS_LABELS, type FeedItem } from "@/lib/feed/types";
+import { SOURCE_STATUS_LABELS, type FeedItem } from "@/lib/feed/types";
 import { formatCount, formatDate } from "@/lib/format";
 import { useToast } from "../desktop/Toast";
 import { Panel } from "../settings/Panel";
@@ -18,8 +18,7 @@ import { WriteButton } from "./WriteButton";
 
 function watchHref(item: FeedItem): string | null {
   if (!item.explainer) return null;
-  const sandbox = item.origin.provider === SANDBOX_PROVIDER ? "mode=sandbox&" : "";
-  return `/reels?${sandbox}start=${encodeURIComponent(item.id)}`;
+  return `/reels?start=${encodeURIComponent(item.id)}`;
 }
 
 export function DiscussionView({
