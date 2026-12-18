@@ -30,7 +30,7 @@ it("ships a complete set of local films and stable question links", () => {
       paths.add(path);
     }
   }
-  expect(paths.size).toBe(12);
+  expect(paths.size).toBe(30);
 });
 
 it("starts at the requested pilot reel and resumes after the same three in the catalog", () => {

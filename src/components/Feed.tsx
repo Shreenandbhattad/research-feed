@@ -7,6 +7,7 @@ import { sidewaysStore, useSideways } from "@/lib/client/view-prefs";
 import type { FeedFilter, FeedItem, FeedPage } from "@/lib/feed/types";
 import { useActiveIndex } from "@/hooks/useActiveIndex";
 import { Slide } from "./Slide";
+import { DepthControl } from "./desktop/DepthControl";
 import { BackIcon, VolumeOffIcon } from "./icons";
 
 type Props = {
@@ -306,6 +307,7 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
         <header className="safe-top pointer-events-none absolute inset-x-0 top-0 z-40 bg-plat text-black">
           <div className="mac-tbar pointer-events-auto relative !mx-0">
             <Link href="/" className="mac-box block" aria-label="Close Reels" />
+            {!filter.similarTo && <DepthControl />}
             <h1 className="mac-title max-w-[60%] truncate" title={branch?.title}>
               {filter.similarTo ? "Similar reels" : "Reels"}
             </h1>

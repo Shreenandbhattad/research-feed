@@ -1,5 +1,8 @@
 "use client";
 
+import { useDepth } from "@/lib/client/depth";
+import { initialDepth } from "@/lib/depth";
+import { DepthControl } from "../desktop/DepthControl";
 import Link from "next/link";
 import { RELEASES } from "@/lib/changelog/releases";
 import { signOut, useAuth } from "@/lib/client/auth";
@@ -49,6 +52,7 @@ function Account() {
 }
 
 export function SettingsView() {
+  const { level, store } = useDepth();
   const { hidden } = useLibrary();
   const notify = useToast();
 
@@ -64,6 +68,15 @@ export function SettingsView() {
         <Account />
       </Panel>
 
+      <Panel title="Reading depth">
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <DepthControl />
+          <span>Current level · {level}</span>
+          <button className="ml-auto underline" onClick={() => store.set(initialDepth)}>Reset depth</button>
+        </div>
+        <p className="mt-3 text-sm leading-relaxed">Quick favors explainers. Deep favors original papers. Standard mixes both. The three featured stories also change their summaries and questions.</p>
+        <p className="mt-2 text-sm leading-relaxed">Auto moves up after two correct calls or down after two misses on different questions at your level. Skips don’t count. Your level and progress stay on this device for this account. Choose a fixed level to stop adjustments.</p>
+      </Panel>
       <Panel title="Your feed">
         <TastePanel />
         <div className="mt-5 border-t-2 border-dotted border-black pt-4">

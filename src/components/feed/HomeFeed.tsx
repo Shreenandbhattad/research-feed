@@ -19,9 +19,10 @@ import {
   type SourceType,
   type TopicCount,
 } from "@/lib/feed/types";
+import { Discovery } from "./Discovery";
+import { useDepth } from "@/lib/client/depth";
 import { SavedQuestions } from "./SavedQuestions";
 import { PostCard } from "./PostCard";
-import { StoriesRow } from "./StoriesRow";
 import { TasteSetup } from "./TasteSetup";
 
 type Props = {
@@ -46,6 +47,7 @@ function tabsFor(sourceTypes: SourceType[]): Tab[] {
 }
 
 export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
+  const { level } = useDepth();
   const [filter, setFilter] = useState<FeedFilter>(EMPTY_FILTER);
   const [items, setItems] = useState<FeedItem[]>(initialPage?.items ?? []);
   const [nextCursor, setNextCursor] = useState<number | null>(initialPage ? initialPage.nextCursor : 0);
@@ -71,7 +73,17 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const page = await fetchRankedPage(snapshot.current, nextCursor, pageSize, filter, day.current, controller.signal, friendSocial(), seenCounts());
+      const page = await fetchRankedPage(
+        snapshot.current,
+        nextCursor,
+        pageSize,
+        filter,
+        day.current,
+        controller.signal,
+        friendSocial(),
+        seenCounts(),
+        level,
+      );
       if (controller.signal.aborted) return;
       setItems((current) => {
         const seen = new Set(current.map((item) => item.id));
@@ -89,7 +101,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
         setLoading(false);
       }
     }
-  }, [nextCursor, pageSize, filter]);
+  }, [nextCursor, pageSize, filter, level]);
 
   const loadMoreRef = useRef(loadMore);
   useEffect(() => {
@@ -113,11 +125,22 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
 
   const personalise = useCallback(async () => {
     request.current?.abort();
+    setLoading(false);
     const controller = new AbortController();
     request.current = controller;
     snapshot.current = tasteStore.get();
     try {
-      const page = await fetchRankedPage(snapshot.current, 0, pageSize, filter, day.current, controller.signal, friendSocial(), seenCounts());
+      const page = await fetchRankedPage(
+        snapshot.current,
+        0,
+        pageSize,
+        filter,
+        day.current,
+        controller.signal,
+        friendSocial(),
+        seenCounts(),
+        level,
+      );
       if (controller.signal.aborted) return;
       setItems(page.items);
       setNextCursor(page.nextCursor);
@@ -125,11 +148,12 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
       setSourceTypes(page.sourceTypes);
       setError(null);
     } catch (loadError) {
-      if (!controller.signal.aborted) setError(loadError instanceof Error ? loadError.message : "Could not load the feed");
+      if (!controller.signal.aborted)
+        setError(loadError instanceof Error ? loadError.message : "Could not load the feed");
     } finally {
       if (request.current === controller) request.current = null;
     }
-  }, [filter, pageSize]);
+  }, [filter, pageSize, level]);
 
   const personaliseRef = useRef(personalise);
   useEffect(() => {
@@ -139,7 +163,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
   useEffect(() => {
     // The server renders the local pilot instantly. Fetch the live catalog after paint.
     void personaliseRef.current();
-  }, []);
+  }, [level]);
 
   const friends = useFriendLikes();
   const appliedFriends = useRef(0);
@@ -147,7 +171,8 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
     if (friends.status !== "ready" || friends.loadedAt === appliedFriends.current) return;
     const first = appliedFriends.current === 0;
     appliedFriends.current = friends.loadedAt;
-    const hasFriends = Object.keys(friends.social.items).length > 0 || Object.keys(friends.social.topics).length > 0;
+    const hasFriends =
+      Object.keys(friends.social.items).length > 0 || Object.keys(friends.social.topics).length > 0;
     if (first && hasFriends) void personaliseRef.current();
   }, [friends]);
 
@@ -167,103 +192,147 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
     [filter],
   );
 
-  const selectTopic = useCallback((topic: string | null) => changeFilter({ ...filter, topic }), [changeFilter, filter]);
+  const selectTopic = useCallback(
+    (topic: string | null) => changeFilter({ ...filter, topic }),
+    [changeFilter, filter],
+  );
 
   const exhausted = nextCursor === null && !loading;
   const filtered = !sameFilter(filter, EMPTY_FILTER);
 
   return (
-    <div className="flex min-h-full flex-col">
-      <div ref={topRef} />
-      <StoriesRow topics={topics} active={filter.topic} onSelect={selectTopic} />
-
-      <div role="tablist" aria-label="Post types" className="flex gap-1 overflow-x-auto border-b-2 border-black bg-plat px-3 pt-2 no-scrollbar">
-        {tabs.map((tab) => {
-          const next = { ...tab.filter, topic: filter.topic };
-          const selected = sameFilter(next, filter);
-          return (
-            <button
-              key={tab.label}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => changeFilter(next)}
-              className="mac-tab -mb-[2px]"
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="mac-dither flex flex-1 flex-col gap-6 bg-[#e9e9e9] px-3 py-5 sm:px-6">
-        {filter.topic && (
-          <div className="mac-card flex items-center justify-between gap-3 bg-mac-note px-3 py-2">
-            <p className="text-[15px] font-semibold">Showing #{topicLabel(filter.topic)}</p>
-            <button type="button" className="mac-btn !py-0.5 !text-[13px]" onClick={() => selectTopic(null)}>
-              Clear
-            </button>
-          </div>
-        )}
-
-        {!filtered && <SavedQuestions />}
-        {visible.map((item, index) => (
-          <Fragment key={item.id}>
-            <PostCard item={item} onTopic={selectTopic} />
-            {index === Math.min(2, visible.length - 1) && !filtered && !hasTaste(profile) &&
-              <TasteSetup topics={topics} onDone={() => void personalise()} />}
-          </Fragment>
-        ))}
-
-        <div ref={sentinelRef} aria-hidden="true" />
-
-        {loading && (
-          <div className="mac-card mx-auto flex w-full max-w-[280px] flex-col items-center gap-3 px-5 py-4" role="status">
-            <p className="text-[15px] font-semibold">Fetching posts</p>
-            <div className="mac-progress w-full" />
-          </div>
-        )}
-
-        {error && !loading && (
-          <div className="mac-card flex flex-col gap-3 p-4" role="alert">
-            <p className="text-[17px] font-bold">Could not load the feed</p>
-            <p className="text-[13px] text-mute">{error}</p>
-            <button type="button" className="mac-btn mac-btn-default w-fit" onClick={() => void loadMore()}>
-              Try again
-            </button>
-          </div>
-        )}
-
-        {exhausted && !error && (
-          <div className="mac-card flex flex-col items-center gap-3 p-5 text-center">
-            <span className="mac-rainbow-v block h-6 w-7 border-2 border-black" aria-hidden="true" />
-            <p className="text-[17px] font-bold">
-              {visible.length === 0 ? "Nothing here yet" : "You are all caught up"}
-            </p>
-            <p className="text-[13px] text-mute">
-              {visible.length === 0 && filtered
-                ? "No posts match this view right now. Try another topic or tab."
-                : "That is everything in your feed for now."}
-            </p>
-            <div className="flex gap-3">
-              {filtered && (
-                <button type="button" className="mac-btn" onClick={() => changeFilter(EMPTY_FILTER)}>
-                  Show everything
-                </button>
-              )}
-              {visible.length > 0 && (
+    <div className="cite-layout">
+      <div className="min-w-0">
+        <div ref={topRef} />
+        <div className="feed-filters">
+          <div
+            role="tablist"
+            aria-label="Post types"
+            className="flex gap-1 overflow-x-auto border-b-2 border-black bg-plat px-3 pt-2 no-scrollbar"
+          >
+            {tabs.map((tab) => {
+              const next = { ...tab.filter, topic: filter.topic };
+              const selected = sameFilter(next, filter);
+              return (
                 <button
+                  key={tab.label}
                   type="button"
-                  className="mac-btn"
-                  onClick={() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => changeFilter(next)}
+                  data-video={next.videoOnly || undefined}
+                  className="mac-tab -mb-[2px]"
                 >
-                  Back to top
+                  {tab.label}
                 </button>
-              )}
-            </div>
+              );
+            })}
           </div>
-        )}
+
+          <label className="topic-select mac-btn">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              aria-hidden
+            >
+              <path d="M3 7h3m6 0h9M3 17h9m6 0h3" />
+              <circle cx="9" cy="7" r="3" />
+              <circle cx="15" cy="17" r="3" />
+            </svg>
+            <span>Topics</span>
+            <select
+              aria-label="Filter topics"
+              value={filter.topic || ""}
+              onChange={(e) => selectTopic(e.currentTarget.value || null)}
+            >
+              <option value="">All topics</option>
+              {topics.map((t) => (
+                <option key={t.name} value={t.name}>
+                  {topicLabel(t.name)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="story-stack mac-dither flex flex-1 flex-col gap-6 bg-[#e9e9e9] px-3 py-5 sm:px-6">
+          {filter.topic && (
+            <div className="mac-card flex items-center justify-between gap-3 bg-mac-note px-3 py-2">
+              <p className="text-[15px] font-semibold">Showing #{topicLabel(filter.topic)}</p>
+              <button type="button" className="mac-btn !py-0.5 !text-[13px]" onClick={() => selectTopic(null)}>
+                Clear
+              </button>
+            </div>
+          )}
+
+          {!filtered && <SavedQuestions />}
+          {visible.map((item, index) => (
+            <Fragment key={item.id}>
+              <PostCard item={item} onTopic={selectTopic} />
+              {index === Math.min(2, visible.length - 1) && !filtered && !hasTaste(profile) && (
+                <TasteSetup topics={topics} onDone={() => void personalise()} />
+              )}
+            </Fragment>
+          ))}
+
+          <div ref={sentinelRef} aria-hidden="true" />
+
+          {loading && (
+            <div
+              className="mac-card mx-auto flex w-full max-w-[280px] flex-col items-center gap-3 px-5 py-4"
+              role="status"
+            >
+              <p className="text-[15px] font-semibold">Fetching posts</p>
+              <div className="mac-progress w-full" />
+            </div>
+          )}
+
+          {error && !loading && (
+            <div className="mac-card flex flex-col gap-3 p-4" role="alert">
+              <p className="text-[17px] font-bold">Could not load the feed</p>
+              <p className="text-[13px] text-mute">{error}</p>
+              <button type="button" className="mac-btn mac-btn-default w-fit" onClick={() => void loadMore()}>
+                Try again
+              </button>
+            </div>
+          )}
+
+          {exhausted && !error && (
+            <div className="mac-card flex flex-col items-center gap-3 p-5 text-center">
+              <span className="mac-rainbow-v block h-6 w-7 border-2 border-black" aria-hidden="true" />
+              <p className="text-[17px] font-bold">
+                {visible.length === 0 ? "Nothing here yet" : "You are all caught up"}
+              </p>
+              <p className="text-[13px] text-mute">
+                {visible.length === 0 && filtered
+                  ? "No posts match this view right now. Try another topic or tab."
+                  : "That is everything in your feed for now."}
+              </p>
+              <div className="flex gap-3">
+                {filtered && (
+                  <button type="button" className="mac-btn" onClick={() => changeFilter(EMPTY_FILTER)}>
+                    Show everything
+                  </button>
+                )}
+                {visible.length > 0 && (
+                  <button
+                    type="button"
+                    className="mac-btn"
+                    onClick={() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                  >
+                    Back to top
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
+      <Discovery posts={visible} />
     </div>
   );
 }

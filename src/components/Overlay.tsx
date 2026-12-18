@@ -1,6 +1,7 @@
 "use client";
 
-import { pilotFor, questionPath } from "@/lib/pilot";
+import { usePilot } from "@/lib/client/depth";
+import { questionPath } from "@/lib/pilot";
 import Link from "next/link";
 import { useState } from "react";
 import { authorPath } from "@/lib/authors/path";
@@ -28,10 +29,10 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand, on
   const authors = showAllAuthors ? item.authors : item.authors.slice(0, visible);
   const hiddenAuthors = item.authors.length - visible;
 
-  const pilot = pilotFor(item.id);
+  const pilot = usePilot(item.id);
   if (collapsed) {
     return (
-      <div className="pointer-events-auto flex flex-col items-start gap-1.5">
+      <div className="reel-brief pointer-events-auto flex flex-col items-start gap-1.5">
         {pilot ? (
           <div className="flex flex-wrap gap-2 text-black">
             <Link className="mac-chip font-bold" style={{ backgroundColor: pilot.color }} href={questionPath(pilot)}>Explore this question</Link>
@@ -48,7 +49,7 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand, on
         aria-label={`Show details for ${item.title}`}
         className="reel-collapse pointer-events-auto flex max-w-full items-center gap-2 border-2 border-black bg-white/90 px-2 py-1 text-left text-black shadow-[2px_2px_0_#000]"
       >
-        <span className="min-w-0 truncate text-[13px] font-bold">{item.title}</span>
+        <span className="min-w-0 truncate text-[13px] font-bold">{pilot ? item.publisher + " · " + pilot.topic : item.title}</span>
         <span className="flex-none text-[13px] font-semibold underline">More</span>
       </button>
       </div>
@@ -109,7 +110,7 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand, on
         </ul>
       )}
 
-      {!compact && <ExpandableText text={item.summary} lines={2} />}
+      {!compact && <ExpandableText text={pilot?.start.answer ?? item.summary} lines={2} />}
       <div className="flex flex-wrap items-start gap-3">
         <ReadMore item={item} onDark onOpenChange={onHold} />
         <SimilarLink

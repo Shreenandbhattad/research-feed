@@ -1,6 +1,7 @@
 "use client";
 
-import { type Answer, pilotFor, questionPath } from "@/lib/pilot";
+import { usePilot } from "@/lib/client/depth";
+import { type Answer, questionPath } from "@/lib/pilot";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -21,7 +22,7 @@ type Props = {
 };
 
 export function ShareSheet({ item, onClose, notify, question, response }: Props) {
-  const pilot = pilotFor(item.id);
+  const pilot = usePilot(item.id);
   const shared = question ?? pilot?.call;
   const url = pilot && shared ? window.location.origin + questionPath(pilot, shared) : item.canonicalUrl;
   const title = shared?.question ?? item.title;

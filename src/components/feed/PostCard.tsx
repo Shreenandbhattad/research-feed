@@ -21,7 +21,7 @@ import { ShareSheet } from "../social/ShareSheet";
 import { FeedbackMenu } from "./FeedbackMenu";
 import { Cover } from "./Cover";
 import { FeatureCover } from "./FeatureCover";
-import { pilotFor } from "@/lib/pilot";
+import { useDepth, usePilot } from "@/lib/client/depth";
 import { FilmCover, QuestionLinks } from "./QuestionLinks";
 import { featureFor } from "@/lib/feed/opening";
 
@@ -51,7 +51,8 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
   const [burst, setBurst] = useState(0);
   const lastTap = useRef(0);
   const author = byline(item);
-  const pilot = pilotFor(item.id);
+  const pilot = usePilot(item.id);
+  const { level } = useDepth();
   const feature = item.explainer ? undefined : featureFor(item.id);
   const date = formatDate(item.publishedAt);
   const poster = item.explainer?.poster ?? item.thumbnailUrl;
@@ -89,7 +90,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
   return (
     <article
       ref={cardRef}
-      className="mac-card overflow-hidden [contain-intrinsic-size:auto_560px] [content-visibility:auto]"
+      className={"story-card mac-card overflow-hidden [contain-intrinsic-size:auto_560px] [content-visibility:auto]" + (pilot ? " story-pilot" : "")}
       aria-label={item.title}
     >
       <header className="flex items-center gap-3 border-b-2 border-black px-3 py-2">
@@ -126,7 +127,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
       {pilot ? (
         <>
           <FilmCover pilot={pilot} />
-          <div className="grid gap-1 px-3 pt-3">
+          <div className="story-text grid gap-1 px-3 pt-3">
             <p className="text-[15px] leading-snug">{pilot.start.answer}</p>
             <QuestionLinks pilot={pilot} />
           </div>
@@ -163,7 +164,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         </div>
       )}
 
-      <div className="flex items-center gap-1 px-1.5 pt-1.5">
+      <div className="story-actions flex items-center gap-1 px-1.5 pt-1.5">
         <button
           type="button"
           onClick={like}
@@ -185,6 +186,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         <button type="button" onClick={share} className="mac-icon-btn" aria-label="Share">
           <SendIcon size={23} />
         </button>
+        {pilot && <Link prefetch={false} href={trailPath(item.id)} className="story-trail">Research trail ↗</Link>}
         <button
           type="button"
           onClick={save}
@@ -196,7 +198,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         </button>
       </div>
 
-      <div className="flex flex-col gap-2 px-3 pt-1 pb-3">
+      <div className="story-info flex flex-col gap-2 px-3 pt-1 pb-3">
         {(item.community?.likes != null || isLiked) && (
           <p className="text-[15px] font-semibold">
             {item.community?.likes != null && `${formatCount(item.community.likes)} upvotes on ${item.community.name}`}
@@ -205,7 +207,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         )}
 
         {!pilot && (item.explainer || feature) && <h2 className="text-[15px] leading-snug font-bold text-balance">{item.title}</h2>}
-        {!pilot && <ExpandableText text={feature?.intro ?? item.summary} lines={3} tone="dark" />}
+        {!pilot && <ExpandableText text={level === "deep" ? item.details || item.summary : feature?.intro ?? item.summary} lines={level === "deep" ? 6 : level === "quick" ? 2 : 3} tone="dark" />}
 
         <div className="flex flex-wrap items-center gap-1.5">
           {item.whyRecommended && <span className="mac-chip bg-mac-yellow">{item.whyRecommended}</span>}

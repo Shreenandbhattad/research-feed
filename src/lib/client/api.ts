@@ -29,6 +29,7 @@ export async function fetchRankedPage(
   signal?: AbortSignal,
   social: Social = EMPTY_SOCIAL,
   seen: Record<string, number> = {},
+  depth: import("../depth").Level = "standard",
 ): Promise<FeedPage> {
   const response = await fetch("/api/recommend", {
     method: "POST",
@@ -40,6 +41,7 @@ export async function fetchRankedPage(
       day,
       social,
       seen,
+      depth,
       filter: { sourceTypes: filter.sourceTypes, videoOnly: filter.videoOnly, topic: filter.topic },
     }),
     signal,

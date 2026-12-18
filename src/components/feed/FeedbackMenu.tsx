@@ -50,6 +50,7 @@ export function FeedbackMenu({ item, notify }: { item: FeedItem; notify: (messag
       </button>
       {open && (
         <div role="menu" className="sheet-panel absolute top-9 right-0 z-30 w-56 border-2 border-black bg-white shadow-[3px_3px_0_#000]">
+          {item.whyRecommended && <p className="border-b border-black/10 px-3 py-2 text-xs text-mute">{item.whyRecommended}</p>}
           <button role="menuitem" type="button" className={row} onClick={() => act(() => taste.signal("more", item), "You will see more like this")}>
             More like this
           </button>
@@ -65,6 +66,12 @@ export function FeedbackMenu({ item, notify }: { item: FeedItem; notify: (messag
             }
           >
             Less like this
+          </button>
+          <button role="menuitem" type="button" className={row} onClick={() => act(() => {
+            libraryActions.hide(item.id);
+            taste.signal("hide", item);
+          }, "Post hidden. Bring it back from Settings.")}>
+            Hide this post
           </button>
           {topic && (
             <button role="menuitem" type="button" className={row} onClick={() => act(() => taste.muteTopic(topic), `Muted ${topicLabel(topic)}. Undo in Settings.`)}>

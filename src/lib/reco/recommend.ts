@@ -34,6 +34,7 @@ export type RecommendOptions = {
   config?: RecoConfig;
   social?: Social;
   seen?: Record<string, number>;
+  depth?: import("../depth").Level;
 };
 
 const ANCHOR_VERB: Record<string, string> = {
@@ -287,7 +288,11 @@ export function recommend(index: Index, profile: Profile, options: RecommendOpti
       fatigue: justSeen.has(doc.item.id) || anchored.has(doc.item.id) ? 0 : fatigueOf(seen[doc.item.id]),
       repeat: justSeen.has(doc.item.id) ? 1 : 0,
     };
+    const fit = options.depth === "deep" ? doc.item.sourceType === "paper"
+      : options.depth === "quick" && (!!doc.item.explainer || doc.item.sourceType === "article" || doc.item.sourceType === "newsletter");
+    // A preference, never a filter. Keep the personalized relevance and fatigue signals.
     const score =
+      (fit ? 0.12 : 0) +
       relevanceWeight * blended +
       recencyWeight * parts.recency +
       qualityWeight * parts.quality +

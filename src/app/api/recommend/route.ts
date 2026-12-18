@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { levels } from "@/lib/depth";
 import { z } from "zod";
 import { getRankedPage } from "@/lib/feed/catalog";
 import { SOURCE_TYPES } from "@/lib/feed/types";
@@ -12,6 +13,7 @@ const MAX_BODY = 64_000;
 
 const bodySchema = z.object({
   profile: z.unknown(),
+  depth: z.enum(levels).default("standard"),
   cursor: z.number().int().min(0).max(300).default(0),
   limit: z.number().int().min(1).max(20).default(6),
   day: z.number().int(),
@@ -53,6 +55,7 @@ export async function POST(request: NextRequest) {
       day * DAY_MS,
       parsed.data.social,
       parsed.data.seen,
+      parsed.data.depth,
     );
     return NextResponse.json(page, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {

@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { DepthControl } from "./DepthControl";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { wallpaperActions } from "@/lib/client/wallpaper";
@@ -101,11 +103,13 @@ export function MenuBar() {
       ref={barRef}
       className="fixed inset-x-0 top-0 z-50 flex h-[26px] items-stretch border-b-2 border-black bg-white px-1 text-[15px] font-semibold shadow-[0_2px_0_rgb(0_0_0/0.25)]"
     >
-      {button("app", <i className="mac-rainbow-v block h-[15px] w-[17px] border-[1.5px] border-black" />, "Citetheory menu")}
-      <span className="flex items-center px-2 font-bold">Citetheory</span>
+      {button("app", <Image width={22} height={22} src="/brand/citetheory-mark.png" alt="" priority />, "Citetheory menu")}
+      <span className="flex items-center pr-2 font-bold tracking-tight">Citetheory</span>
       {button("view", "View", "View menu", "max-sm:hidden")}
       <span className="flex-1" />
-      <span className="flex items-center px-3 tabular-nums">{clock}</span>
+      <span className="mr-1 text-xs max-[475px]:hidden">Difficulty</span>
+      <DepthControl />
+      <span className="flex items-center px-2 text-[13px] tabular-nums max-[420px]:hidden">{clock}</span>
     </header>
   );
 }

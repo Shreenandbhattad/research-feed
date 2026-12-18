@@ -15,7 +15,7 @@ export function Window({ title, closeHref, children }: Props) {
   return (
     <section
       aria-label={title}
-      className={`mac-win h-full w-full min-w-0 transition-[max-width] duration-300 ease-out ${zoomed ? "max-w-[1100px]" : "max-w-[600px]"}`}
+      className={`mac-win h-full w-full min-w-0 transition-[max-width] duration-300 ease-out ${zoomed ? "max-w-[1100px]" : title === "For You" ? "max-w-[640px] min-[1020px]:max-w-[988px]" : "max-w-[600px]"}`}
     >
       <div className="mac-tbar">
         {closeHref ? (

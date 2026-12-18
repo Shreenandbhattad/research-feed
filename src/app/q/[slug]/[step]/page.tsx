@@ -20,8 +20,8 @@ function resolve({ slug, step }: Params) {
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }) {
-  const { pilot, question } = resolve(await params);
-  return { title: question.question, description: question === pilot.call
+  const { question } = resolve(await params);
+  return { title: question.question, description: "choices" in question
     ? "Make a private prediction, then see the evidence on CITE." : "Explore the evidence and the next question on CITE." };
 }
 
@@ -30,7 +30,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const item = seedPost(pilot.id);
   if (!item) notFound();
   return (
-    <Desktop active="home" title={question === pilot.call ? "Make a call" : "Research trail"} closeHref="/">
+    <Desktop active="home" title={"choices" in question ? "Make a call" : "Research trail"} closeHref="/">
       <QuestionView key={pilot.slug + question.key} item={item} step={question.key} />
     </Desktop>
   );

@@ -134,7 +134,7 @@ export function InboxView() {
                       <div className="mt-auto flex flex-wrap gap-2">
                         {pilot && question ? (
                           <Link href={questionPath(pilot, question)} className="mac-btn mac-btn-default">
-                            {question === pilot.call ? "Make a call" : "Open question"}
+                            {"choices" in question ? "Make a call" : "Open question"}
                           </Link>
                         ) : watch && (
                           <Link href={watch} className="mac-btn mac-btn-default">

@@ -1,6 +1,6 @@
 "use client";
 
-import { pilotFor } from "@/lib/pilot";
+import { usePilot } from "@/lib/client/depth";
 import { QuestionLinks } from "../feed/QuestionLinks";
 import Link from "next/link";
 import { taste, useTaste } from "@/lib/client/taste";
@@ -20,7 +20,7 @@ const VISIBLE_AUTHORS = 8;
 
 export function PaperPanel({ item, underControls = true }: Props) {
   const profile = useTaste();
-  const pilot = pilotFor(item.id);
+  const pilot = usePilot(item.id);
   const topics = item.topics.filter((topic) => !isBroadTopic(topic)).slice(0, 6);
   const date = formatDate(item.publishedAt);
   const source = [item.publisher, date].filter(Boolean).join(" · ");
@@ -58,7 +58,7 @@ export function PaperPanel({ item, underControls = true }: Props) {
         </ul>
       )}
 
-      <p className="text-[14px] leading-relaxed whitespace-pre-line">{item.summary}</p>
+      <p className="text-[14px] leading-relaxed whitespace-pre-line">{pilot?.start.answer ?? item.summary}</p>
       {pilot && <QuestionLinks pilot={pilot} />}
       <ReadMore item={item} />
 

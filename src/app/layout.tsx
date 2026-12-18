@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Pixelify_Sans } from "next/font/google";
 import { AccountSync } from "@/components/account/AccountSync";
 import "./globals.css";
+import "./reader.css";
 
 const ui = Inter({ subsets: ["latin"], variable: "--font-ui" });
 const pixel = Pixelify_Sans({ subsets: ["latin"], variable: "--font-pix" });

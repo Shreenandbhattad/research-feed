@@ -263,6 +263,7 @@ export async function getRankedPage(
   now: number,
   social?: Social,
   seen?: Record<string, number>,
+  depth?: import("../depth").Level,
 ): Promise<FeedPage> {
   const catalog = await getFullCatalog();
   const allowed = new Set(applyFeedFilter(catalog.items, filter).map((item) => item.id));
@@ -281,6 +282,7 @@ export async function getRankedPage(
     allow: (doc) => allowed.has(doc.item.id) && !reserved.has(doc.item.id),
     social,
     seen,
+    depth,
   });
   const start = Math.max(0, cursor);
   const end = start + limit;

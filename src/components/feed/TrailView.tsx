@@ -1,6 +1,6 @@
 "use client";
 
-import { pilotFor } from "@/lib/pilot";
+import { usePilot } from "@/lib/client/depth";
 import { QuestionLinks } from "../feed/QuestionLinks";
 import Link from "next/link";
 import { useState } from "react";
@@ -30,7 +30,7 @@ function TrailPost({ item, path }: { item: FeedItem; path: string[] }) {
     notify(error ?? "Queued for your review in Studio.");
   };
   const focus = path.length === 0;
-  const pilot = pilotFor(item.id);
+  const pilot = usePilot(item.id);
   return (
     <article className={focus ? "flex flex-col gap-3 p-4" : "mac-card relative flex flex-col gap-2 p-3"}>
       {!focus && <span aria-hidden className="absolute top-5 -left-[22px] h-0.5 w-5 bg-black" />}
@@ -40,7 +40,7 @@ function TrailPost({ item, path }: { item: FeedItem; path: string[] }) {
       </div>
       <h2 className={focus ? "text-xl leading-tight font-bold" : "text-[16px] leading-tight font-bold"}>{item.title}</h2>
       {!focus && <p className="text-[13px] font-semibold text-[#304992]">{item.whyRecommended}</p>}
-      {item.summary && <ExpandableText text={item.summary} lines={focus ? 3 : 2} tone="dark" />}
+      {item.summary && <ExpandableText text={pilot?.start.answer ?? item.summary} lines={focus ? 3 : 2} tone="dark" />}
       {focus && pilot && <QuestionLinks pilot={pilot} />}
       <div className="flex flex-wrap items-center gap-2">
         {item.explainer && <Link className="mac-btn mac-btn-default" href={"/reels?start=" + encodeURIComponent(item.id)}><PlayIcon size={14} /> Watch</Link>}
