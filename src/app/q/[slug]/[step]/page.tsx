@@ -35,8 +35,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
     title: question.question,
     description:
       "choices" in question
-        ? "Make a private prediction, then see the evidence on CITE."
-        : "Explore the evidence and the next question on CITE.",
+        ? "Make a private prediction, then see the evidence on cite."
+        : "Explore the evidence and the next question on cite.",
   };
 }
 

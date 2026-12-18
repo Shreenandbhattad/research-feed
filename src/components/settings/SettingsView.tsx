@@ -75,7 +75,7 @@ export function SettingsView() {
         <Rows rows={[{ label: "Desktop picture", href: "/settings/desktop" }]} />
       </section>
       <section className="account-sheet">
-        <h2>About CITE</h2>
+        <h2>About cite</h2>
         <Rows
           rows={[
             { label: "Research and data", href: "/settings/research" },

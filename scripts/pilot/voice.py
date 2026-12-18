@@ -1,4 +1,4 @@
-"""Author and voice the CITE pilot. Run with Python 3.13, edge-tts, Pillow, numpy, scipy and ffmpeg."""
+"""Author and voice the cite pilot. Run with Python 3.13, edge-tts, Pillow, numpy, scipy and ffmpeg."""
 
 import asyncio
 import hashlib

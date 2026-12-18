@@ -1,4 +1,4 @@
-# CITE question trails
+# cite question trails
 
 The first three posts and their films ship with the app. No new Supabase setup or action is required. Existing Studio jobs keep their draft review step.
 

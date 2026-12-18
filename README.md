@@ -1,4 +1,4 @@
-# CITE
+# cite
 
 A personalised, source-linked feed for research papers and articles, with two minute video
 explainers. Every item links to its original source, and every number in our own explainers is
@@ -256,8 +256,8 @@ Every variable is optional. See [`.env.example`](.env.example).
 | `OPENALEX_DAYS`     | `120`                             | How far back to look for new papers (7 to 730 days) |
 | `NEXT_PUBLIC_SUPABASE_URL` | none                     | Supabase project URL. With the key below, turns on sign in and synced libraries |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | none                | Supabase anon or publishable key. Safe in the browser because row level security protects the data |
-| `RESEND_API_KEY`                | none                | Server only, never `NEXT_PUBLIC_`. Lets `/api/invite` email invites from CITE. Without it, Invite opens the user's own email app |
-| `INVITE_FROM`                   | none                | Sender for invites, on a domain verified in Resend, for example `CITE <invites@example.com>` |
+| `RESEND_API_KEY`                | none                | Server only, never `NEXT_PUBLIC_`. Lets `/api/invite` email invites from cite. Without it, Invite opens the user's own email app |
+| `INVITE_FROM`                   | none                | Sender for invites, on a domain verified in Resend, for example `cite <invites@example.com>` |
 | `GITHUB_DISPATCH_REPO`          | none                | Server only. The paper-videos repo as `owner/name`, for example `you/paper-videos` |
 | `GITHUB_DISPATCH_TOKEN`         | none                | Server only, never `NEXT_PUBLIC_`. Fine-grained token with Contents read and write on that repo. Lets `/api/studio/wake` start the Studio worker. Without it, reels wait for the six-hourly run |
 | `OPENALEX_API_KEY`  | none                              | Free OpenAlex key from openalex.org/settings/api. Without it, requests share a small daily budget per IP address. Server only |
@@ -280,7 +280,7 @@ rows, which the database enforces.
    private PDF uploads and the public reels bucket), followed by [supabase/trails.sql](supabase/trails.sql) for imports and review. Reels are made by `tools/worker.py` in the
    paper-videos repo. All files are safe to run again.
 3. **Authentication, Emails, Templates.** In both **Magic link** and **Confirm signup**, put the
-   code in the email, for example `<p>Your CITE code is <strong>{{ .Token }}</strong></p>`.
+   code in the email, for example `<p>Your cite code is <strong>{{ .Token }}</strong></p>`.
    Without `{{ .Token }}` people get a link instead of a code.
 4. **Authentication, URL Configuration.** Set Site URL to the live site. Add redirect URLs
    `http://localhost:3000/login**` and `https://<your-domain>/login**`.

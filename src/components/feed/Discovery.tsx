@@ -53,7 +53,7 @@ export function Discovery({ posts, search }: { posts: FeedItem[]; search: (q: st
             </Link>
           ))}
           <Link href="/?search=people" className="font-semibold text-[#23549b] hover:underline">
-            Find people on CITE →
+            Find people on cite →
           </Link>
         </div>
       </section>

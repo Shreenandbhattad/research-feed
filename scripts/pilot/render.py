@@ -389,7 +389,7 @@ def render(slug):
         print(slug, i, flush=True)
         base = bg.copy()
         d = ImageDraw.Draw(base)
-        label(d, 74, 143, "CITE   /   " + section, 34, accent, 2)
+        label(d, 74, 143, "cite   /   " + section, 34, accent, 2)
         label(d, 904, 143, f"0{i + 1} / 07", 34, white, 2, anchor="rm")
         for n, line in enumerate(title.splitlines()):
             label(d, 66, 267 + 109 * n, line, 105, white if not n else accent, n)

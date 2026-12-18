@@ -128,7 +128,7 @@ export const RELEASES: Release[] = [
     date: "2026-12-02",
     title: "Explainers with the real equations",
     highlights: [
-      "Research Feed is now CITE, with a new logo and app icon.",
+      "Research Feed is now cite, with a new logo and app icon.",
       "Explainers now show each paper's exact equations, built term by term, with every symbol defined.",
       "3D surfaces plot the paper's own formulas, like the Chinchilla loss over model size and data.",
       "New: Attention Is All You Need, from the attention equation to the positional waves.",
