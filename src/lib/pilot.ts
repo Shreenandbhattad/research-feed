@@ -374,7 +374,9 @@ export function withLevel(pilot: Pilot, level: Level): Pilot {
   const edition = editions[pilot.slug]![level];
   return {
     ...pilot,
-    start: { ...pilot.start, key: level, answer: edition.summary, evidence: edition.evidence },
+    duration: pilot.slug === "spin" ? (level === "quick" ? "0:36" : "1:01") : pilot.duration,
+    start: { ...pilot.start, key: level, answer: edition.summary, evidence: edition.evidence,
+      question: pilot.slug === "spin" ? (level === "quick" ? "A whole day while you make tea?" : "When does gravity fall short?") : pilot.start.question },
     call: edition.call,
     branches: [edition.branch, pilot.branches[level === "quick" ? 0 : 1]!],
   };

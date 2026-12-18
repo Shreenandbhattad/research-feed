@@ -164,8 +164,10 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
 
   useEffect(() => {
     // The server renders the local pilot instantly. Fetch the live catalog after paint.
-    void personaliseRef.current();
-  }, [level]);
+    // Switching narration should never remove a playing card or reset a long scroll.
+    const feed = topRef.current?.closest(".mac-body");
+    if (!feed?.querySelector("video") && !feed?.scrollTop) void personaliseRef.current();
+  }, [level,topRef]);
 
   const friends = useFriendLikes();
   const appliedFriends = useRef(0);

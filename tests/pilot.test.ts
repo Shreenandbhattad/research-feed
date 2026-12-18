@@ -1,3 +1,4 @@
+import { videoFor } from "@/lib/editions";
 import { existsSync } from "node:fs";
 import { expect, it, vi } from "vitest";
 import { pilotPage, seedPost } from "@/lib/feed/reading";
@@ -7,6 +8,16 @@ import { getSupabase } from "@/lib/client/supabase";
 import { sendShare, loadInbox } from "@/lib/client/social";
 
 vi.mock("@/lib/client/supabase", () => ({ getSupabase: vi.fn() }));
+
+it("ships three different narrated edits of the opening film",()=>{
+  const lead = pilotPage()!.items[0]!;
+  const videos = (["quick","standard","deep"] as const).map(level=>videoFor(lead,level)!);
+  expect(new Set(videos.map(v=>v.src)).size).toBe(3);
+  for(const video of videos){
+    expect(existsSync("public"+video.src)).toBe(true);
+    expect(existsSync("public"+video.poster)).toBe(true);
+  }
+});
 
 it("ships a complete set of local films and stable question links", () => {
   const paths = new Set<string>();

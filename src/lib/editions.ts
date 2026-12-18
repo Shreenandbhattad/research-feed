@@ -54,6 +54,10 @@ export function parseEditions(value: unknown, video: string | null) {
 }
 
 export function videoFor(item: FeedItem, level: Level) {
+  if (item.explainer?.src === "/premade/spin.mp4" && level !== "standard") {
+    const asset = "/premade/spin-" + level;
+    return {...item.explainer,src:asset+".mp4",poster:asset+".jpg"};
+  }
   const cut = item.editions?.[level];
   return cut && item.explainer
     ? { ...item.explainer, src: cut.src, poster: cut.poster, captions: null }

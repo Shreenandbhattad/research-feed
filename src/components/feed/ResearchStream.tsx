@@ -45,7 +45,6 @@ export function useSubscriptions() {
 
 export function useBranches(initial?: string) {
   const topRef = useRef<HTMLDivElement>(null);
-  const { level } = useDepth();
   const [stack, setStack] = useState<Branch[]>(initial ? [{ query: initial, position: 0 }] : []);
   const position = useRef<number | null>(null);
   const searching = stack.length > 0;
@@ -73,7 +72,7 @@ export function useBranches(initial?: string) {
     <>
       {stack.map((branch, i) => (
         <ResearchStream
-          key={i + "-" + branch.query + "-" + level}
+          key={i + "-" + (branch.id ?? branch.query)}
           branch={branch}
           active={i === stack.length - 1}
           open={open}
@@ -95,7 +94,9 @@ type Props = {
 };
 
 export function ResearchStream({ branch, open, back, active, ancestors }: Props) {
-  const { level } = useDepth();
+  const { level: currentLevel } = useDepth();
+  // Page against one stable ranking while the story itself can change depth instantly.
+  const [level] = useState(currentLevel);
   const { query, id } = branch;
   const { hiddenSet } = useLibrary();
   const { store, follows } = useSubscriptions();
