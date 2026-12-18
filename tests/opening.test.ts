@@ -24,7 +24,7 @@ it("opens with the launch articles and keeps pages stable when no remote sources
   const page = (start: number, limit: number) => getRankedPage(EMPTY_PROFILE, start, limit, EMPTY_FILTER, 5, 0);
   const first = await page(0, 6);
   const second = await page(6, 6);
-  expect(featureFor(first.items[0]!.id)?.topic).toBe("Design");
+  expect(featureFor(first.items[0]!.id)?.topic).toBe("Space");
   const both = [...first.items, ...second.items];
   expect(both).toEqual((await page(0, 12)).items);
   expect(new Set(both.map(item => item.id)).size).toBe(12);

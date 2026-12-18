@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { levels, type Level } from "@/lib/depth";
 import { useAuth } from "@/lib/client/auth";
 import { useLibrary } from "@/lib/client/library";
 import { MAX_PDF_BYTES, removeJob, requestFromLink, requestFromPdf, useVideoJobs, type VideoJob } from "@/lib/client/studio";
@@ -139,6 +140,8 @@ function MakeReel({ userId, onSent }: { userId: string; onSent: () => void }) {
 
 function JobCard({ job, onRemoved }: { job: VideoJob; onRemoved: () => void }) {
   const notify = useToast();
+  const [level, setLevel] = useState<Level>("standard");
+  const cut = job.editions?.[level];
   const status = STATUS[job.status];
   const name = job.title ?? job.sourceUrl ?? "Uploaded PDF";
   const date = job.createdAt ? new Date(job.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "";
@@ -162,19 +165,33 @@ function JobCard({ job, onRemoved }: { job: VideoJob; onRemoved: () => void }) {
         )}
       </div>
       <p className="line-clamp-2 text-[14px] leading-snug font-semibold">{name}</p>
+      {cut && <div className="flex flex-wrap gap-1">{levels.map(v =>
+        <button key={v} type="button" className="mac-tab capitalize" aria-pressed={level === v}
+          onClick={() => setLevel(v)}>{v} · {Math.round(job.editions![v].seconds)}s</button>
+      )}</div>}
       {job.status === "done" && job.videoUrl && (
         <video
           controls
           playsInline
-          preload="metadata"
-          poster={job.posterUrl ?? undefined}
-          src={job.videoUrl}
+          preload="none"
+          poster={cut?.poster ?? job.posterUrl ?? undefined}
+          src={cut?.src ?? job.videoUrl}
           crossOrigin="anonymous"
           className={`mx-auto w-full border-2 border-black bg-black ${job.vertical ? "aspect-[9/16] max-w-[320px]" : "aspect-video max-w-[420px]"}`}
         >
           {job.captionsUrl && <track kind="captions" src={job.captionsUrl} srcLang="en" label="English" default />}
         </video>
       )}
+      {cut && <details className="text-sm">
+        <summary className="cursor-pointer font-bold">Review {level} narration and questions</summary>
+        <p className="my-2">{cut.lines.join(" ")}</p>
+        {[cut.call,...cut.branches].map((q,i) => <div key={i} className="border-t py-2">
+          <strong>{q.question}</strong>
+          {i === 0 && <p>{cut.call.choices.map((choice,n) => (n === cut.call.correct ? "✓ " : "") + choice).join(" / ")}</p>}
+          <p>{q.answer}</p>
+          <blockquote className="bg-mac-note p-2">Beat {q.ref + 1} · {job.plan?.beats[q.ref]?.evidence ?? cut.lines[q.ref]}</blockquote>
+        </div>)}
+      </details>}
       {job.status === "done" && (
         <p className="text-[13px] text-mute">{job.isPublic ? "Shared in the Reels feed" : job.plan ? "Draft · awaiting your review" : "Unlisted"}</p>
       )}

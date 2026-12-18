@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { videoFor } from "@/lib/editions";
 import Image from "next/image";
 import Link from "next/link";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
@@ -9,7 +11,7 @@ import { libraryActions, useLibraryFlags } from "@/lib/client/library";
 import { taste } from "@/lib/client/taste";
 import { authorPath } from "@/lib/authors/path";
 import { trailPath } from "@/lib/feed/similar-path";
-import { discussPath } from "@/lib/discuss/format";
+
 import { isBroadTopic, topicLabel } from "@/lib/feed/topics";
 import { SOURCE_STATUS_LABELS, type FeedItem } from "@/lib/feed/types";
 import { formatCount, formatDate } from "@/lib/format";
@@ -22,15 +24,20 @@ import { FeedbackMenu } from "./FeedbackMenu";
 import { Cover } from "./Cover";
 import { FeatureCover } from "./FeatureCover";
 import { useDepth, usePilot } from "@/lib/client/depth";
-import { FilmCover, QuestionLinks } from "./QuestionLinks";
+import { questionPath } from "@/lib/pilot";
+import { FilmCover } from "./QuestionLinks";
 import { featureFor } from "@/lib/feed/opening";
 
+const Discussion = dynamic(() => import("../discuss/DiscussionView").then((m) => m.DiscussionView), {
+  loading: () => <p className="p-3">Opening discussion…</p>,
+});
 const DOUBLE_TAP_MS = 320;
 const VISIBLE_TOPICS = 3;
 
 type Props = {
   item: FeedItem;
   onTopic: (topic: string) => void;
+  onExplore?: (item: FeedItem) => void;
 };
 
 function byline(item: FeedItem): { name: string; detail: string } {
@@ -40,7 +47,7 @@ function byline(item: FeedItem): { name: string; detail: string } {
   return { name: first, detail: others > 0 ? `and ${others} other${others === 1 ? "" : "s"}` : "" };
 }
 
-export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
+export const PostCard = memo(function PostCard({ item, onTopic, onExplore }: Props) {
   const { liked: isLiked, saved: isSaved } = useLibraryFlags(item.id);
   const cardRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -51,11 +58,32 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
   const [burst, setBurst] = useState(0);
   const lastTap = useRef(0);
   const author = byline(item);
-  const pilot = usePilot(item.id);
+  const pilot = usePilot(item);
   const { level } = useDepth();
   const feature = item.explainer ? undefined : featureFor(item.id);
   const date = formatDate(item.publishedAt);
-  const poster = item.explainer?.poster ?? item.thumbnailUrl;
+  const [watching, setWatching] = useState(false);
+  const [panel, setPanel] = useState<"read" | "discuss" | null>(null);
+  const video = videoFor(item, level);
+  const player = useRef<HTMLVideoElement>(null);
+  const poster = video?.poster ?? item.thumbnailUrl;
+  useEffect(() => {
+    const media = player.current;
+    if (!watching || !media) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) media.pause();
+    });
+    observer.observe(media);
+    return () => observer.disconnect();
+  }, [watching, video?.src]);
+  const watch = () => {
+    setWatching(true);
+    taste.signal("open", item);
+  };
+  const toggle = (tab: "read" | "discuss") => {
+    setPanel(tab === panel ? null : tab);
+    if (panel !== tab) taste.signal("open", item);
+  };
 
   const like = useCallback(() => {
     libraryActions.toggleLike(item);
@@ -90,7 +118,10 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
   return (
     <article
       ref={cardRef}
-      className={"story-card mac-card overflow-hidden [contain-intrinsic-size:auto_560px] [content-visibility:auto]" + (pilot ? " story-pilot" : "")}
+      className={
+        "story-card mac-card overflow-hidden [contain-intrinsic-size:auto_560px] [content-visibility:auto]" +
+        (pilot ? " story-pilot" : "")
+      }
       aria-label={item.title}
     >
       <header className="flex items-center gap-3 border-b-2 border-black px-3 py-2">
@@ -113,8 +144,19 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
             <span className="font-sans text-[13px] font-normal text-mute">{author.detail}</span>
           </p>
           <p className="flex gap-2 truncate text-[13px] text-mute">
-            {pilot ? <a href={item.canonicalUrl} title={item.title} target="_blank" rel="noopener noreferrer" className="underline">{item.publisher} ↗</a>
-              : item.publisher && <span>{item.publisher}</span>}
+            {pilot ? (
+              <a
+                href={item.canonicalUrl}
+                title={item.title}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
+                {item.publisher} ↗
+              </a>
+            ) : (
+              item.publisher && <span>{item.publisher}</span>
+            )}
             {date && <time dateTime={item.publishedAt ?? undefined}>{date}</time>}
           </p>
         </div>
@@ -124,22 +166,57 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         </button>
       </header>
 
-      {pilot ? (
+      {watching && video ? (
+        <div className="bg-black">
+          <video
+            ref={player}
+            key={video.src}
+            autoPlay
+            controls
+            playsInline
+            crossOrigin="anonymous"
+            className="mx-auto max-h-[63dvh] w-full"
+            src={video.src}
+            poster={poster ?? undefined}
+            onEnded={() => taste.signal("complete", item)}
+          >
+            {video.captions && <track kind="captions" srcLang="en" src={video.captions} default />}
+          </video>
+          <div className="flex justify-between p-2 text-sm text-white">
+            <button onClick={() => setWatching(false)}>↑ Close video</button>
+            <Link href={"/reels?start=" + encodeURIComponent(item.id)}>Open Reels ↗</Link>
+          </div>
+        </div>
+      ) : pilot ? (
         <>
-          <FilmCover pilot={pilot} />
+          <FilmCover pilot={pilot} watch={watch} />
           <div className="story-text grid gap-1 px-3 pt-3">
             <p className="text-[15px] leading-snug">{pilot.start.answer}</p>
-            <QuestionLinks pilot={pilot} />
+            <Link
+              prefetch={false}
+              className="w-fit py-1 text-sm font-semibold text-[#194c94] hover:underline"
+              href={questionPath(pilot, pilot.branches[0])}
+            >
+              {pilot.branches[0]?.question} →
+            </Link>
           </div>
         </>
       ) : item.explainer ? (
-        <Link
-          href={`/reels?start=${encodeURIComponent(item.id)}`}
-          className={`group relative block border-b-2 border-black bg-black ${item.explainer.vertical ? "aspect-[4/5]" : "aspect-video"}`}
+        <button
+          type="button"
+          onClick={watch}
+          className={`group relative block w-full border-b-2 border-black bg-black ${item.explainer.vertical ? "aspect-[4/5]" : "aspect-video"}`}
           aria-label={`Watch the video explainer for ${item.title}`}
         >
           {poster ? (
-            <Image src={poster} alt="" fill sizes="(max-width: 640px) 100vw, 560px" className={item.explainer.vertical ? "object-contain" : "object-cover"} />
+            <Image
+              unoptimized
+              src={poster}
+              alt=""
+              fill
+              sizes="(max-width: 640px) 100vw, 560px"
+              className={item.explainer.vertical ? "object-contain" : "object-cover"}
+            />
           ) : (
             <Cover item={item} compact />
           )}
@@ -148,7 +225,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
           <span className="absolute top-1/2 left-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[8px] border-2 border-black bg-white shadow-[3px_3px_0_#000] transition group-hover:bg-mac-yellow group-active:translate-x-[calc(-50%+2px)] group-active:shadow-none">
             <PlayIcon size={26} />
           </span>
-        </Link>
+        </button>
       ) : (
         <div className="relative h-[150px] border-b-2 border-black select-none" onClick={onCoverTap}>
           {feature ? <FeatureCover feature={feature} /> : <Cover item={item} />}
@@ -174,19 +251,32 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         >
           <HeartIcon size={24} filled={isLiked} className={isLiked ? "text-mac-red" : ""} />
         </button>
-        <Link
-          href={discussPath(item.id)}
+        <button
+          type="button"
+          aria-expanded={panel === "discuss"}
+          onClick={() => toggle("discuss")}
           className="mac-icon-btn flex items-center gap-1"
           aria-label={`Discuss${comments ? ` (${comments} comments)` : ""}`}
         >
           <BubbleIcon size={23} />
           {comments ? <span className="text-[13px] font-bold">{formatCount(comments)}</span> : null}
-        </Link>
+        </button>
         {sharing && <ShareSheet item={item} onClose={() => setSharing(false)} notify={notify} />}
         <button type="button" onClick={share} className="mac-icon-btn" aria-label="Share">
           <SendIcon size={23} />
         </button>
-        {pilot && <Link prefetch={false} href={trailPath(item.id)} className="story-trail">Research trail ↗</Link>}
+        <button className="story-trail" aria-expanded={panel === "read"} onClick={() => toggle("read")}>
+          Read
+        </button>
+        {onExplore ? (
+          <button className="story-trail !ml-1" onClick={() => onExplore(item)}>
+            More like this →
+          </button>
+        ) : (
+          <Link prefetch={false} href={trailPath(item.id)} className="story-trail">
+            Research trail ↗
+          </Link>
+        )}
         <button
           type="button"
           onClick={save}
@@ -198,16 +288,81 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         </button>
       </div>
 
+      {panel === "discuss" && <Discussion itemId={item.id} item={item} initialComments={null} />}
+      {panel === "read" && (
+        <section className="story-reading">
+          <h3>{item.title}</h3>
+          <small>
+            {item.publisher} · {SOURCE_STATUS_LABELS[item.sourceStatus]}
+          </small>
+          {item.editions ? (
+            <p>{item.editions[level].lines.join(" ")}</p>
+          ) : pilot ? (
+            <>
+              <p>{pilot.start.answer}</p>
+              <p>{level !== "quick" && item.details ? item.details : pilot.start.evidence}</p>
+            </>
+          ) : (
+            <p className="whitespace-pre-line">
+              {item.details || item.summary || "Only the original source is available."}
+            </p>
+          )}
+          {pilot && (
+            <>
+              <p>
+                <strong>What’s still open</strong> · {pilot.start.limit}
+              </p>
+              <Link href={questionPath(pilot)}>Explore the evidence →</Link>
+            </>
+          )}
+          <a href={item.canonicalUrl} target="_blank" rel="noopener noreferrer">
+            Original source ↗
+          </a>
+          <Link href={trailPath(item.id)} prefetch={false}>
+            Research trail ↗
+          </Link>
+          {!!video?.credits?.length && (
+            <details>
+              <summary className="cursor-pointer">Image credits</summary>
+              {video.credits.map(({ source, caption, license }) => (
+                <p key={source}>
+                  <a href={source} rel="noopener noreferrer" target="_blank">
+                    {caption}
+                  </a>
+                  {license && (
+                    <>
+                      {" "}
+                      ·{" "}
+                      <a href={license} target="_blank" rel="noopener noreferrer">
+                        License
+                      </a>
+                    </>
+                  )}
+                </p>
+              ))}
+            </details>
+          )}
+        </section>
+      )}
       <div className="story-info flex flex-col gap-2 px-3 pt-1 pb-3">
         {(item.community?.likes != null || isLiked) && (
           <p className="text-[15px] font-semibold">
-            {item.community?.likes != null && `${formatCount(item.community.likes)} upvotes on ${item.community.name}`}
+            {item.community?.likes != null &&
+              `${formatCount(item.community.likes)} upvotes on ${item.community.name}`}
             {isLiked && <span className="ml-2 bg-mac-red px-1.5 text-white">Liked</span>}
           </p>
         )}
 
-        {!pilot && (item.explainer || feature) && <h2 className="text-[15px] leading-snug font-bold text-balance">{item.title}</h2>}
-        {!pilot && <ExpandableText text={level === "deep" ? item.details || item.summary : feature?.intro ?? item.summary} lines={level === "deep" ? 6 : level === "quick" ? 2 : 3} tone="dark" />}
+        {!pilot && (item.explainer || feature || item.title.length > 100) && (
+          <h2 className="text-[15px] leading-snug font-bold text-balance">{item.title}</h2>
+        )}
+        {!pilot && (
+          <ExpandableText
+            text={level === "deep" ? item.details || item.summary : (feature?.intro ?? item.summary)}
+            lines={level === "deep" ? 6 : level === "quick" ? 2 : 3}
+            tone="dark"
+          />
+        )}
 
         <div className="flex flex-wrap items-center gap-1.5">
           {item.whyRecommended && <span className="mac-chip bg-mac-yellow">{item.whyRecommended}</span>}
@@ -238,7 +393,9 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
             <PaperIcon size={16} />
             Read original
           </a>
-          <Link prefetch={false} href={trailPath(item.id)} className="mac-btn">Research trail ↗</Link>
+          <Link prefetch={false} href={trailPath(item.id)} className="mac-btn">
+            Research trail ↗
+          </Link>
         </div>
       </div>
     </article>

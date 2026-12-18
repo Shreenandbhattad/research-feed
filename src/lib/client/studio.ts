@@ -1,5 +1,6 @@
 "use client";
 
+import { parseEditions, type Editions } from "../editions";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "./auth";
 import { normalizeLink } from "../studio/link";
@@ -16,6 +17,7 @@ export type ReviewPlan = {
 };
 
 export type VideoJob = {
+  editions?: Editions;
   vertical: boolean;
   revision: number;
   plan: ReviewPlan | null;
@@ -46,6 +48,7 @@ function toJob(row: Record<string, unknown>): VideoJob | null {
   if (status !== "queued" && status !== "working" && status !== "done" && status !== "failed") return null;
   return {
     id: row.id,
+    editions: parseEditions((row.paper as { editions?: unknown } | null)?.editions, text(row.video_url)),
     vertical: (row.paper as { vertical?: boolean } | null)?.vertical === true,
     revision: Number(row.revision ?? 0),
     plan: (row.review as { plan?: ReviewPlan } | null)?.plan ?? null,

@@ -13,6 +13,14 @@ export function DepthControl() {
     const next = { ...value, mode };
     store.set(next);
     const [, area, slug, step] = path.split("/");
+    if (area === "q" && slug?.startsWith("studio-") && step) {
+      const nextLevel = effectiveLevel(next);
+      const prefix = nextLevel === "standard" ? "" : nextLevel;
+      const key = step.endsWith("call") ? prefix + "call" :
+        /[01]$/.test(step) ? nextLevel + step.slice(-1) : prefix || "start";
+      router.replace("/q/" + slug + "/" + key);
+      return;
+    }
     const base = pilots.find((p) => p.slug === slug);
     if (area !== "q" || !base || !step) return;
     const pilot = withLevel(base, effectiveLevel(next));

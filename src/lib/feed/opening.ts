@@ -3,7 +3,7 @@ import type { FeedItem } from "./types";
 
 // Keep the original title, byline and publication URL on each post.
 const picks = [
-  ...pilots.map(p => [p.id.slice("reading:".length), p.topic, p.start.question, p.start.answer] as const),
+  ...pilots.map(p => [p.id.slice("reading:".length), p.topic as "Design" | "Robotics" | "Space", p.start.question, p.start.answer] as const),
   ["ee4f4765ef2148cf7589497e2f1daaee", "Work", "Why can faster teams slow work down?", "Ethan Mollick asks what happens when a tiny team using AI finishes work faster than the rest of the company can coordinate it."],
   ["40c380277f788ae2067f121ad939e8a8", "Wildlife", "What actually fell by 73%?", "The Living Planet Index tracks changes in monitored animal populations. What happens if you read that number as a count of every animal on Earth?"],
   ["ba8c8f2e862563dc19b217ddfcab2fd3", "Physics", "Could the universe invent your past?", "A strange thought experiment asks if a brain could briefly appear with a lifetime of memories. Physicists use it to put ideas about the universe to the test."],

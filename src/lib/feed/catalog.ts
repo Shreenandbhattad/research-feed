@@ -110,7 +110,7 @@ async function loadShared(config: AppConfig): Promise<Catalog> {
   if (!process.env.NEXT_RUNTIME || config.cacheTtlMs === 0) return loadCatalog(config);
   const packed = unstable_cache(
     async () => gzipSync(JSON.stringify(await loadCatalog(config))).toString("base64"),
-    ["catalog-v4", cacheKey(config)],
+    ["catalog-v5", cacheKey(config)],
     { revalidate: Math.max(60, Math.round(config.cacheTtlMs / 1000)), tags: ["catalog"] },
   );
   return JSON.parse(gunzipSync(Buffer.from(await packed(), "base64")).toString("utf8")) as Catalog;
@@ -134,11 +134,11 @@ function pageOf(catalog: Prepared, items: FeedItem[], cursor: number, limit: num
 const studioCache = new TtlCache<FeedItem[]>(60_000, 1);
 const STUDIO_LIMIT = 200;
 
-async function fetchStudioItems(): Promise<FeedItem[]> {
+async function fetchStudioItems(id?: string): Promise<FeedItem[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return [];
-  const query = `select=*&order=published_at.desc&limit=${STUDIO_LIMIT}`;
+  const query = id ? "select=*&limit=1&id=eq." + encodeURIComponent(id) : `select=*&order=published_at.desc&limit=${STUDIO_LIMIT}`;
   const response = await fetch(`${url.replace(/\/$/, "")}/rest/v1/public_reels?${query}`, {
     headers: { apikey: key, Authorization: `Bearer ${key}` },
     cache: "no-store",
@@ -171,7 +171,7 @@ async function getFullCatalog(): Promise<Prepared> {
     if (!video) return item;
     videos.delete(key(item));
     if (pilotFor(item.id)) return item;
-    return { ...item, explainer: video.explainer, thumbnailUrl: video.thumbnailUrl,
+    return { ...item, editions: video.editions, editionId: video.editionId, explainer: video.explainer, thumbnailUrl: video.thumbnailUrl,
       summary: video.summary, details: video.details, topics: [...new Set([...item.topics, ...video.topics])] };
   });
   const value = prepare({
@@ -234,6 +234,18 @@ export async function findItem(id: string): Promise<FeedItem | null> {
   }
 }
 
+export async function editionById(id: string) {
+  if (!/^[a-f0-9-]{36}$/i.test(id)) return;
+  const index = await getCatalogIndex();
+  const cached = index?.docs.find(doc => doc.item.editionId === id);
+  if (cached) return cached.item;
+  // Older public shares can outlive the newest 200 releases.
+  const [story] = await fetchStudioItems(id);
+  if (!story?.editions) return;
+  const original = index?.docs.find(doc => doc.item.canonicalUrl === story.canonicalUrl);
+  return original ? { ...story, id: original.item.id } : story;
+}
+
 const MAX_RANKED = 300;
 const indexes = new WeakMap<Prepared, Index>();
 
@@ -272,6 +284,8 @@ export async function getRankedPage(
   const opening = cold && !filter.topic && !filter.similarTo && !filter.sourceTypes.length
     ? openingPicks(catalog.items).filter(item => allowed.has(item.id) && !seen?.[item.id])
     : [];
+  const latest = catalog.items.find(item => item.editions && allowed.has(item.id) && !seen?.[item.id]);
+  if (latest && opening.length && !opening.includes(latest)) opening.unshift(latest);
   // Reserve positions before paging so loading page two never repeats a feature.
   const reserved = new Set(opening.map(item => item.id));
   const window = Math.min(MAX_RANKED, Math.max(0, cursor) + limit);

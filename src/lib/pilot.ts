@@ -1,3 +1,5 @@
+import type { FeedItem } from "./feed/types";
+import type { Editions } from "./editions";
 import { levels, type Level } from "./depth";
 
 // A small, hand-edited layer on the existing article IDs. The article remains the
@@ -13,7 +15,9 @@ export type Answer = {
 export type Pilot = {
   id: string;
   slug: string;
-  topic: "Design" | "Robotics" | "Space";
+  topic: string;
+  generated?: Editions;
+  art?: string;
   duration: string;
   color: string;
   study: { label: string; url: string };
@@ -22,7 +26,7 @@ export type Pilot = {
   branches: Answer[];
 };
 
-export const pilots: Pilot[] = [
+const features: Pilot[] = [
   {
     id: "reading:7a76077e391f5d92cd584e4eda32b0a6",
     slug: "seaweed",
@@ -128,14 +132,14 @@ export const pilots: Pilot[] = [
     id: "reading:0c79b8811363f30d892e5cdc28e81525",
     slug: "spin",
     topic: "Space",
-    duration: "0:40",
+    duration: "1:00",
     color: "#ffe076",
     study: { label: "Vavilov et al. · Rubin survey preprint", url: "https://arxiv.org/abs/2610.07584" },
     start: {
       key: "start",
       question: "Why doesn’t this asteroid fly apart?",
       answer:
-        "Asteroid 491384 spins so fast that gravity alone would struggle to hold loose rubble together. Its speed hints at hidden strength.",
+        "A day on this asteroid lasts just 4.18 minutes. Loose rock should fly off at that speed. What’s holding it together?",
       evidence:
         "One turn takes 4.18 minutes. The usual limit for a large, loose pile is about 2.2 hours per turn. A team found 66 objects spinning faster than that limit.",
       limit: "A fast spin suggests internal strength. It can’t tell us the exact material inside.",
@@ -173,6 +177,7 @@ export const pilots: Pilot[] = [
   },
 ];
 
+export const pilots = [...features.slice(-1), ...features.slice(0,-1)];
 export const pilotFor = (id: string) => pilots.find((p) => p.id === id);
 type Edition = {
   summary: string;
@@ -337,7 +342,34 @@ const editions: Record<string, Record<"quick" | "deep", Edition>> = {
   },
 };
 
+function generatedStory(meta: Pick<Pilot, "id" | "slug" | "topic" | "study" | "color">, generated: Editions, level: Level): Pilot {
+  const cut = generated[level];
+  const seconds = Math.round(cut.seconds);
+  const prefix = level === "standard" ? "" : level;
+  const answer = (q: typeof cut.branches[number], key: string) => ({
+    ...q, key, evidence: cut.lines[q.ref] ?? cut.evidence, limit: cut.limit,
+  });
+  return {
+    ...meta, generated, art: cut.poster,
+    duration: Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0"),
+    start: { key: prefix || "start", question: cut.hook, answer: cut.summary, evidence: cut.evidence, limit: cut.limit },
+    call: { ...cut.call, ...answer(cut.call, prefix + "call") },
+    branches: cut.branches.map((q, i) => answer(q, level + i)),
+  };
+}
+
+export function storyFor(item: FeedItem) {
+  const pilot = pilotFor(item.id);
+  if (pilot || !item.editions || !item.editionId || !/^[a-zA-Z0-9-]{1,80}$/.test(item.editionId)) return pilot;
+  return generatedStory({
+    id: item.id, slug: "studio-" + item.editionId, color: "#a7dcff",
+    topic: item.topics[0] || item.publisher || "Research",
+    study: { url: item.canonicalUrl, label: item.title }
+  }, item.editions, "standard");
+}
+
 export function withLevel(pilot: Pilot, level: Level): Pilot {
+  if (pilot.generated) return generatedStory(pilot, pilot.generated, level);
   if (level === "standard") return pilot;
   const edition = editions[pilot.slug]![level];
   return {
@@ -349,8 +381,8 @@ export function withLevel(pilot: Pilot, level: Level): Pilot {
 }
 
 export function stepLevel(step: string): Level {
-  if (["quick", "quickcall", "example"].includes(step)) return "quick";
-  if (["deep", "deepcall", "method"].includes(step)) return "deep";
+  if (["quick", "quickcall", "quick0", "quick1", "example"].includes(step)) return "quick";
+  if (["deep", "deepcall", "deep0", "deep1", "method"].includes(step)) return "deep";
   return "standard";
 }
 

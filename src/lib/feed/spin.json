@@ -1,0 +1,25 @@
+{
+  "credits": [
+    {
+      "source": "https://commons.wikimedia.org/wiki/File:Last_image_showing_all_of_Dimorphos_by_DART.png",
+      "caption": "DIMORPHOS  /  NASA, JOHNS HOPKINS APL",
+      "license": null
+    },
+    {
+      "source": "https://commons.wikimedia.org/wiki/File:Sunset_at_Rubin_Observatory_%28SummitCameraMay2023-CC%29.jpg",
+      "caption": "RUBIN  /  NOIRLab/NSF/AURA  ·  CC BY 4.0  ·  CROP",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "source": "https://commons.wikimedia.org/wiki/File:Vesta_full_mosaic.jpg",
+      "caption": "VESTA  /  NASA, JPL, UCLA, MPS, DLR, IDA",
+      "license": null
+    },
+    {
+      "source": "https://commons.wikimedia.org/wiki/File:The_Blue_Marble_%28remastered%29.jpg",
+      "caption": "EARTH  /  NASA, APOLLO 17",
+      "license": null
+    }
+  ],
+  "details": "Many asteroids are loose collections of rocks held together by gravity. Spin a large one fast enough and pieces can escape. Astronomers found 66 objects in Rubin Observatory data that spin faster than the usual 2.2-hour benchmark. One of them is 2.5 kilometers across and rotates once every 4.18 minutes.\n\nOne possible explanation is that some of these objects are stronger fragments from the interiors of larger bodies. Their composition remains uncertain. When NASA hit Dimorphos, ejected debris helped change its orbit. A stronger body might eject less material, making it harder to deflect with the same impact. Reported by Robin George Andrews for Quanta Magazine."
+}

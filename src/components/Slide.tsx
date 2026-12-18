@@ -1,5 +1,7 @@
 "use client";
 
+import { useDepth } from "@/lib/client/depth";
+import { videoFor } from "@/lib/editions";
 import { memo, useCallback, useEffect, useState } from "react";
 import type { FeedItem } from "@/lib/feed/types";
 import { ActionBar } from "./ActionBar";
@@ -65,11 +67,12 @@ export const Slide = memo(function Slide({
     [item],
   );
 
-  if (!item.explainer) return null;
-
-  const explainer = item.explainer;
+  const { level } = useDepth();
+  const explainer = videoFor(item, level);
+  if (!explainer || !item.explainer) return null;
   const stage = (videoProps: Partial<React.ComponentProps<typeof VideoStage>> = {}) => (
     <VideoStage
+      key={explainer.src}
       explainer={explainer}
       title={item.title}
       paperUrl={item.community?.url ?? item.canonicalUrl}

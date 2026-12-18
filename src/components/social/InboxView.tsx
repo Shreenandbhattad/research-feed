@@ -1,6 +1,6 @@
 "use client";
 
-import { pilotFor, questionPath, steps } from "@/lib/pilot";
+import { storyFor, questionPath, steps } from "@/lib/pilot";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -99,7 +99,7 @@ export function InboxView() {
               const sender = share.sender;
               const senderName = sender?.displayName ?? sender?.username ?? "A friend";
               const poster = share.item.explainer?.poster ?? share.item.thumbnailUrl;
-              const pilot = pilotFor(share.item.id);
+              const pilot = storyFor(share.item);
               const question = pilot && steps(pilot).find(q => q.key === share.questionStep);
               const watch = watchHref(share.item);
               const isSaved = share.item.id in saved;

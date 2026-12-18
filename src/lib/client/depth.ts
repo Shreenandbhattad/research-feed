@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { effectiveLevel, initialDepth, parseDepth, type Depth } from "../depth";
-import { pilotFor, withLevel } from "../pilot";
+import type { FeedItem } from "../feed/types";
+import { storyFor, withLevel } from "../pilot";
 import { useAuth } from "./auth";
 import { createLocalStore, useLocalStore } from "./local-store";
 
@@ -25,8 +26,10 @@ export function useDepth() {
   return { store, value, level: effectiveLevel(value) };
 }
 
-export function usePilot(id: string) {
+export function usePilot(item: FeedItem) {
   const { level } = useDepth();
-  const pilot = pilotFor(id);
-  return useMemo(() => pilot && withLevel(pilot, level), [pilot, level]);
+  return useMemo(() => {
+    const pilot = storyFor(item);
+    return pilot && withLevel(pilot, level);
+  }, [item, level]);
 }

@@ -30,7 +30,7 @@ function TrailPost({ item, path }: { item: FeedItem; path: string[] }) {
     notify(error ?? "Queued for your review in Studio.");
   };
   const focus = path.length === 0;
-  const pilot = usePilot(item.id);
+  const pilot = usePilot(item);
   return (
     <article className={focus ? "flex flex-col gap-3 p-4" : "mac-card relative flex flex-col gap-2 p-3"}>
       {!focus && <span aria-hidden className="absolute top-5 -left-[22px] h-0.5 w-5 bg-black" />}

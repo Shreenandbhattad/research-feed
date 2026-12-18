@@ -74,6 +74,8 @@ export type FeedItem = {
   topics: string[];
   entities: string[];
   thumbnailUrl: string | null;
+  editionId?: string;
+  editions?: import("../editions").Editions;
   explainer: VideoExplainer | null;
   storyIds: string[];
   whyRecommended: string | null;

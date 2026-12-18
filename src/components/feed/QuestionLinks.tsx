@@ -3,25 +3,24 @@ import Link from "next/link";
 import { type Pilot, questionPath } from "@/lib/pilot";
 import { PlayIcon } from "../icons";
 
-export function FilmCover({ pilot }: { pilot: Pilot }) {
+export function FilmCover({ pilot, watch }: { pilot: Pilot; watch:()=>void }) {
   const words = pilot.start.question.split(" ");
   const ending = words.splice(pilot.slug === "seaweed" ? -1 : -2).join(" ");
   return (
-    <Link
-      href={"/reels?start=" + encodeURIComponent(pilot.id)}
+    <button type="button" onClick={watch}
       className={
-        "film-cover film-" +
-        pilot.slug +
+        "w-full text-left film-cover film-" +
+        (pilot.art ? "generated" : pilot.slug) +
         " group relative isolate flex min-h-44 flex-col items-start justify-center gap-2 overflow-hidden border-b-2 border-black bg-[#0b1420] px-4 py-4 text-white sm:min-h-52 sm:px-5"
       }
     >
       <div className="film-art absolute inset-y-0 right-0 -z-10 w-[51%] overflow-hidden [mask-image:radial-gradient(ellipse_farthest-side,black_69%,transparent_100%)]">
         <Image
-          src={"/premade/" + pilot.slug + "-art.webp"}
+          src={pilot.art ?? "/premade/" + pilot.slug + "-art.webp"}
           alt=""
           fill
           unoptimized
-          loading={pilot.slug === "seaweed" ? "eager" : "lazy"}
+          loading={pilot.slug === "spin" ? "eager" : "lazy"}
           className="absolute object-contain object-right transition-transform duration-500 motion-safe:group-hover:scale-105"
         />
       </div>
@@ -40,7 +39,7 @@ export function FilmCover({ pilot }: { pilot: Pilot }) {
       >
         <PlayIcon size={14} /> Watch {pilot.duration}
       </span>
-    </Link>
+    </button>
   );
 }
 

@@ -1,3 +1,4 @@
+import { parseEditions } from "../editions";
 import { SOURCE_STATUSES, STUDIO_PROVIDER, type FeedItem, type SourceStatus } from "../feed/types";
 
 export const STUDIO_PREFIX = "studio:";
@@ -42,7 +43,9 @@ export function toStudioItem(row: Record<string, unknown>, rank: number): FeedIt
   const title = text(paper.title);
   const canonicalUrl = link(paper.canonicalUrl) ?? link(row.source_url);
   if (!title || !canonicalUrl) return null;
+  const editions = parseEditions(paper.editions, src);
   return {
+    ...(editions ? { editions, editionId: id } : {}),
     id: `${STUDIO_PREFIX}${id}`,
     sourceType: paper.sourceType === "newsletter" || paper.sourceType === "article" ? paper.sourceType : "paper",
     sourceStatus: status(paper.sourceStatus),

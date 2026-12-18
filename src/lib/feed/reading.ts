@@ -1,15 +1,19 @@
 import "server-only";
 import { pilotFor, pilots } from "../pilot";
-import starter from "./reading-seed.json";
+import original from "./reading-seed.json";
+import domains from "./domain-seed.json";
+import spin from "./spin.json";
 import { topTopics } from "./topics";
 import type { FeedItem, FeedPage } from "./types";
+
+const starter = [...original, ...domains];
 
 async function latest(): Promise<typeof starter> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return [];
   try {
-    const response = await fetch(url.replace(/\/$/, "") + "/rest/v1/reading_items?select=*&order=published_at.desc&limit=400", {
+    const response = await fetch(url.replace(/\/$/, "") + "/rest/v1/reading_items?select=*&order=published_at.desc&limit=800", {
       headers: { apikey: key, Authorization: "Bearer " + key },
       cache: "no-store", signal: AbortSignal.timeout(4000),
     });
@@ -25,8 +29,13 @@ async function latest(): Promise<typeof starter> {
 
 export async function readingShelf(): Promise<FeedItem[]> {
   const merged = new Map(starter.map((row) => [row.id, row]));
+  const counts = new Map<string, number>();
   for (const row of await latest()) {
-    if (!pilotFor("reading:" + row.id)) merged.set(row.id, row);
+    if (!row || typeof row.url !== "string" || !Array.isArray(row.topics) || typeof row.summary !== "string") continue;
+    const count = counts.get(row.publisher) ?? 0;
+    if (count >= 32 || merged.has(row.id) || row.topics.some(t=>typeof t!=="string")) continue;
+    counts.set(row.publisher, count + 1);
+    merged.set(row.id, row);
   }
   return asPosts([...merged.values()]);
 }
@@ -58,12 +67,13 @@ function asPosts(rows: typeof starter): FeedItem[] {
       const media = pilot && "/premade/" + pilot.slug;
       return [{
         id: "reading:" + row.id, sourceType: row.kind === "newsletter" ? "newsletter" : "article",
-        sourceStatus: row.kind === "newsletter" || row.publisher === "The Gradient" ? "unknown" : "reporting",
+        sourceStatus: row.publisher === "NASA" ? "primary-statement" : row.kind === "newsletter" || ["The Gradient","Marginal Revolution","Aeon","Psyche","Public Books","The Conversation"].includes(row.publisher) ? "unknown" : "reporting",
         title: row.title, summary: pilot?.start.answer ?? row.summary, publisher: row.publisher,
         authors: row.byline ? [{ name: row.byline, profileUrl: null, affiliation: null }] : [],
-        canonicalUrl: row.url, publishedAt: row.published_at, topics: row.topics,
+        canonicalUrl: row.url, publishedAt: row.published_at, topics: row.topics.filter(t=>t && t.toLowerCase()!=="uncategorized"),
+        details: pilot?.slug === "spin" ? spin.details : undefined,
         thumbnailUrl: media ? media + "-art.webp" : null,
-        explainer: media ? { src: media + ".mp4", poster: media + ".jpg", vertical: true, captions: null } : null,
+        explainer: media ? { src: media + ".mp4", poster: media + ".jpg", credits: pilot?.slug==="spin" ? spin.credits : undefined, vertical: true, captions: null } : null,
         entities: [], storyIds: [], community: null,
         whyRecommended: null, origin: { provider: "rss", label: row.publisher, rank: rank + 1 },
       }];

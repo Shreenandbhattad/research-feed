@@ -20,7 +20,7 @@ const VISIBLE_AUTHORS = 8;
 
 export function PaperPanel({ item, underControls = true }: Props) {
   const profile = useTaste();
-  const pilot = usePilot(item.id);
+  const pilot = usePilot(item);
   const topics = item.topics.filter((topic) => !isBroadTopic(topic)).slice(0, 6);
   const date = formatDate(item.publishedAt);
   const source = [item.publisher, date].filter(Boolean).join(" · ");

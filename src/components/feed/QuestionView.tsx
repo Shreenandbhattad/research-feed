@@ -10,7 +10,7 @@ import { trailPath } from "@/lib/feed/similar-path";
 import type { FeedItem } from "@/lib/feed/types";
 import { learn } from "@/lib/depth";
 import { useDepth } from "@/lib/client/depth";
-import { pilotFor, questionPath, stepLevel, steps, withLevel } from "@/lib/pilot";
+import { storyFor, questionPath, stepLevel, steps, withLevel } from "@/lib/pilot";
 import { useToast } from "../desktop/Toast";
 import { ShareSheet } from "../social/ShareSheet";
 import { PlayIcon } from "../icons";
@@ -49,7 +49,7 @@ function FriendCalls({ itemId, step }: { itemId: string; step: string }) {
 }
 
 export function QuestionView({ item, step }: { item: FeedItem; step: string }) {
-  const source = pilotFor(item.id)!;
+  const source = storyFor(item)!;
   const { store, level } = useDepth();
   const q = steps(source).find((s) => s.key === step)!;
   const call = "choices" in q;
@@ -98,7 +98,7 @@ export function QuestionView({ item, step }: { item: FeedItem; step: string }) {
           height={84}
           alt=""
           loading="eager"
-          src={"/premade/" + pilot.slug + "-art.webp"}
+          src={pilot.art ?? "/premade/" + pilot.slug + "-art.webp"}
           unoptimized
           className="h-auto w-[26%] rounded-lg border-2 border-black shadow-[2px_2px_0_#000]"
         />
@@ -181,11 +181,11 @@ export function QuestionView({ item, step }: { item: FeedItem; step: string }) {
                 Meridian code ↗
               </a>
             )}
-            <a className="underline" href={item.canonicalUrl} target="_blank" rel="noopener noreferrer">
+            {!pilot.generated && <a className="underline" href={item.canonicalUrl} target="_blank" rel="noopener noreferrer">
               {item.title} ↗
-            </a>
+            </a>}
             <span className="text-mute">
-              {item.authors[0]?.name?.split(" | ")[0]} · {item.publisher} article
+              {item.authors[0]?.name?.split(" | ")[0]} · {item.publisher} {item.sourceType}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -199,7 +199,7 @@ export function QuestionView({ item, step }: { item: FeedItem; step: string }) {
           {call && <FriendCalls itemId={item.id} step={step} />}
           <QuestionLinks pilot={next} current={step} />
           <div className="flex flex-wrap gap-2">
-            <SaveQuestion path={path} />
+            <SaveQuestion title={q.question} path={path} />
             {share}
           </div>
           <p className="text-xs text-mute">Find saved questions in For You on this device.</p>

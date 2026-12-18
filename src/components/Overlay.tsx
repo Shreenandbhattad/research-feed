@@ -29,7 +29,7 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand, on
   const authors = showAllAuthors ? item.authors : item.authors.slice(0, visible);
   const hiddenAuthors = item.authors.length - visible;
 
-  const pilot = usePilot(item.id);
+  const pilot = usePilot(item);
   if (collapsed) {
     return (
       <div className="reel-brief pointer-events-auto flex flex-col items-start gap-1.5">

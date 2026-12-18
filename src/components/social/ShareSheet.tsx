@@ -22,8 +22,8 @@ type Props = {
 };
 
 export function ShareSheet({ item, onClose, notify, question, response }: Props) {
-  const pilot = usePilot(item.id);
-  const shared = question ?? pilot?.call;
+  const pilot = usePilot(item);
+  const shared = question ?? pilot?.start;
   const url = pilot && shared ? window.location.origin + questionPath(pilot, shared) : item.canonicalUrl;
   const title = shared?.question ?? item.title;
   const { status, account } = useAuth();
