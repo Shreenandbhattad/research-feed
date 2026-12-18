@@ -48,15 +48,20 @@ What works today:
 - **Profile and sign in.** Sign in with Google or a one-time code sent by email. Likes, saves and
   hidden posts then follow you to every device. Without sign in, the library stays in the browser.
   Accounts are optional and run on Supabase.
-- **Friends.** Pick a username, find people and follow them. Two people who follow each other are
+- **Search.** The Search tab in the dock finds papers and articles in the feed by title, topic or
+  author. Results with a reel open in Reels, the rest open their research trail. Switch to People
+  to find friends by name or username.
+- **Friends.** Pick a username, find people in Search and follow them. Two people who follow each other are
   friends. A friend's profile shows their portfolio: top interests, saved papers and likes. Share a
   post with friends, and invite someone new by email from the Profile page. Sharing with friends
-  can be switched off in Profile.
+  can be switched off in Profile. Profile holds your card, your activity (saved and liked posts,
+  comments, posts shared with you) and your friends.
 - **Discussions.** Every post has a Reddit-style discussion at `/discuss/<item id>`: threaded
   replies, votes, sorting and labels (Question, Evidence, Take). Anyone can read; posting needs an
   account.
-- **Settings.** Your library (saved and liked posts), your taste, What's new, desktop pictures
-  (including Shuffle, which changes the picture every 10 minutes) and an About section.
+- **Settings.** Your account and sign out, your taste with hidden posts and Clear library, and a
+  short list that opens Desktop picture (including Shuffle, which changes the picture every 10
+  minutes), What's new, Founders and Research and data.
 - **Welcome.** First-time visitors see a short introduction that closes itself and never shows
   again.
 - **Original first.** Every item links to its original source and shows its source type, status
@@ -140,21 +145,23 @@ src/
     api/feed/route.ts         GET /api/feed with validated cursor, limit, type, video and topic
     api/recommend/route.ts    POST /api/recommend: a ranked page for a taste profile
     api/seed/route.ts         paper search for "Tune your feed"
+    api/search/route.ts       GET /api/search?q= finds posts in the catalog for the Search tab
     api/invite/route.ts       sends an invite email when Resend is set up
     api/studio/wake/route.ts  starts the cloud Studio worker for a queued request
     page.tsx                  For You
     reels/page.tsx            Reels, optionally starting at ?start=<item id>
     studio/page.tsx           Studio: request explainers, see your reels and saved reels
     author/page.tsx           author page with papers, videos and collaborators
-    saved/page.tsx            saved and liked posts, opened from Settings
+    saved/page.tsx            saved and liked posts, opened from Profile
+    search/page.tsx           Search posts, or people with ?tab=people
     login/page.tsx            Sign in with Google or an email code
-    profile/page.tsx          Profile, username, friends, library counts and sign out
+    profile/page.tsx          Profile, username, your activity and friends
     u/[username]/page.tsx     Public profile with followers and following
-    people/page.tsx           Find people and follow back suggestions
+    people/page.tsx           redirects to /search?tab=people
     inbox/page.tsx            Posts friends sent you
     discuss/[id]/page.tsx     Discussion thread for one post
     comments/page.tsx         Everything you have commented, linked to each thread
-    settings/page.tsx         Settings, with settings/founders/page.tsx
+    settings/page.tsx         Settings, with desktop, whats-new, founders and research subpages
     layout.tsx, globals.css   fonts and the Platinum theme classes
   components/
     desktop/                  menu bar, window, dock, wallpaper and toast alerts

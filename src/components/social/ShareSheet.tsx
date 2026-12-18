@@ -130,7 +130,7 @@ export function ShareSheet({ item, onClose, notify }: Props) {
               {me && friends?.length === 0 && (
                 <p className="text-[13px]">
                   No friends yet. Friends are people you follow who follow you back.{" "}
-                  <Link href="/people" className="font-semibold underline">
+                  <Link href="/search?tab=people" className="font-semibold underline">
                     Find people
                   </Link>
                 </p>

@@ -46,13 +46,13 @@ export function MenuBar() {
   const menus: Record<MenuKey, MenuEntry[]> = {
     app: [
       { label: "About Citetheory", run: go("/settings") },
-      { label: "Founders", run: go("/settings/founders") },
       "separator",
       { label: "Next desktop picture", run: wallpaperActions.next },
     ],
     view: [
       { label: "For You", run: go("/") },
       { label: "Reels", run: go("/reels") },
+      { label: "Search", run: go("/search") },
       { label: "Saved", run: go("/saved") },
       "separator",
       { label: "Settings", run: go("/settings") },

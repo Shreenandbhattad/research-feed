@@ -91,7 +91,7 @@ export function PublicProfileView({ username, tab: initialTab }: { username: str
       <div className="mac-dither flex min-h-full flex-col gap-6 bg-[#e9e9e9] p-3 sm:p-5">
         <Panel title="Not found">
           <p className="text-[14px]">No one uses the username @{username}.</p>
-          <Link href="/people" className="mac-btn mt-4">
+          <Link href="/search?tab=people" className="mac-btn mt-4">
             Find people
           </Link>
         </Panel>

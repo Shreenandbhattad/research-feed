@@ -87,7 +87,7 @@ export function InboxView() {
         {shares?.length === 0 && (
           <div className="flex flex-col items-start gap-3">
             <p className="text-[14px]">Nothing yet. When a friend sends you a post, it shows up here.</p>
-            <Link href="/people" className="mac-btn">
+            <Link href="/search?tab=people" className="mac-btn">
               Find people
             </Link>
           </div>

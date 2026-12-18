@@ -7,6 +7,16 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.23.0",
+    date: "2026-12-18",
+    title: "Search, and a tidier Profile and Settings",
+    highlights: [
+      "Search has its own place in the dock. Find papers and articles by title, topic or author, or switch to People to find friends.",
+      "Profile is now just you and your people: your card, your activity and your friends.",
+      "Settings is now just how the app works for you: your account, your feed and a short list for everything else.",
+    ],
+  },
+  {
     version: "0.22.0",
     date: "2026-12-18",
     title: "Research trails and article reels",

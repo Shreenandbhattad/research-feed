@@ -19,11 +19,10 @@ import { PeopleList } from "./PersonRow";
 
 const SEARCH_DELAY_MS = 300;
 
-export function PeopleView() {
+export function PeopleView({ query }: { query: string }) {
   const { status, account } = useAuth();
   const me = status === "signed-in" ? (account?.id ?? null) : null;
   const notify = useToast();
-  const [query, setQuery] = useState("");
   const [found, setFound] = useState<{ term: string; people: PublicProfile[] } | null>(null);
   const [followers, setFollowers] = useState<PublicProfile[]>([]);
   const [following, setFollowing] = useState<PublicProfile[]>([]);
@@ -98,37 +97,23 @@ export function PeopleView() {
         </Panel>
       )}
 
-      <Panel title="Find people">
-        <label htmlFor="people-search" className="text-[14px] font-bold">
-          Search by username or name
-        </label>
-        <input
-          id="people-search"
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="@username or name"
-          autoComplete="off"
-          className="mac-input mt-2"
-        />
-        <div className="mt-4">
-          {term.length < 2 ? (
-            <p className="text-[13px] text-mute">Type at least 2 letters.</p>
-          ) : results === null ? (
-            <p className="text-[13px] text-mute">Searching...</p>
-          ) : (
-            <PeopleList people={results} empty="No one found." action={action} />
-          )}
-        </div>
+      <section className="mac-card p-4">
+        {term.length < 2 ? (
+          <p className="text-[13px] text-mute">Type a name or @username to find friends on Citetheory.</p>
+        ) : results === null ? (
+          <p className="text-[13px] text-mute">Searching...</p>
+        ) : (
+          <PeopleList people={results} empty="No one found." action={action} />
+        )}
         {status === "signed-out" && (
           <p className="mt-4 text-[13px]">
-            <Link href="/login?next=/people" className="font-semibold underline">
+            <Link href="/login?next=%2Fsearch%3Ftab%3Dpeople" className="font-semibold underline">
               Sign in
             </Link>{" "}
             to follow people and send them posts.
           </p>
         )}
-      </Panel>
+      </section>
 
       {me && suggestions.length > 0 && (
         <Panel title="Follows you">

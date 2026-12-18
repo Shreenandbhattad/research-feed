@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { GearIcon, HomeIcon, ReelsIcon, SparkIcon, UserIcon } from "../icons";
+import { GearIcon, HomeIcon, ReelsIcon, SearchIcon, SparkIcon, UserIcon } from "../icons";
 import { UnreadBadge } from "../social/UnreadBadge";
 
-export type DockKey = "home" | "reels" | "studio" | "profile" | "settings";
+export type DockKey = "home" | "reels" | "search" | "studio" | "profile" | "settings";
 
 const APPS: { key: DockKey; href: string; label: string; color: string; Icon: typeof HomeIcon }[] = [
   { key: "home", href: "/", label: "For You", color: "bg-mac-cyan", Icon: HomeIcon },
   { key: "reels", href: "/reels", label: "Reels", color: "bg-mac-pink", Icon: ReelsIcon },
+  { key: "search", href: "/search", label: "Search", color: "bg-mac-yellow", Icon: SearchIcon },
   { key: "studio", href: "/studio", label: "Studio", color: "bg-mac-orange", Icon: SparkIcon },
   { key: "profile", href: "/profile", label: "Profile", color: "bg-mac-green", Icon: UserIcon },
   { key: "settings", href: "/settings", label: "Settings", color: "bg-mac-purple", Icon: GearIcon },

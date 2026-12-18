@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { cleanDisplayName } from "@/lib/account/validate";
-import { loadProfile, saveDisplayName, signOut, useAuth, type Profile } from "@/lib/client/auth";
+import { loadProfile, saveDisplayName, useAuth, type Profile } from "@/lib/client/auth";
 import { useLibrary } from "@/lib/client/library";
 import { getCounts, listFriends, setUsername, usernameAvailable, useUnreadShares, type Counts } from "@/lib/client/social";
 import { normalizeUsername, profilePath, suggestUsername, usernameProblem } from "@/lib/social/username";
 import { useToast } from "../desktop/Toast";
 import { Panel } from "../settings/Panel";
+import { Rows } from "../settings/Rows";
 import { FriendsPicksPanel, ShareLikesToggle } from "../social/FriendTaste";
 import { InviteButton } from "../social/InviteButton";
 import { useMyCommentCount } from "../discuss/useMyCommentCount";
@@ -188,17 +189,6 @@ export function ProfileView() {
     notify("Profile saved");
   };
 
-  const copyLink = async () => {
-    if (!username) return;
-    const url = `${window.location.origin}${profilePath(username)}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      notify("Profile link copied");
-    } catch {
-      window.prompt("Copy this link", url);
-    }
-  };
-
   return (
     <Shell>
       <Panel title="Profile">
@@ -207,7 +197,6 @@ export function ProfileView() {
           <div className="min-w-0">
             <p className="truncate text-[20px] font-bold">{displayName ?? "No name yet"}</p>
             <p className="truncate text-[13px] text-mute">{username ? `@${username}` : account.email}</p>
-            <span className="mac-chip mt-1">{account.provider === "google" ? "Google" : "Email code"}</span>
           </div>
         </div>
 
@@ -267,13 +256,24 @@ export function ProfileView() {
                 <Link href={profilePath(username)} className="mac-btn">
                   View public page
                 </Link>
-                <button type="button" onClick={copyLink} className="mac-btn">
-                  Copy link
-                </button>
               </>
             )}
           </div>
         )}
+      </Panel>
+
+      <Panel title="Your activity">
+        <Rows
+          rows={[
+            { label: "Saved and liked", detail: `${Object.keys(saved).length} saved · ${Object.keys(liked).length} liked`, href: "/saved" },
+            { label: "Your comments", detail: commentCount ?? "-", href: "/comments" },
+            {
+              label: "Shared with you",
+              detail: unread > 0 ? <span className="bg-mac-red px-1.5 font-semibold text-white">{unread} new</span> : "",
+              href: "/inbox",
+            },
+          ]}
+        />
       </Panel>
 
       <Panel title="Friends">
@@ -282,44 +282,16 @@ export function ProfileView() {
           <Stat label="Following" value={counts?.following ?? "-"} href={username ? `${profilePath(username)}?tab=following` : undefined} />
           <Stat label="Friends" value={friendCount ?? "-"} />
         </div>
-        <p className="mt-3 text-[13px] text-mute">Friends follow each other, and can send each other posts.</p>
-        <ShareLikesToggle userId={account.id} />
         <div className="mt-3 flex flex-wrap gap-3">
-          <Link href="/people" className="mac-btn mac-btn-default">
+          <Link href="/search?tab=people" className="mac-btn mac-btn-default">
             Find people
           </Link>
           <InviteButton username={username} />
-          <Link href="/inbox" className="mac-btn">
-            Shared with you
-            {unread > 0 && <span className="ml-1 bg-mac-red px-1.5 text-white">{unread}</span>}
-          </Link>
         </div>
+        <ShareLikesToggle userId={account.id} />
       </Panel>
 
       <FriendsPicksPanel />
-
-      <Panel title="Your library">
-        <div className="grid grid-cols-3 gap-3">
-          <Stat label="Saved" value={Object.keys(saved).length} href="/saved" />
-          <Stat label="Liked" value={Object.keys(liked).length} href="/saved" />
-          <Stat label="Comments" value={commentCount ?? "-"} href="/comments" />
-        </div>
-        <p className="mt-4 text-[13px] text-mute">Synced to your account. Sign in on another device to see the same library.</p>
-      </Panel>
-
-      <Panel title="Account">
-        <p className="text-[13px] text-mute">Signing out removes your library from this browser. It stays in your account.</p>
-        <button
-          type="button"
-          onClick={async () => {
-            await signOut();
-            notify("Signed out");
-          }}
-          className="mac-btn mt-3"
-        >
-          Sign out
-        </button>
-      </Panel>
     </Shell>
   );
 }

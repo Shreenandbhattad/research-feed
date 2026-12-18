@@ -34,7 +34,7 @@ export function FollowButton({ me, person, initial, onChange, onError }: Props) 
 
   if (me === person.id) return null;
   if (!me) {
-    const next = person.username ? `/u/${encodeURIComponent(person.username)}` : "/people";
+    const next = person.username ? `/u/${encodeURIComponent(person.username)}` : "/search?tab=people";
     return (
       <Link href={`/login?next=${encodeURIComponent(next)}`} className="mac-btn mac-btn-default">
         Follow
