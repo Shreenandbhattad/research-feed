@@ -24,7 +24,9 @@ function forAccount(id: string) {
         const rows = JSON.parse(raw ?? "[]");
         return Array.isArray(rows)
           ? rows
-              .filter((r) => typeof r?.topic === "string" && r.topic.length <= 100 && Number.isFinite(r.checked))
+              .filter(
+                (r) => typeof r?.topic === "string" && r.topic.length <= 100 && Number.isFinite(r.checked),
+              )
               .slice(0, 12)
           : [];
       } catch {
@@ -58,6 +60,15 @@ export function useBranches(initial?: string) {
       { query: text.slice(0, id ? 300 : 100), id, position: y, recent },
     ]);
   }, []);
+  const search = useCallback((term: string) => {
+    const y = topRef.current?.closest(".mac-body")?.scrollTop ?? 0;
+    setStack((s) => {
+      if (term.length < 2) return s.length ? [] : s;
+      if (s.length === 1 && !s[0]?.id && term === s[0]?.query) return s;
+      return [{ query: term, position: s[0]?.position ?? y }];
+    });
+    position.current = 0;
+  }, []);
   const back = () => {
     position.current = stack.at(-1)?.position ?? 0;
     setStack((s) => s.slice(0, -1));
@@ -82,7 +93,7 @@ export function useBranches(initial?: string) {
       ))}
     </>
   );
-  return { results, topRef, searching, open };
+  return { results, topRef, searching, open, search, current: stack[0]?.id ? "" : (stack[0]?.query ?? "") };
 }
 
 type Props = {

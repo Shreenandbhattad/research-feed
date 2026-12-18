@@ -99,7 +99,7 @@ export function PeopleView({ query }: { query: string }) {
 
       <section className="mac-card p-4">
         {term.length < 2 ? (
-          <p className="text-[13px] text-mute">Type a name or @username to find friends on Citetheory.</p>
+          <p className="text-[13px] text-mute">Type a name or @username to find friends on CITE.</p>
         ) : results === null ? (
           <p className="text-[13px] text-mute">Searching...</p>
         ) : (

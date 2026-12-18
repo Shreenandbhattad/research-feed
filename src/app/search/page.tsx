@@ -1,17 +1,13 @@
-import type { Metadata } from "next";
-import { Desktop } from "@/components/desktop/Desktop";
-import { SearchView } from "@/components/search/SearchView";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Search" };
-
-export default async function SearchPage({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string }> }) {
-  const { tab, q } = await searchParams;
-  return (
-    <Desktop title="Search" active="search" closeHref="/">
-      <SearchView
-        initialTab={tab === "people" ? "people" : "posts"}
-        initialQuery={typeof q === "string" ? q.slice(0, 200) : ""}
-      />
-    </Desktop>
-  );
+// Keep saved links and login return paths working after moving search home.
+export default async function SearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; tab?: string }>;
+}) {
+  const { q, tab } = await searchParams;
+  const params = new URLSearchParams({ search: tab === "people" ? "people" : "research" });
+  if (typeof q === "string") params.set("q", q.slice(0, 100));
+  redirect("/?" + params);
 }

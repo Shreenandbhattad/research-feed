@@ -47,14 +47,14 @@ export function MenuBar() {
 
   const menus: Record<MenuKey, MenuEntry[]> = {
     app: [
-      { label: "About Citetheory", run: go("/settings") },
+      { label: "About CITE", run: go("/settings") },
       "separator",
       { label: "Next desktop picture", run: wallpaperActions.next },
     ],
     view: [
       { label: "For You", run: go("/") },
       { label: "Reels", run: go("/reels") },
-      { label: "Search", run: go("/search") },
+      { label: "Search", run: go("/?search=research") },
       { label: "Saved", run: go("/saved") },
       "separator",
       { label: "Settings", run: go("/settings") },
@@ -103,8 +103,8 @@ export function MenuBar() {
       ref={barRef}
       className="fixed inset-x-0 top-0 z-50 flex h-[26px] items-stretch border-b-2 border-black bg-white px-1 text-[15px] font-semibold shadow-[0_2px_0_rgb(0_0_0/0.25)]"
     >
-      {button("app", <Image width={22} height={22} src="/brand/citetheory-mark.png" alt="" priority />, "Citetheory menu")}
-      <span className="flex items-center pr-2 font-bold tracking-tight">Citetheory</span>
+      {button("app", <Image width={22} height={22} src="/brand/cite-mark.png" alt="" priority />, "CITE menu")}
+      <span className="flex items-center pr-2 font-bold tracking-tight">CITE</span>
       {button("view", "View", "View menu", "max-sm:hidden")}
       <span className="flex-1" />
       <span className="mr-1 text-xs max-[475px]:hidden">Difficulty</span>

@@ -6,8 +6,8 @@ export type InviteResult = { ok: true } | { ok: false; error: string } | { ok: f
 
 export function inviteMailto(email: string, origin: string, username: string | null): string {
   const link = username ? `${origin}/u/${encodeURIComponent(username)}` : origin;
-  const subject = "Join me on Citetheory";
-  const body = `I am using Citetheory to keep up with new research: short video explainers of real papers, and friends sharing what they read.\n\nJoin me here: ${link}`;
+  const subject = "Join me on CITE";
+  const body = `I am using CITE to keep up with new research: short video explainers of real papers, and friends sharing what they read.\n\nJoin me here: ${link}`;
   return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 

@@ -10,14 +10,15 @@ import { normalizeUsername, profilePath, suggestUsername, usernameProblem } from
 import { useToast } from "../desktop/Toast";
 import { Panel } from "../settings/Panel";
 import { Rows } from "../settings/Rows";
-import { FriendsPicksPanel, ShareLikesToggle } from "../social/FriendTaste";
+import { FriendsPicksPanel } from "../social/FriendTaste";
 import { InviteButton } from "../social/InviteButton";
 import { useMyCommentCount } from "../discuss/useMyCommentCount";
 import { Avatar } from "../social/Avatar";
+import { UserIcon } from "../icons";
 import { Loading } from "../Skeleton";
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="mac-dither flex min-h-full flex-col gap-6 bg-[#e9e9e9] p-3 sm:p-5">{children}</div>;
+  return <div className="account-pane mac-dither flex flex-col gap-4 bg-[#e9e9e9] p-3 sm:p-5">{children}</div>;
 }
 
 function Stat({ label, value, href }: { label: string; value: number | string; href?: string }) {
@@ -110,34 +111,22 @@ export function ProfileView() {
     );
   }
 
-  if (status === "disabled") {
-    return (
-      <Shell>
-        <Panel title="Profile">
-          <p className="text-[14px]">Accounts are not switched on for this site yet.</p>
-          <p className="mt-2 text-[13px] text-mute">Your likes and saves stay in this browser.</p>
-        </Panel>
-      </Shell>
-    );
-  }
-
-  if (status === "signed-out" || !account) {
-    return (
-      <Shell>
-        <Panel title="Profile">
-          <div className="flex flex-col items-start gap-3">
-            <span className="grid size-16 place-items-center border-2 border-black bg-mac-green text-[26px] font-bold shadow-[3px_3px_0_#000]">
-              ?
-            </span>
-            <p className="text-[18px] font-bold">You are not signed in</p>
-            <p className="text-[14px]">Sign in to keep your library on every device, follow friends and send them posts.</p>
-            <Link href="/login?next=/profile" className="mac-btn mac-btn-default">
-              Sign in
-            </Link>
-          </div>
-        </Panel>
-      </Shell>
-    );
+  if (!account || status !== "signed-in") {
+    return <Shell>
+      <section className="account-sheet guest-card">
+        <div className="guest-avatar"><UserIcon size={30}/></div>
+        <div><h2 className="text-lg font-bold">Guest reader</h2><p>Your library stays on this device.</p></div>
+        {status!=="disabled" && <Link href="/login?next=/profile" className="mac-btn mac-btn-default">Sign in</Link>}
+      </section>
+      <section className="account-sheet">
+        <h2>Library</h2>
+        <Rows rows={[
+          {label:"Saved and liked",detail:Object.keys(saved).length+" saved",href:"/saved"},
+          {label:"Find people",href:"/?search=people"}
+        ]}/>
+      </section>
+      {status!=="disabled" && <p className="px-2 text-sm text-mute">Sign in to sync your library, follow people and join discussions.</p>}
+    </Shell>;
   }
 
   const displayName = profile?.displayName ?? account.name;
@@ -191,7 +180,7 @@ export function ProfileView() {
 
   return (
     <Shell>
-      <Panel title="Profile">
+      <section className="account-sheet">
         <div className="flex items-center gap-4">
           <Avatar id={account.id} name={displayName ?? account.email} avatarUrl={avatar} size={64} />
           <div className="min-w-0">
@@ -246,7 +235,7 @@ export function ProfileView() {
               </button>
             </div>
           </form>
-        ) : (
+        ) : username || !loaded ? (
           <div className="mt-4 flex flex-wrap gap-3">
             <button type="button" onClick={startEdit} className="mac-btn">
               Edit profile
@@ -259,13 +248,14 @@ export function ProfileView() {
               </>
             )}
           </div>
-        )}
-      </Panel>
+        ) : null}
+      </section>
 
-      <Panel title="Your activity">
+      <section className="account-sheet">
+        <h2>Library & activity</h2>
         <Rows
           rows={[
-            { label: "Saved and liked", detail: `${Object.keys(saved).length} saved · ${Object.keys(liked).length} liked`, href: "/saved" },
+            { label: "Saved and liked", detail: `${Object.keys(saved).length} / ${Object.keys(liked).length}`, href: "/saved" },
             { label: "Your comments", detail: commentCount ?? "-", href: "/comments" },
             {
               label: "Shared with you",
@@ -274,22 +264,22 @@ export function ProfileView() {
             },
           ]}
         />
-      </Panel>
+      </section>
 
-      <Panel title="Friends">
+      <section className="account-sheet">
+        <h2>People</h2>
         <div className="grid grid-cols-3 gap-3">
           <Stat label="Followers" value={counts?.followers ?? "-"} href={username ? `${profilePath(username)}?tab=followers` : undefined} />
           <Stat label="Following" value={counts?.following ?? "-"} href={username ? `${profilePath(username)}?tab=following` : undefined} />
           <Stat label="Friends" value={friendCount ?? "-"} />
         </div>
         <div className="mt-3 flex flex-wrap gap-3">
-          <Link href="/search?tab=people" className="mac-btn mac-btn-default">
+          <Link href="/?search=people" className="mac-btn mac-btn-default">
             Find people
           </Link>
           <InviteButton username={username} />
         </div>
-        <ShareLikesToggle userId={account.id} />
-      </Panel>
+      </section>
 
       <FriendsPicksPanel />
     </Shell>

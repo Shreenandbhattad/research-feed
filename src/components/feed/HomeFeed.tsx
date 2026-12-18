@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { SearchView } from "../search/SearchView";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchRankedPage } from "@/lib/client/api";
 import { friendSocial, useFriendLikes } from "@/lib/client/friend-likes";
@@ -26,6 +28,8 @@ import { SavedQuestions } from "./SavedQuestions";
 import { PostCard } from "./PostCard";
 import { TasteSetup } from "./TasteSetup";
 
+const PeopleView = dynamic(() => import("../social/PeopleView").then((m) => m.PeopleView));
+
 type Props = {
   initialPage: FeedPage | null;
   initialError: string | null;
@@ -50,7 +54,17 @@ function tabsFor(sourceTypes: SourceType[]): Tab[] {
 export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
   const { level } = useDepth();
   const { follows } = useSubscriptions();
-  const { results, topRef, searching, open } = useBranches();
+  const { results, topRef, searching: inBranch, open, search, current } = useBranches();
+  const [people, setPeople] = useState(false);
+  const [term, setTerm] = useState("");
+  const searching = people || inBranch;
+  const showField = useCallback(
+    (name: string) => {
+      setPeople(false);
+      search(name);
+    },
+    [search],
+  );
   const [filter, setFilter] = useState<FeedFilter>(EMPTY_FILTER);
   const [items, setItems] = useState<FeedItem[]>(initialPage?.items ?? []);
   const [nextCursor, setNextCursor] = useState<number | null>(initialPage ? initialPage.nextCursor : 0);
@@ -167,7 +181,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
     // Switching narration should never remove a playing card or reset a long scroll.
     const feed = topRef.current?.closest(".mac-body");
     if (!feed?.querySelector("video") && !feed?.scrollTop) void personaliseRef.current();
-  }, [level,topRef]);
+  }, [level, topRef]);
 
   const friends = useFriendLikes();
   const appliedFriends = useRef(0);
@@ -209,28 +223,8 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
     <div className="cite-layout">
       <div className="min-w-0">
         <div ref={topRef} />
-        <form
-          className="research-search"
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            open(String(new FormData(event.currentTarget).get("q") || ""));
-            event.currentTarget.reset();
-          }}
-        >
-          <input
-            name="q"
-            type="search"
-            aria-label="Search research"
-            placeholder="Search topics, papers, authors…"
-            minLength={2}
-            required
-            maxLength={100}
-          />
-          <button className="mac-btn" type="submit">
-            Search
-          </button>
-        </form>
+        <SearchView search={search} current={current} people={people} onPeople={setPeople} onTerm={setTerm} />
+        {people && <PeopleView query={term} />}
         {!searching && (
           <div className="field-strip no-scrollbar">
             {follows.map((f) => (
@@ -306,7 +300,11 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
             {filter.topic && (
               <div className="mac-card flex items-center justify-between gap-3 bg-mac-note px-3 py-2">
                 <p className="text-[15px] font-semibold">Showing #{topicLabel(filter.topic)}</p>
-                <button type="button" className="mac-btn !py-0.5 !text-[13px]" onClick={() => selectTopic(null)}>
+                <button
+                  type="button"
+                  className="mac-btn !py-0.5 !text-[13px]"
+                  onClick={() => selectTopic(null)}
+                >
                   Clear
                 </button>
               </div>
@@ -376,7 +374,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
           </div>
         </div>
       </div>
-      <Discovery posts={visible} search={open} />
+      <Discovery posts={visible} search={showField} />
     </div>
   );
 }

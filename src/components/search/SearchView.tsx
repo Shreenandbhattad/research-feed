@@ -1,82 +1,109 @@
 "use client";
-import { useState, useEffect } from "react";
-import { PeopleView } from "../social/PeopleView";
-import { useBranches } from "../feed/ResearchStream";
-import { fields } from "../feed/Discovery";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { SearchIcon, CloseIcon, UserIcon } from "../icons";
 
-export type SearchTab = "posts" | "people";
+type Props = {
+  search: (term: string) => void;
+  people: boolean;
+  onPeople: (people: boolean) => void;
+  current: string;
+  onTerm: (value: string) => void;
+};
 
-function PostResults({ initial }: { initial: string }) {
-  const { results, topRef, searching, open } = useBranches(initial.length >= 2 ? initial : undefined);
-  return (
-    <div ref={topRef}>
-      {results}
-      {!searching && (
-        <div className="p-4">
-          <h2 className="mb-3 font-bold">Explore a field</h2>
-          <div className="flex flex-wrap gap-2">
-            {fields.map((f) => (
-              <button className="mac-btn" key={f} onClick={() => open(f)}>
-                {f}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
+function Entry({ apply }: { apply: (people: boolean, q: string) => void }) {
+  const params = useSearchParams();
+  const mode = params.get("search"),
+    q = params.get("q");
+  useEffect(() => {
+    if (mode || q) apply(mode === "people", (q ?? "").slice(0, 100));
+  }, [mode, q, apply]);
+  return null;
 }
 
-export function SearchView({ initialTab, initialQuery }: { initialTab: SearchTab; initialQuery: string }) {
-  const [tab, setTab] = useState<SearchTab>(initialTab);
-  const [query, setQuery] = useState(initialQuery.slice(0, 100));
-  const [submitted, submit] = useState(query.trim());
-  useEffect(() => {
-    const timer = setTimeout(() => submit(query.trim()), 300);
-    return () => clearTimeout(timer);
-  }, [query]);
-
-  const choose = (next: SearchTab) => {
-    setTab(next);
-    const url = new URL(window.location.href);
-    if (next === "people") url.searchParams.set("tab", "people");
-    else url.searchParams.delete("tab");
-    window.history.replaceState(null, "", url);
+export function SearchView({ search, people, onPeople, current, onTerm }: Props) {
+  const [draft, setDraft] = useState(current);
+  const [previous, setPrevious] = useState(current);
+  if (current !== previous) {
+    setPrevious(current);
+    if (!people && (current || draft.length !== 1)) setDraft(current);
+  }
+  const field = useRef<HTMLInputElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const apply = useCallback(
+    (toPeople: boolean, value: string) => {
+      clearTimeout(timer.current);
+      onPeople(toPeople);
+      setDraft(value);
+      onTerm(value);
+      search(toPeople ? "" : value.trim());
+      if (!value) field.current?.focus();
+    },
+    [onPeople, search, onTerm],
+  );
+  const clear = () => {
+    apply(false, "");
+    if (window.location.search) window.history.replaceState(null, "", "/");
   };
-
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="border-b-2 border-black bg-white px-3 pt-3 sm:px-4">
-        <label htmlFor="search" className="sr-only">
-          Search
-        </label>
+    <form
+      className="research-search"
+      role="search"
+      onSubmit={(event) => {
+        event.preventDefault();
+        apply(people, draft);
+        field.current?.blur();
+      }}
+    >
+      <Suspense fallback={null}>
+        <Entry apply={apply} />
+      </Suspense>
+      <div className="finder-field">
+        <button type="submit" aria-label="Search">
+          <SearchIcon size={17} />
+        </button>
         <input
-          id="search"
+          ref={field}
           type="search"
-          value={query}
+          value={draft}
           maxLength={100}
-          autoFocus
           autoComplete="off"
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={tab === "people" ? "Name or @username" : "Title, topic or author"}
-          className="mac-input w-full"
+          aria-label={people ? "Search people" : "Search research"}
+          placeholder={people ? "Name or @username" : "Topic, paper or author"}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              clear();
+            }
+          }}
+          onChange={(event) => {
+            const value = event.target.value;
+            setDraft(value);
+            if (people) onTerm(value);
+            clearTimeout(timer.current);
+            if (!people) timer.current = setTimeout(() => search(value.trim()), 260);
+          }}
         />
-        <div role="tablist" aria-label="Search for" className="mt-3 flex gap-1">
-          {(["posts", "people"] as const).map((key) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={tab === key}
-              onClick={() => choose(key)}
-              className="mac-tab -mb-[2px]"
-            >
-              {key === "posts" ? "Posts" : "People"}
-            </button>
-          ))}
-        </div>
+        {(draft || people) && (
+          <button type="button" onClick={clear} aria-label="Clear search">
+            <CloseIcon size={15} />
+          </button>
+        )}
       </div>
-      {tab === "posts" ? <PostResults key={submitted} initial={submitted} /> : <PeopleView query={query} />}
-    </div>
+      <button
+        type="button"
+        className="mac-btn"
+        aria-pressed={people}
+        onClick={() => {
+          const next = !people;
+          apply(next, draft);
+          if (window.location.search) window.history.replaceState(null, "", "/");
+          field.current?.focus();
+        }}
+      >
+        <UserIcon size={14} /> People
+      </button>
+    </form>
   );
 }
