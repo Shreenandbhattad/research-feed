@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_FILTER, VIDEO_FILTER } from "@/lib/feed/types";
 import { fixture } from "./load-fixture";
 
+// This fixture exercises the paper providers in isolation from the bundled reading shelf.
+vi.mock("@/lib/feed/reading", () => ({ readingShelf: async () => [] }));
+
 function respond(url: URL): Response {
   if (url.host === "api.openalex.org") {
     const filter = url.searchParams.get("filter") ?? "";

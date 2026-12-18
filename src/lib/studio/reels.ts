@@ -32,12 +32,19 @@ export function toStudioItem(row: Record<string, unknown>, rank: number): FeedIt
   const captions = link(row.captions_url);
   const paper = row.paper && typeof row.paper === "object" ? (row.paper as Record<string, unknown>) : null;
   if (!id || !src || !poster || !paper) return null;
+  const credits = Array.isArray(paper.images) ? paper.images.flatMap((image: Record<string, unknown> | null) => {
+    const source = link(image?.source);
+    const caption = text(image?.caption);
+    const license = link(image?.license);
+    if (!source?.startsWith("https://commons.wikimedia.org/wiki/File:") || !caption) return [];
+    return [{ source, caption, license: license?.startsWith("https://creativecommons.org/") ? license : null }];
+  }) : [];
   const title = text(paper.title);
   const canonicalUrl = link(paper.canonicalUrl) ?? link(row.source_url);
   if (!title || !canonicalUrl) return null;
   return {
     id: `${STUDIO_PREFIX}${id}`,
-    sourceType: "paper",
+    sourceType: paper.sourceType === "newsletter" || paper.sourceType === "article" ? paper.sourceType : "paper",
     sourceStatus: status(paper.sourceStatus),
     title,
     summary: text(paper.summary) ?? "",
@@ -49,7 +56,7 @@ export function toStudioItem(row: Record<string, unknown>, rank: number): FeedIt
     entities: [],
     thumbnailUrl: poster,
     details: text(paper.details),
-    explainer: { src, poster, captions, vertical: paper.vertical === true },
+    explainer: { src, poster, ...(credits.length ? { credits } : {}), captions: paper.openCaptions === true ? null : captions, vertical: paper.vertical === true },
     storyIds: [],
     whyRecommended: "Made in the Studio by a reader",
     origin: { provider: STUDIO_PROVIDER, label: "Studio", rank },

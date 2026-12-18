@@ -14,6 +14,8 @@ import type { Profile } from "../reco/profile";
 import { recommend } from "../reco/recommend";
 import { applyFeedFilter, sourceTypesIn } from "./filter";
 import { dedupeItems, interleave } from "./merge";
+import { openingPicks } from "./opening";
+import { readingShelf } from "./reading";
 import { topTopics } from "./topics";
 import {
   EMPTY_FILTER,
@@ -40,16 +42,17 @@ const TOPIC_LIMIT = 16;
 let catalogCache: TtlCache<Prepared> | undefined;
 
 async function loadCatalog(config: AppConfig): Promise<Catalog> {
-  const [alphaxiv, openAlex] = await Promise.all([
+  const [alphaxiv, openAlex, reading] = await Promise.all([
     loadAlphaxivCatalog(config).then(
       (catalog) => ({ catalog, error: null }),
       (error: unknown) => ({ catalog: null, error }),
     ),
     loadOpenAlexBuckets(config),
+    readingShelf(),
   ]);
   const fieldBuckets = openAlex.filter((bucket): bucket is FeedItem[] => bucket !== null);
 
-  if (!alphaxiv.catalog && fieldBuckets.length === 0) {
+  if (!alphaxiv.catalog && fieldBuckets.length === 0 && !reading.length) {
     throw alphaxiv.error instanceof Error ? alphaxiv.error : new Error("No source could be loaded");
   }
   if (alphaxiv.error) {
@@ -61,12 +64,13 @@ async function loadCatalog(config: AppConfig): Promise<Catalog> {
   }
 
   const providers: string[] = [];
+  if (reading.length) providers.push("rss");
   if (alphaxiv.catalog) providers.push("alphaxiv");
   if (fieldBuckets.length > 0) providers.push("openalex");
 
   return {
-    items: dedupeItems(interleave([alphaxiv.catalog?.items ?? [], ...fieldBuckets])),
-    scanned: (alphaxiv.catalog?.scanned ?? 0) + fieldBuckets.reduce((sum, bucket) => sum + bucket.length, 0),
+    items: dedupeItems(interleave([alphaxiv.catalog?.items ?? [], ...fieldBuckets, reading])),
+    scanned: reading.length + (alphaxiv.catalog?.scanned ?? 0) + fieldBuckets.reduce((sum, bucket) => sum + bucket.length, 0),
     source: alphaxiv.catalog?.source ?? null,
     providers,
     pinnedTopics: [...config.openAlex.fields.map((field) => field.label), "Computer Science"],
@@ -105,7 +109,7 @@ async function loadShared(config: AppConfig): Promise<Catalog> {
   if (!process.env.NEXT_RUNTIME || config.cacheTtlMs === 0) return loadCatalog(config);
   const packed = unstable_cache(
     async () => gzipSync(JSON.stringify(await loadCatalog(config))).toString("base64"),
-    ["catalog-v2", cacheKey(config)],
+    ["catalog-v3", cacheKey(config)],
     { revalidate: Math.max(60, Math.round(config.cacheTtlMs / 1000)), tags: ["catalog"] },
   );
   return JSON.parse(gunzipSync(Buffer.from(await packed(), "base64")).toString("utf8")) as Catalog;
@@ -158,9 +162,19 @@ async function getFullCatalog(): Promise<Prepared> {
   if (studio.length === 0) return base;
   const hit = merged.get(base);
   if (hit && hit.studio === studio) return hit.value;
+  // Keep the post ID (likes, discussions and trail links) when a reel arrives.
+  const key = (item: FeedItem) => item.canonicalUrl.replace(/\/+$/, "").toLowerCase();
+  const videos = new Map(studio.slice().reverse().map((item) => [key(item), item]));
+  const posts = base.items.map((item) => {
+    const video = videos.get(key(item));
+    if (!video) return item;
+    videos.delete(key(item));
+    return { ...item, explainer: video.explainer, thumbnailUrl: video.thumbnailUrl,
+      summary: video.summary, details: video.details, topics: [...new Set([...item.topics, ...video.topics])] };
+  });
   const value = prepare({
     ...base,
-    items: dedupeItems(interleave([base.items, studio])),
+    items: dedupeItems(interleave([posts, studio.filter((item) => videos.has(key(item)))])),
     providers: [...base.providers, STUDIO_PROVIDER],
   });
   merged.set(base, { studio, value });
@@ -182,7 +196,11 @@ function similarItems(catalog: Prepared, filter: FeedFilter, id: string): FeedIt
 }
 
 function filtered(catalog: Prepared, filter: FeedFilter): FeedItem[] {
-  return filter.similarTo ? similarItems(catalog, filter, filter.similarTo) : applyFeedFilter(catalog.items, filter);
+  if (filter.similarTo) return similarItems(catalog, filter, filter.similarTo);
+  const items = applyFeedFilter(catalog.items, filter);
+  if (!filter.videoOnly || filter.topic || filter.sourceTypes.length) return items;
+  const first = openingPicks(items);
+  return first.length ? [...first, ...items.filter(item => !first.includes(item))] : items;
 }
 
 export async function getFeedPage(
@@ -246,21 +264,30 @@ export async function getRankedPage(
 ): Promise<FeedPage> {
   const catalog = await getFullCatalog();
   const allowed = new Set(applyFeedFilter(catalog.items, filter).map((item) => item.id));
+  const cold = !profile.mass && !profile.seeds && !profile.follows.length && !profile.muted.length &&
+    !profile.hidden.length && !Object.keys(social?.items ?? {}).length && !Object.keys(social?.topics ?? {}).length;
+  const opening = cold && !filter.topic && !filter.similarTo && !filter.sourceTypes.length
+    ? openingPicks(catalog.items).filter(item => allowed.has(item.id) && !seen?.[item.id])
+    : [];
+  // Reserve positions before paging so loading page two never repeats a feature.
+  const reserved = new Set(opening.map(item => item.id));
   const window = Math.min(MAX_RANKED, Math.max(0, cursor) + limit);
   const ranked = recommend(indexFor(catalog), profile, {
     now,
     seed,
-    count: Math.min(window, allowed.size),
-    allow: (doc) => allowed.has(doc.item.id),
+    count: Math.min(window, allowed.size - opening.length),
+    allow: (doc) => allowed.has(doc.item.id) && !reserved.has(doc.item.id),
     social,
     seen,
   });
   const start = Math.max(0, cursor);
   const end = start + limit;
-  const items = ranked.slice(start, end).map((entry) => ({ ...entry.doc.item, whyRecommended: entry.reason }));
+  const ordered = ranked.map((entry) => ({ ...entry.doc.item, whyRecommended: entry.reason }));
+  opening.forEach((item, i) => ordered.splice(i + Math.floor(i / 2), 0, { ...item, whyRecommended: "Editor’s pick" }));
+  const items = ordered.slice(start, Math.min(end, MAX_RANKED));
   return {
     items,
-    nextCursor: end < ranked.length || (end < Math.min(MAX_RANKED, allowed.size) && ranked.length === window) ? end : null,
+    nextCursor: end < Math.min(MAX_RANKED, allowed.size) && items.length === limit ? end : null,
     scanned: catalog.scanned,
     total: Math.min(MAX_RANKED, allowed.size),
     sourceTypes: catalog.sourceTypes,

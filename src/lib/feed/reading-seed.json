@@ -1,0 +1,763 @@
+[
+  {
+    "id": "ee4f4765ef2148cf7589497e2f1daaee",
+    "url": "https://www.oneusefulthing.org/p/the-organizational-ai-gap",
+    "title": "The Organizational AI Gap",
+    "summary": "Single-player AIs in a multiplayer world",
+    "kind": "newsletter",
+    "publisher": "One Useful Thing",
+    "byline": "Ethan Mollick",
+    "published_at": "2026-11-30T22:03:20+00:00",
+    "topics": []
+  },
+  {
+    "id": "c02cc2dffd5e3bd4c39c655a9d698536",
+    "url": "https://www.oneusefulthing.org/p/fable-52-and-jagged-agi",
+    "title": "Fable 5.2 and Jagged AGI",
+    "summary": "General, often expert, and sometimes jagged",
+    "kind": "newsletter",
+    "publisher": "One Useful Thing",
+    "byline": "Ethan Mollick",
+    "published_at": "2026-11-09T19:04:26+00:00",
+    "topics": []
+  },
+  {
+    "id": "7623f794020a436d66cc13e77806245f",
+    "url": "https://www.oneusefulthing.org/p/30-months-on-the-exponential-in-charts",
+    "title": "30 Months on the Exponential (in Charts)",
+    "summary": "My new book is out today... what happened since the last one",
+    "kind": "newsletter",
+    "publisher": "One Useful Thing",
+    "byline": "Ethan Mollick",
+    "published_at": "2026-10-20T15:57:59+00:00",
+    "topics": []
+  },
+  {
+    "id": "249d6601b3fbb8a4b895fbdb80d0a142",
+    "url": "https://www.oneusefulthing.org/p/the-dot-and-the-swarm",
+    "title": "The Dot and the Swarm",
+    "summary": "Benefitting from the Bitter Lesson",
+    "kind": "newsletter",
+    "publisher": "One Useful Thing",
+    "byline": "Ethan Mollick",
+    "published_at": "2026-10-01T10:54:12+00:00",
+    "topics": []
+  },
+  {
+    "id": "e76b74dfee5283947a0c916cf97b7bb7",
+    "url": "https://www.oneusefulthing.org/p/the-overhang",
+    "title": "The Overhang",
+    "summary": "Using your deep knowledge, wide knowledge, taste, and agency",
+    "kind": "newsletter",
+    "publisher": "One Useful Thing",
+    "byline": "Ethan Mollick",
+    "published_at": "2026-09-18T17:54:32+00:00",
+    "topics": []
+  },
+  {
+    "id": "2dcdd65e20c25a81e4e4305151ac456a",
+    "url": "https://www.oneusefulthing.org/p/agency-and-agents",
+    "title": "Agency and Agents",
+    "summary": "From the Hugging Face Incident to Twilight Factories",
+    "kind": "newsletter",
+    "publisher": "One Useful Thing",
+    "byline": "Ethan Mollick",
+    "published_at": "2026-08-31T00:24:35+00:00",
+    "topics": []
+  },
+  {
+    "id": "d53d2d2cbde8d7768f5aad6c5d716a64",
+    "url": "https://www.oneusefulthing.org/p/an-opinionated-guide-to-which-ai-b22",
+    "title": "An opinionated guide to which AI to use to do stuff",
+    "summary": "The Summer 2026 Edition",
+    "kind": "newsletter",
+    "publisher": "One Useful Thing",
+    "byline": "Ethan Mollick",
+    "published_at": "2026-07-23T18:05:24+00:00",
+    "topics": []
+  },
+  {
+    "id": "60bb7368a0c2a0856cdc5cde9062ba63",
+    "url": "https://www.oneusefulthing.org/p/the-twilight-of-the-chatbots",
+    "title": "The twilight of the chatbots",
+    "summary": "How work changes along the exponential",
+    "kind": "newsletter",
+    "publisher": "One Useful Thing",
+    "byline": "Ethan Mollick",
+    "published_at": "2026-06-30T22:18:12+00:00",
+    "topics": []
+  },
+  {
+    "id": "8fa21667c4bd4dc9f11a2fe1db879e76",
+    "url": "https://www.oneusefulthing.org/p/what-it-feels-like-to-work-with-mythos",
+    "title": "What it feels like to work with Mythos",
+    "summary": "Claude Fable represents another big jump in AI",
+    "kind": "newsletter",
+    "publisher": "One Useful Thing",
+    "byline": "Ethan Mollick",
+    "published_at": "2026-06-09T17:11:22+00:00",
+    "topics": []
+  },
+  {
+    "id": "58d643e93202eb2a0c7cf3c03ccf70f0",
+    "url": "https://www.oneusefulthing.org/p/co-existence-and-the-end-of-co-intelligence",
+    "title": "Co-Existence and the End of Co-Intelligence",
+    "summary": "Also: how pitch a book to an AI!",
+    "kind": "newsletter",
+    "publisher": "One Useful Thing",
+    "byline": "Ethan Mollick",
+    "published_at": "2026-06-04T21:13:42+00:00",
+    "topics": []
+  },
+  {
+    "id": "5aefa95579dc940977dcc8c58d42ce2e",
+    "url": "https://www.oneusefulthing.org/p/choosing-to-stay-human",
+    "title": "Choosing to Stay Human",
+    "summary": "If you go to your favorite social media site, you will find it full of posts that start to look suspiciously similar to each other:",
+    "kind": "newsletter",
+    "publisher": "One Useful Thing",
+    "byline": "Ethan Mollick",
+    "published_at": "2026-05-26T19:56:01+00:00",
+    "topics": []
+  },
+  {
+    "id": "d21d13ff6b5df0b2d6efa1f3e28dff0b",
+    "url": "https://www.oneusefulthing.org/p/sign-of-the-future-gpt-55",
+    "title": "Sign of the future: GPT-5.5",
+    "summary": "One impressive step on the curve",
+    "kind": "newsletter",
+    "publisher": "One Useful Thing",
+    "byline": "Ethan Mollick",
+    "published_at": "2026-04-23T20:00:38+00:00",
+    "topics": []
+  },
+  {
+    "id": "076e31594d4c44b1f4787e9faf54977e",
+    "url": "https://www.experimental-history.com/p/life-has-seven-secrets-but-i-can",
+    "title": "Life has seven secrets but I can only remember one at a time",
+    "summary": "OR: putting the me in lobotomy",
+    "kind": "newsletter",
+    "publisher": "Experimental History",
+    "byline": "Adam Mastroianni",
+    "published_at": "2026-12-08T16:30:26+00:00",
+    "topics": []
+  },
+  {
+    "id": "d8d34ab6d9830a592fad78f3db608eb5",
+    "url": "https://www.experimental-history.com/p/everything-i-know-about-writing",
+    "title": "Everything I know about writing",
+    "summary": "(slightly abridged)",
+    "kind": "newsletter",
+    "publisher": "Experimental History",
+    "byline": "Adam Mastroianni",
+    "published_at": "2026-11-24T17:18:25+00:00",
+    "topics": []
+  },
+  {
+    "id": "c1d3e00c796f8c1a23b201173336c62c",
+    "url": "https://www.experimental-history.com/p/we-need-more-goat-sacrifices",
+    "title": "We need more goat sacrifices",
+    "summary": "OR: OJ A-OK",
+    "kind": "newsletter",
+    "publisher": "Experimental History",
+    "byline": "Adam Mastroianni",
+    "published_at": "2026-11-10T17:21:43+00:00",
+    "topics": []
+  },
+  {
+    "id": "013fd8eeebf968f56771b9d57e6505ad",
+    "url": "https://www.experimental-history.com/p/fake-it-til-you-make-it-and-then",
+    "title": "Fake it ‘til you make it (and then keep faking it)",
+    "summary": "links ‘n’ updates",
+    "kind": "newsletter",
+    "publisher": "Experimental History",
+    "byline": "Adam Mastroianni",
+    "published_at": "2026-10-28T15:36:04+00:00",
+    "topics": []
+  },
+  {
+    "id": "cd71fb54a46c0d2466300bed50aaaf0f",
+    "url": "https://www.experimental-history.com/p/claude-dont-touch-my-lump",
+    "title": "Claude, don’t touch my lump",
+    "summary": "OR: the secret key to permanent happiness",
+    "kind": "newsletter",
+    "publisher": "Experimental History",
+    "byline": "Adam Mastroianni",
+    "published_at": "2026-10-13T21:04:46+00:00",
+    "topics": []
+  },
+  {
+    "id": "2fa205d7be3b0c5a282609a59a6ed30f",
+    "url": "https://www.experimental-history.com/p/the-strangest-idea-in-the-world",
+    "title": "The Strangest Idea in the World",
+    "summary": "coming soon to a bookshelf near you",
+    "kind": "newsletter",
+    "publisher": "Experimental History",
+    "byline": "Adam Mastroianni",
+    "published_at": "2026-09-29T14:29:26+00:00",
+    "topics": []
+  },
+  {
+    "id": "8e70e1a03dfc5ccd6b45fc2e515f7ea2",
+    "url": "https://www.experimental-history.com/p/there-is-no-epidemic-of-loneliness",
+    "title": "There is no epidemic of loneliness, but there is an epidemic of scurvy",
+    "summary": "OR: hey buddy, your teeth are falling out",
+    "kind": "newsletter",
+    "publisher": "Experimental History",
+    "byline": "Adam Mastroianni",
+    "published_at": "2026-09-15T12:54:38+00:00",
+    "topics": []
+  },
+  {
+    "id": "0c1fd431f660cc8959bc37b917ed8933",
+    "url": "https://www.experimental-history.com/p/actually-good-advice",
+    "title": "Actually good advice",
+    "summary": "don’t tell someone they look like Beaker from The Muppets, etc.",
+    "kind": "newsletter",
+    "publisher": "Experimental History",
+    "byline": "Adam Mastroianni",
+    "published_at": "2026-08-25T14:28:03+00:00",
+    "topics": []
+  },
+  {
+    "id": "db9a50f435d725c62a4cc52791bb13ac",
+    "url": "https://www.experimental-history.com/p/i-like-em-thick",
+    "title": "I like 'em thick",
+    "summary": "OR: an apology to my English teachers",
+    "kind": "newsletter",
+    "publisher": "Experimental History",
+    "byline": "Adam Mastroianni",
+    "published_at": "2026-08-18T15:02:15+00:00",
+    "topics": []
+  },
+  {
+    "id": "a01041fffb6e0b275ee85ecb1e8df9df",
+    "url": "https://www.experimental-history.com/p/incentives-are-for-losers",
+    "title": "Incentives are for losers",
+    "summary": "OR: you must look at this fish and go insane",
+    "kind": "newsletter",
+    "publisher": "Experimental History",
+    "byline": "Adam Mastroianni",
+    "published_at": "2026-08-05T14:54:40+00:00",
+    "topics": []
+  },
+  {
+    "id": "fe5ed9134f2070ae8c9d9e0d131bc791",
+    "url": "https://www.experimental-history.com/p/the-decline-of-deviance-2",
+    "title": "The Decline of Deviance 2",
+    "summary": "2 Decline, 2 Deviance",
+    "kind": "newsletter",
+    "publisher": "Experimental History",
+    "byline": "Adam Mastroianni",
+    "published_at": "2026-07-08T16:10:54+00:00",
+    "topics": []
+  },
+  {
+    "id": "efaf5ee8c09d3313bf9012b0cb793573",
+    "url": "https://thegradient.pub/virtue-ethics-ai-alignment/",
+    "title": "After Orthogonality: Virtue-Ethical Agency and AI Alignment",
+    "summary": "Preface This essay argues that rational people don’t have goals, and that rational AIs shouldn’t have goals. Human actions are rational not because we direct them at some final ‘goals,’ but because we align actions to practices [1] : networks of actions, action-dispositions, action-evaluation criteria,",
+    "kind": "article",
+    "publisher": "The Gradient",
+    "byline": "Peli Grietzer",
+    "published_at": "2026-02-18T23:25:52+00:00",
+    "topics": [
+      "Ethics",
+      "Human factors",
+      "Impacts"
+    ]
+  },
+  {
+    "id": "567dc623bcdd748bc62c9dca884ddc52",
+    "url": "https://thegradient.pub/agi-is-not-multimodal/",
+    "title": "AGI Is Not Multimodal",
+    "summary": "\"In projecting language back as the model for thought, we lose sight of the tacit embodied understanding that undergirds our intelligence.\" –Terry Winograd The recent successes of generative AI models have convinced some that AGI is imminent. While these models appear to capture the essence of human",
+    "kind": "article",
+    "publisher": "The Gradient",
+    "byline": "Benjamin A. Spiegel",
+    "published_at": "2025-06-04T14:00:29+00:00",
+    "topics": [
+      "Perspectives",
+      "Trends"
+    ]
+  },
+  {
+    "id": "3a0e8e62fbd2618983b107d0bae0bbdb",
+    "url": "https://thegradient.pub/shape-symmetry-structure/",
+    "title": "Shape, Symmetries, and Structure: The Changing Role of Mathematics in Machine Learning Research",
+    "summary": "What is the Role of Mathematics in Modern Machine Learning? The past decade has witnessed a shift in how progress is made in machine learning. Research involving carefully designed and mathematically principled architectures result in only marginal improvements while compute-intensive and engineering-first efforts…",
+    "kind": "article",
+    "publisher": "The Gradient",
+    "byline": "Henry Kvinge",
+    "published_at": "2024-11-16T16:46:15+00:00",
+    "topics": []
+  },
+  {
+    "id": "461ff55fb6fb978001184269538e34e3",
+    "url": "https://thegradient.pub/dialog/",
+    "title": "What's Missing From LLM Chatbots: A Sense of Purpose",
+    "summary": "LLM-based chatbots’ capabilities have been advancing every month. These improvements are mostly measured by benchmarks like MMLU, HumanEval, and MATH (e.g. sonnet 3.5, gpt-4o). However, as these measures get more and more saturated, is user experience increasing in proportion to these scores? If we envision a future",
+    "kind": "article",
+    "publisher": "The Gradient",
+    "byline": "Kenneth Li",
+    "published_at": "2024-09-09T17:28:48+00:00",
+    "topics": []
+  },
+  {
+    "id": "95d0413dbcf94769a2d756b21952c9a6",
+    "url": "https://thegradient.pub/we-need-positive-visions-for-ai-grounded-in-wellbeing/",
+    "title": "We Need Positive Visions for AI Grounded in Wellbeing",
+    "summary": "Introduction Imagine yourself a decade ago, jumping directly into the present shock of conversing naturally with an encyclopedic AI that crafts images, writes code, and debates philosophy. Won’t this technology almost certainly transform society — and hasn’t AI’s impact on us so far been",
+    "kind": "article",
+    "publisher": "The Gradient",
+    "byline": "Joel Lehman",
+    "published_at": "2024-08-03T17:00:43+00:00",
+    "topics": [
+      "Perspectives",
+      "Ethics",
+      "Impacts"
+    ]
+  },
+  {
+    "id": "75bbee7a62b9cf4fbcb925f9aadb297a",
+    "url": "https://thegradient.pub/financial-market-applications-of-llms/",
+    "title": "Financial Market Applications of LLMs",
+    "summary": "The AI revolution drove frenzied investment in both private and public companies and captured the public’s imagination in 2023. Transformational consumer products like ChatGPT are powered by Large Language Models (LLMs) that excel at modeling sequences of tokens that represent words or parts of words [2]. Amazingly,…",
+    "kind": "article",
+    "publisher": "The Gradient",
+    "byline": "Richard Dewey",
+    "published_at": "2024-04-20T17:57:39+00:00",
+    "topics": [
+      "LLM",
+      "Overviews"
+    ]
+  },
+  {
+    "id": "a4dd4988f3ce0282efaf02c193c33174",
+    "url": "https://thegradient.pub/gender-bias-in-ai/",
+    "title": "A Brief Overview of Gender Bias in AI",
+    "summary": "A brief overview and discussion on gender bias in AI",
+    "kind": "article",
+    "publisher": "The Gradient",
+    "byline": "Yennie Jun",
+    "published_at": "2024-04-08T15:54:53+00:00",
+    "topics": [
+      "Ethics",
+      "Overviews"
+    ]
+  },
+  {
+    "id": "daa498c1d7560dcc5c145b2966b03b4a",
+    "url": "https://thegradient.pub/mamba-explained/",
+    "title": "Mamba Explained",
+    "summary": "Is Attention all you need? Mamba, a novel AI model based on State Space Models (SSMs), emerges as a formidable alternative to the widely used Transformer models, addressing their inefficiency in processing long sequences.",
+    "kind": "article",
+    "publisher": "The Gradient",
+    "byline": "Kola Ayonrinde",
+    "published_at": "2024-03-28T01:24:43+00:00",
+    "topics": [
+      "Deep Learning",
+      "Reinforcement Learning",
+      "Overviews"
+    ]
+  },
+  {
+    "id": "feb310be2f01275838977bf6be491280",
+    "url": "https://thegradient.pub/car-gpt/",
+    "title": "Car-GPT: Could LLMs finally make self-driving cars happen?",
+    "summary": "Exploring the utility of large language models in autonomous driving: Can they be trusted for self-driving cars, and what are the key challenges?",
+    "kind": "article",
+    "publisher": "The Gradient",
+    "byline": "Jérémy Cohen",
+    "published_at": "2024-03-08T16:55:18+00:00",
+    "topics": [
+      "LLM",
+      "Perspectives"
+    ]
+  },
+  {
+    "id": "dcce611af67f2fa5b219603b7dd119d9",
+    "url": "https://thegradient.pub/text-embedding-inversion/",
+    "title": "Do text embeddings perfectly encode text?",
+    "summary": "'Vec2text' can serve as a solution for accurately reverting embeddings back into text, thus highlighting the urgent need for revisiting security protocols around embedded data.",
+    "kind": "article",
+    "publisher": "The Gradient",
+    "byline": "Jack Morris",
+    "published_at": "2024-03-05T20:15:58+00:00",
+    "topics": [
+      "Interpretability",
+      "LLM",
+      "NLP"
+    ]
+  },
+  {
+    "id": "a1d3311fa92c73b314bfc89b86502183",
+    "url": "https://thegradient.pub/why-doesnt-my-model-work/",
+    "title": "Why Doesn’t My Model Work?",
+    "summary": "Have you ever trained a model you thought was good, but then it failed miserably when applied to real world data? If so, you’re in good company.",
+    "kind": "article",
+    "publisher": "The Gradient",
+    "byline": "Michael Lones",
+    "published_at": "2024-02-24T18:41:54+00:00",
+    "topics": [
+      "Machine Learning",
+      "Overviews"
+    ]
+  },
+  {
+    "id": "14c5fa72c5a0d3e515a3984dcb3ed569",
+    "url": "https://thegradient.pub/deep-learning-for-single-cell-sequencing-a-microscope-to-uncover-the-rich-diversity-of-individual-cells/",
+    "title": "Deep learning for single-cell sequencing: a microscope to see the diversity of cells",
+    "summary": "On the the pivotal role that Deep Learning has played as a key enabler for advancing single-cell sequencing technologies.",
+    "kind": "article",
+    "publisher": "The Gradient",
+    "byline": "Fatima Zahra El Hajji",
+    "published_at": "2024-01-13T18:12:44+00:00",
+    "topics": [
+      "Overviews",
+      "Science"
+    ]
+  },
+  {
+    "id": "0c79b8811363f30d892e5cdc28e81525",
+    "url": "https://www.quantamagazine.org/these-asteroids-are-spinning-so-fast-they-should-self-destruct-why-dont-they-20261216/",
+    "title": "These Asteroids Are Spinning So Fast, They Should Self-Destruct. Why Don’t They?",
+    "summary": "Newly discovered ‘superfast rotators’ are challenging what scientists assumed about the makeup of asteroids.",
+    "kind": "article",
+    "publisher": "Quanta Magazine",
+    "byline": "Robin George Andrews",
+    "published_at": "2026-12-16T14:55:43+00:00",
+    "topics": [
+      "Physics"
+    ]
+  },
+  {
+    "id": "8befefa1a9ffdf4de1841ecca50c9896",
+    "url": "https://www.quantamagazine.org/a-protein-folding-expert-would-like-a-word-with-mathematicians-20261214/",
+    "title": "A Protein-Folding Expert Would Like a Word With Mathematicians",
+    "summary": "Mohammed AlQuraishi lived through the AI apocalypse in structural biology. He shares his thoughts on interpretability, the frontier, and what it means to do science in this new world.",
+    "kind": "article",
+    "publisher": "Quanta Magazine",
+    "byline": "Claire L. Evans",
+    "published_at": "2026-12-14T14:50:19+00:00",
+    "topics": [
+      "Biology",
+      "Q&A"
+    ]
+  },
+  {
+    "id": "34674dee76aeaf1d298a2bfb4ea981e2",
+    "url": "https://www.quantamagazine.org/the-ai-avalanche-continues-to-sweep-over-math-20261211/",
+    "title": "The AI Avalanche Continues to Sweep Over Math",
+    "summary": "Since the start of December, AI models have resolved major open questions in analysis, topology, algebraic geometry, and number theory.",
+    "kind": "article",
+    "publisher": "Quanta Magazine",
+    "byline": "Konstantin Kakaes",
+    "published_at": "2026-12-11T16:15:03+00:00",
+    "topics": [
+      "Mathematics"
+    ]
+  },
+  {
+    "id": "3386231e0cdb8fd093ecc2ad6ba8a9db",
+    "url": "https://www.quantamagazine.org/ai-comes-for-quantum-field-theory-partially-solving-yang-mills-millennium-problem-20261209/",
+    "title": "AI Comes for Quantum Field Theory, Partially Solving Yang-Mills Millennium Problem",
+    "summary": "A pair of dramatic breakthroughs have revived a dormant area of mathematical physics. Now the researchers scrambling to keep up are reinventing the way they work as they go.",
+    "kind": "article",
+    "publisher": "Quanta Magazine",
+    "byline": "Charlie Wood",
+    "published_at": "2026-12-09T17:05:25+00:00",
+    "topics": [
+      "Mathematics",
+      "Physics"
+    ]
+  },
+  {
+    "id": "ba8c8f2e862563dc19b217ddfcab2fd3",
+    "url": "https://www.quantamagazine.org/what-can-we-learn-from-the-absurdity-of-boltzmann-brains-20261207/",
+    "title": "What Can We Learn From the Absurdity of Boltzmann Brains?",
+    "summary": "Statistical mechanics suggests that we could be disembodied brains at the end of the universe. Avoiding that conclusion can offer a useful theoretical measuring stick.",
+    "kind": "article",
+    "publisher": "Quanta Magazine",
+    "byline": "Stephen Ornes",
+    "published_at": "2026-12-07T15:30:54+00:00",
+    "topics": [
+      "Physics"
+    ]
+  },
+  {
+    "id": "70b6f15623d4ab4d181c661ffffeab15",
+    "url": "https://ourworldindata.org/cyberattacks",
+    "title": "Tracking data on cyberattacks and security vulnerabilities",
+    "summary": "Explore data on security vulnerabilities, those used in cyberattacks, malicious code, and reported data breaches.",
+    "kind": "article",
+    "publisher": "Our World in Data",
+    "byline": "Edouard Mathieu",
+    "published_at": "2026-12-14T00:00:00+00:00",
+    "topics": []
+  },
+  {
+    "id": "0203cfc9360c89fb5aee842de8fc70ee",
+    "url": "https://ourworldindata.org/ai-leaders-say-they-want-transparency-heres-one-metric-they-could-start-with",
+    "title": "AI leaders say they want transparency — here’s one metric they could start with",
+    "summary": "Understanding what drives AI progress requires data on the computing power going into new models. AI companies already track these numbers — they should have to publish them.",
+    "kind": "article",
+    "publisher": "Our World in Data",
+    "byline": "Hannah Ritchie",
+    "published_at": "2026-12-07T00:00:00+00:00",
+    "topics": []
+  },
+  {
+    "id": "52ef82eb8a6aef46336a7e827d9305fb",
+    "url": "https://ourworldindata.org/egg-production-kills-more-animals-than-beef-pork-and-lamb-combined",
+    "title": "Egg production kills more animals than beef, pork, and lamb combined",
+    "summary": "Technology now offers us the opportunity to prevent billions of these deaths.",
+    "kind": "article",
+    "publisher": "Our World in Data",
+    "byline": "Pablo Rosado",
+    "published_at": "2026-11-30T00:00:00+00:00",
+    "topics": []
+  },
+  {
+    "id": "70166ae57b6ace3d869206aa28af95fb",
+    "url": "https://ourworldindata.org/no-matter-how-you-ask-more-americans-are-negative-than-positive-about-ai",
+    "title": "No matter how you ask, more Americans are negative than positive about AI",
+    "summary": "Five high-quality surveys ask about AI in different ways. Their wording matters, but the overall picture is consistent.",
+    "kind": "article",
+    "publisher": "Our World in Data",
+    "byline": "Max Roser",
+    "published_at": "2026-11-16T00:00:00+00:00",
+    "topics": []
+  },
+  {
+    "id": "9baee9f3a9c2524764966a43eda0244a",
+    "url": "https://ourworldindata.org/around-half-of-people-will-experience-a-mental-health-issue-in-their-lifetime",
+    "title": "Around half of people will experience a mental health issue in their lifetime",
+    "summary": "What is someone’s risk of developing depression, anxiety, or other mental health issues at some point in their life?",
+    "kind": "article",
+    "publisher": "Our World in Data",
+    "byline": "Hannah Ritchie",
+    "published_at": "2026-11-02T00:00:00+00:00",
+    "topics": []
+  },
+  {
+    "id": "0e5a46619a03fbff0a8a6fe1c88b62bc",
+    "url": "https://ourworldindata.org/how-much-development-aid-is-spent-on-climate-change",
+    "title": "How much development aid is spent on climate change?",
+    "summary": "Around one-fifth of development aid is spent on climate-related projects. But what does climate-related mean, and does it crowd out other aid projects?",
+    "kind": "article",
+    "publisher": "Our World in Data",
+    "byline": "Hannah Ritchie",
+    "published_at": "2026-10-26T00:00:00+00:00",
+    "topics": []
+  },
+  {
+    "id": "c6945809f257db9c0ee21b497c528e6e",
+    "url": "https://ourworldindata.org/when-do-people-experience-mental-health-conditions-for-the-first-time",
+    "title": "When do people experience mental health conditions for the first time?",
+    "summary": "Knowing when people are most at risk allows us to offer support when it might make the biggest difference.",
+    "kind": "article",
+    "publisher": "Our World in Data",
+    "byline": "Hannah Ritchie",
+    "published_at": "2026-10-19T00:00:00+00:00",
+    "topics": []
+  },
+  {
+    "id": "40c380277f788ae2067f121ad939e8a8",
+    "url": "https://ourworldindata.org/2026-lpi-update",
+    "title": "A 73% average decline in wildlife populations: an overview of the 2026 Living Planet Index report",
+    "summary": "A guide to understanding the Living Planet Index and what it does and doesn’t mean.",
+    "kind": "article",
+    "publisher": "Our World in Data",
+    "byline": "Hannah Ritchie",
+    "published_at": "2026-10-08T00:00:00+00:00",
+    "topics": []
+  },
+  {
+    "id": "7a76077e391f5d92cd584e4eda32b0a6",
+    "url": "https://news.mit.edu/2026/waste-walls-growing-buildings-out-seaweed-1217",
+    "title": "From waste to walls: Growing buildings out of seaweed",
+    "summary": "MIT Media Lab researchers use robotic electrospinning to turn algae-derived nanofibers into ultralight building membranes.",
+    "kind": "article",
+    "publisher": "MIT News",
+    "byline": "David Sweeney | MIT Media Lab",
+    "published_at": "2026-12-17T05:00:00+00:00",
+    "topics": [
+      "School of Architecture and Planning",
+      "Architecture",
+      "Media Lab",
+      "Robotics",
+      "Design"
+    ]
+  },
+  {
+    "id": "26f8c6c2e68f7f3729e3ee68a348ff8e",
+    "url": "https://news.mit.edu/2026/from-earth-new-view-of-universe-1211",
+    "title": "From Earth, a new view of the universe",
+    "summary": "With National Science Foundation support, MIT researchers are adapting fusion experiments to investigate stellar reactions and improve understanding of how stars form elements.",
+    "kind": "article",
+    "publisher": "MIT News",
+    "byline": "Julianna Mullen | Plasma Science and Fusion Center",
+    "published_at": "2026-12-11T18:55:00+00:00",
+    "topics": [
+      "Research",
+      "Fusion",
+      "Plasma",
+      "Physics",
+      "Astronomy and astrophysics"
+    ]
+  },
+  {
+    "id": "fc1290c87b37f21e449e8d15d266f40f",
+    "url": "https://news.mit.edu/2026/reasoning-system-guides-llms-choose-best-problem-solving-strategy-1210",
+    "title": "Reasoning system guides LLMs to choose the best problem-solving strategy",
+    "summary": "A new technique called AlgoPilot would help LLMs tackle multifaceted tasks like robot task planning or supply chain optimization.",
+    "kind": "article",
+    "publisher": "MIT News",
+    "byline": "Adam Zewe | MIT News",
+    "published_at": "2026-12-10T05:00:00+00:00",
+    "topics": [
+      "Research",
+      "Computer science and technology",
+      "Artificial intelligence",
+      "Machine learning",
+      "Algorithms"
+    ]
+  },
+  {
+    "id": "dbed6396cfc101638a5d406432dd173d",
+    "url": "https://news.mit.edu/2026/no-gps-no-problem-1210",
+    "title": "No GPS? No problem.",
+    "summary": "The new “Meridian” navigation system helps robots lock in on their location by matching aerial images with what they see from the ground.",
+    "kind": "article",
+    "publisher": "MIT News",
+    "byline": "Jennifer Chu | MIT News",
+    "published_at": "2026-12-10T05:00:00+00:00",
+    "topics": [
+      "Research",
+      "Robotics",
+      "Algorithms",
+      "Computer science and technology",
+      "Aeronautical and astronautical engineering"
+    ]
+  },
+  {
+    "id": "035f724d84246441d440d646d246f915",
+    "url": "https://news.mit.edu/2026/data-centers-can-produce-pollution-detectable-from-space-1208",
+    "title": "Data centers can produce pollution that is detectable from space, MIT study finds",
+    "summary": "Engineers used satellite observations to show a significant spike in nitrogen oxide emissions from a major data center in the U.S.",
+    "kind": "article",
+    "publisher": "MIT News",
+    "byline": "Jennifer Chu | MIT News",
+    "published_at": "2026-12-09T19:20:00+00:00",
+    "topics": [
+      "Research",
+      "Pollution",
+      "Artificial intelligence",
+      "Data",
+      "Emissions"
+    ]
+  },
+  {
+    "id": "e2012ecc47c4445fd08e737189eec583",
+    "url": "https://news.mit.edu/2026/new-protocol-purifies-qubits-to-preserve-their-fragile-states-1209",
+    "title": "A new protocol “purifies” qubits to preserve their fragile states",
+    "summary": "The approach, called QPA, reduces quantum errors and could advance the development of practical quantum computers.",
+    "kind": "article",
+    "publisher": "MIT News",
+    "byline": "Jennifer Chu | MIT News",
+    "published_at": "2026-12-09T17:00:00+00:00",
+    "topics": [
+      "Research",
+      "Algorithms",
+      "Computer science and technology",
+      "Physics",
+      "Quantum computing"
+    ]
+  },
+  {
+    "id": "4af3138970a9b15c0ec33944ca8933b7",
+    "url": "https://news.mit.edu/2026/ai-sensor-can-tell-when-someone-takes-an-antidepressant-1209",
+    "title": "An AI sensor can tell from thin air when someone is taking an antidepressant",
+    "summary": "An AI model from MIT CSAIL detects signs of antidepressant use from breathing during sleep, which could help clinicians spot a lapse in treatment before symptoms return.",
+    "kind": "article",
+    "publisher": "MIT News",
+    "byline": "Rachel Gordon | MIT CSAIL",
+    "published_at": "2026-12-09T16:25:00+00:00",
+    "topics": [
+      "Research",
+      "Algorithms",
+      "Machine learning",
+      "Artificial intelligence",
+      "Depression"
+    ]
+  },
+  {
+    "id": "6a091ce167a2134abfe61e44a599201c",
+    "url": "https://news.mit.edu/2026/how-soil-microbe-defends-itself-toxin-filled-environment-1209",
+    "title": "How a soil microbe defends itself in a toxin-filled environment",
+    "summary": "MIT researchers discovered a molecular pump that soil bacteria use to expel harmful compounds, offering a clue into how root microbiomes take shape.",
+    "kind": "article",
+    "publisher": "MIT News",
+    "byline": "Zach Winn | MIT News",
+    "published_at": "2026-12-09T16:00:00+00:00",
+    "topics": [
+      "Bacteria",
+      "Microbes",
+      "Plants",
+      "Antibiotics",
+      "Evolution"
+    ]
+  },
+  {
+    "id": "3216db47d4e571fe01c20e4ed0cdb24e",
+    "url": "https://news.mit.edu/2026/better-way-to-identify-unknown-molecules-1209",
+    "title": "A better way to identify unknown molecules",
+    "summary": "The “ICEBERG” deep-learning model could accelerate drug discovery, improve disease diagnoses, or enhance pollution monitoring.",
+    "kind": "article",
+    "publisher": "MIT News",
+    "byline": "Adam Zewe | MIT News",
+    "published_at": "2026-12-09T10:00:00+00:00",
+    "topics": [
+      "Research",
+      "Computer science and technology",
+      "Artificial intelligence",
+      "Machine learning",
+      "Chemistry"
+    ]
+  },
+  {
+    "id": "666323cba61f113a08d293cb975772ba",
+    "url": "https://news.mit.edu/2026/designing-deep-learning-models-require-less-memory-power-when-deployed-1209",
+    "title": "Designing deep-learning models that require less memory and power when deployed",
+    "summary": "With a new technique, engineers could reduce the amount of time, money, and electricity required for AI training while developing models most suitable for their intended tasks.",
+    "kind": "article",
+    "publisher": "MIT News",
+    "byline": "Adam Zewe | MIT News",
+    "published_at": "2026-12-09T05:00:00+00:00",
+    "topics": [
+      "Research",
+      "Computer science and technology",
+      "Artificial intelligence",
+      "Machine learning",
+      "Algorithms"
+    ]
+  },
+  {
+    "id": "b60bfc62990d053dcf2baa1a4e3463c2",
+    "url": "https://news.mit.edu/2026/timely-far-reaching-theta-waves-help-organize-cognition-1207",
+    "title": "Timely, far-reaching theta waves help organize cognition, study shows",
+    "summary": "Measuring brain cell activity and brain waves during a task, neuroscientists found “theta” frequency waves dynamically sculpted processes associated with cognition.",
+    "kind": "article",
+    "publisher": "MIT News",
+    "byline": "David Orenstein | The Picower Institute for Learning and Memory",
+    "published_at": "2026-12-07T21:45:00+00:00",
+    "topics": [
+      "Research",
+      "Neuroscience",
+      "Memory",
+      "Brain and cognitive sciences",
+      "Picower Institute"
+    ]
+  }
+]

@@ -7,7 +7,18 @@ import { getSupabase } from "./supabase";
 
 export type JobStatus = "queued" | "working" | "done" | "failed";
 
+export type ReviewPlan = {
+  article?: boolean;
+  images?: { caption: string; source: string }[];
+  summary: string;
+  details: string;
+  beats: { say: string; evidence?: string; visual: { heading: string; photo?: string; focus?: string }; kind: "toy" | "paper" }[];
+};
+
 export type VideoJob = {
+  vertical: boolean;
+  revision: number;
+  plan: ReviewPlan | null;
   id: string;
   kind: "link" | "pdf";
   sourceUrl: string | null;
@@ -35,6 +46,9 @@ function toJob(row: Record<string, unknown>): VideoJob | null {
   if (status !== "queued" && status !== "working" && status !== "done" && status !== "failed") return null;
   return {
     id: row.id,
+    vertical: (row.paper as { vertical?: boolean } | null)?.vertical === true,
+    revision: Number(row.revision ?? 0),
+    plan: (row.review as { plan?: ReviewPlan } | null)?.plan ?? null,
     kind: row.kind === "pdf" ? "pdf" : "link",
     sourceUrl: text(row.source_url),
     title: text(row.title),
@@ -42,7 +56,7 @@ function toJob(row: Record<string, unknown>): VideoJob | null {
     error: text(row.error),
     videoUrl: text(row.video_url),
     posterUrl: text(row.poster_url),
-    captionsUrl: text(row.captions_url),
+    captionsUrl: (row.paper as { openCaptions?: boolean } | null)?.openCaptions ? null : text(row.captions_url),
     isPublic: row.is_public === true,
     createdAt: String(row.created_at ?? ""),
   };
@@ -65,7 +79,7 @@ export async function requestFromLink(link: string, title: string): Promise<stri
   const supabase = await getSupabase();
   if (!supabase) return NOT_SET_UP;
   const sourceUrl = normalizeLink(link);
-  if (!sourceUrl) return "Paste a paper link, an arXiv id or a DOI.";
+  if (!sourceUrl) return "Paste a paper or article link, an arXiv id or a DOI.";
   const { error } = await supabase
     .from("video_jobs")
     .insert({ kind: "link", source_url: sourceUrl, title: title.trim().slice(0, 300) || null });
@@ -94,6 +108,17 @@ export async function requestFromPdf(userId: string, file: File, title: string):
   return null;
 }
 
+export async function reviewReel(job: VideoJob, edits: { lines: string[]; headings: string[]; photos: string[]; tags: string[]; summary: string; details: string } | null) {
+  const supabase = await getSupabase();
+  if (!supabase) return NOT_SET_UP;
+  const { error } = await supabase.rpc("review_reel", {
+    job_id: job.id, expected_revision: job.revision, edits,
+  });
+  if (error) return error.message;
+  if (edits) void wake(supabase);
+  return null;
+}
+
 export async function removeJob(job: VideoJob): Promise<string | null> {
   const supabase = await getSupabase();
   if (!supabase) return NOT_SET_UP;
@@ -117,7 +142,7 @@ export function useVideoJobs(): { jobs: VideoJob[]; loading: boolean; refresh: (
       if (!supabase) return;
       const { data } = await supabase
         .from("video_jobs")
-        .select("id, kind, source_url, title, status, error, video_url, poster_url, captions_url, is_public, created_at")
+        .select("*")
         .order("created_at", { ascending: false })
         .limit(50);
       if (cancelled) return;

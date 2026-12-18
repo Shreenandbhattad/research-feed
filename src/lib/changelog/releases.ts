@@ -7,6 +7,17 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.22.0",
+    date: "2026-12-18",
+    title: "Research trails and article reels",
+    highlights: [
+      "Research trail, on any post or reel, branches to related work and says why each one is connected.",
+      "Branch here keeps exploring from another post, and Copy trail shares the last few steps.",
+      "Studio can now make reels from articles and newsletters, with credited photos and captions built in.",
+      "Studio drafts wait for review. Edit the narration and headings, rebuild, then approve to publish.",
+    ],
+  },
+  {
     version: "0.21.0",
     date: "2026-12-16",
     title: "Read summary and Similar reels",

@@ -38,7 +38,7 @@ export type Author = {
 };
 
 export type VideoExplainer = {
-  /** 16:9 mp4 hosted on alphaXiv's explainer CDN. */
+  credits?: { caption: string; source: string; license: string | null }[];
   src: string;
   poster: string | null;
   captions: string | null;

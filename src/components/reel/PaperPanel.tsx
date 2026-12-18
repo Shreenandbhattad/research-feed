@@ -87,7 +87,7 @@ export function PaperPanel({ item, underControls = true }: Props) {
           className="mac-btn w-fit"
         >
           <PaperIcon size={16} />
-          Read the paper
+          Read original
         </a>
         <SimilarLink item={item} />
       </div>

@@ -42,7 +42,7 @@ What works today:
 - **Studio.** Paste a paper link, arXiv id or DOI, or upload a PDF, and an explainer is made for
   you. Your reels appear in Studio when ready, next to the reels you saved. Reels are made in the
   cloud by a GitHub Actions worker in `paper-videos`, woken the moment you send a paper. Reels from
-  a link join the Reels feed for everyone; uploaded PDFs stay private.
+  a link wait for your approval. PDF reels stay out of the feed. Rendered media is accessible by URL.
 - **Author pages.** `/author?name=...` shows an author's papers, citations, research topics, video
   explainers and a graph of who they write with, using OpenAlex. Follow an author from there.
 - **Profile and sign in.** Sign in with Google or a one-time code sent by email. Likes, saves and
@@ -64,26 +64,16 @@ What works today:
 
 ## Our explainers
 
-Our explainers are made in the separate `paper-videos` project, from the paper itself, in the same
-two minute landscape form as the alphaXiv explainers in the feed:
-
-1. **Read the paper.** The fetcher keeps display equations, tables, footnotes, appendices and
-   figures.
-2. **Write the script.** A model writes about 300 words in 12 to 18 beats around one small concrete
-   example, the toy: the problem shown on the toy, the standard method, the paper's idea step by
-   step, the headline result with exact numbers, the limits and a short recap. Every number about
-   results must appear in the paper as written, or the script goes back for a fix.
-3. **Animate it.** A second model call writes the Manim code for that toy, beat by beat, against a
-   small scene kit. The code is checked against an allowlist and rendered without keys or network.
-   Text off the frame, overlapping labels and tracebacks go back to the model until the draft is
-   clean.
-4. **Render.** 1080p, each beat's voice placed where its animation starts, captions from the word
-   timings, a poster, a short summary and the longer Read summary text.
+Studio creates 1080 × 1920 drafts in the separate `paper-videos` project. Article reels use
+credited photography, illustrations, a narrated hook and word-level captions. Paper reels use
+animated diagrams and charts. The worker checks source passages and numbers and the creator
+reviews each link draft before publication. See [Research trails and article reels](TRAILS.md)
+for the migration, six publication feeds, optional daily draft and review process.
 
 The Studio app sends user requests to this pipeline. After a request is saved, the app calls
 `/api/studio/wake`, which checks the person has a queued job and dispatches the `Studio` workflow in
-the paper-videos repo. The workflow also runs every six hours as a safety net. Finished link reels
-are read from the `public_reels` view and join the catalog as `studio:<id>`.
+the paper-videos repo. The workflow also runs every six hours as a safety net. Approved link reels
+are read from `public_reels` and merged into matching posts or added as `studio:<id>`.
 
 ## Roadmap
 
@@ -135,7 +125,7 @@ reviewed. The catalog takes one item from each source and field in turn, so no s
 the feed, and removes duplicates by id and canonical URL. If one source fails, the others are
 still served.
 
-Our own explainers come from the Studio: every finished reel from a paper link is read from the
+Our own explainers come from the Studio: every published reel from a link is read from the
 Supabase `public_reels` view, refreshed every minute, and merged into the catalog.
 
 Trending AI papers come from alphaXiv's public listings through a small adapter in
@@ -280,7 +270,7 @@ rows, which the database enforces.
    discussions to the three labels Question, Evidence and Take, then
    [`supabase/friend-likes.sql`](supabase/friend-likes.sql) so friends' likes can shape each other's
    feeds, [`supabase/portfolio.sql`](supabase/portfolio.sql) for friends' portfolios, [`supabase/invites.sql`](supabase/invites.sql) for email invites, then [`supabase/studio.sql`](supabase/studio.sql) for the Studio app (reel requests,
-   private PDF uploads and the public reels bucket). Reels are made by `tools/worker.py` in the
+   private PDF uploads and the public reels bucket), followed by [supabase/trails.sql](supabase/trails.sql) for imports and review. Reels are made by `tools/worker.py` in the
    paper-videos repo. All files are safe to run again.
 3. **Authentication, Emails, Templates.** In both **Magic link** and **Confirm signup**, put the
    code in the email, for example `<p>Your Citetheory code is <strong>{{ .Token }}</strong></p>`.

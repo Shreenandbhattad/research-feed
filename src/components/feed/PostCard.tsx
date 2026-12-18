@@ -8,6 +8,7 @@ import { watchImpression } from "@/lib/client/impressions";
 import { libraryActions, useLibraryFlags } from "@/lib/client/library";
 import { taste } from "@/lib/client/taste";
 import { authorPath } from "@/lib/authors/path";
+import { trailPath } from "@/lib/feed/similar-path";
 import { discussPath } from "@/lib/discuss/format";
 import { isBroadTopic, topicLabel } from "@/lib/feed/topics";
 import { SOURCE_STATUS_LABELS, type FeedItem } from "@/lib/feed/types";
@@ -19,6 +20,8 @@ import { BookmarkIcon, BubbleIcon, CloseIcon, HeartIcon, PaperIcon, PlayIcon, Se
 import { ShareSheet } from "../social/ShareSheet";
 import { FeedbackMenu } from "./FeedbackMenu";
 import { Cover } from "./Cover";
+import { FeatureCover } from "./FeatureCover";
+import { featureFor } from "@/lib/feed/opening";
 
 const DOUBLE_TAP_MS = 320;
 const VISIBLE_TOPICS = 3;
@@ -46,6 +49,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
   const [burst, setBurst] = useState(0);
   const lastTap = useRef(0);
   const author = byline(item);
+  const feature = item.explainer ? undefined : featureFor(item.id);
   const date = formatDate(item.publishedAt);
   const poster = item.explainer?.poster ?? item.thumbnailUrl;
 
@@ -122,7 +126,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
           aria-label={`Watch the video explainer for ${item.title}`}
         >
           {poster ? (
-            <Image src={poster} alt="" fill sizes="(max-width: 640px) 100vw, 560px" className="object-cover" />
+            <Image src={poster} alt="" fill sizes="(max-width: 640px) 100vw, 560px" className={item.explainer.vertical ? "object-contain" : "object-cover"} />
           ) : (
             <Cover item={item} compact />
           )}
@@ -134,7 +138,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         </Link>
       ) : (
         <div className="relative h-[150px] border-b-2 border-black select-none" onClick={onCoverTap}>
-          <Cover item={item} />
+          {feature ? <FeatureCover feature={feature} /> : <Cover item={item} />}
           {burst > 0 && (
             <span
               key={burst}
@@ -188,8 +192,8 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
           </p>
         )}
 
-        {item.explainer && <h2 className="text-[15px] leading-snug font-bold text-balance">{item.title}</h2>}
-        <ExpandableText text={item.summary} lines={3} tone="dark" />
+        {(item.explainer || feature) && <h2 className="text-[15px] leading-snug font-bold text-balance">{item.title}</h2>}
+        <ExpandableText text={feature?.intro ?? item.summary} lines={3} tone="dark" />
 
         <div className="flex flex-wrap items-center gap-1.5">
           {item.whyRecommended && <span className="mac-chip bg-mac-yellow">{item.whyRecommended}</span>}
@@ -220,6 +224,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
             <PaperIcon size={16} />
             Read original
           </a>
+          <Link prefetch={false} href={trailPath(item.id)} className="mac-btn">Research trail ↗</Link>
         </div>
       </div>
     </article>

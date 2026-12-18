@@ -9,6 +9,7 @@ import { MAX_PDF_BYTES, removeJob, requestFromLink, requestFromPdf, useVideoJobs
 import type { FeedItem } from "@/lib/feed/types";
 import { useToast } from "../desktop/Toast";
 import { PlayIcon } from "../icons";
+import { Review } from "./Review";
 import { Panel } from "../settings/Panel";
 
 type Mode = "link" | "pdf";
@@ -84,7 +85,7 @@ function MakeReel({ userId, onSent }: { userId: string; onSent: () => void }) {
 
       {mode === "link" ? (
         <label className="flex flex-col gap-1">
-          <span className="text-[14px] font-bold">Paper link, arXiv id or DOI</span>
+          <span className="text-[14px] font-bold">Paper or article link, arXiv id or DOI</span>
           <input
             value={link}
             onChange={(event) => setLink(event.target.value)}
@@ -127,10 +128,10 @@ function MakeReel({ userId, onSent }: { userId: string; onSent: () => void }) {
         <button type="submit" disabled={busy} className="mac-btn mac-btn-default">
           {busy ? "Sending..." : "Make my reel"}
         </button>
-        <p className="text-[13px] text-mute">Up to 3 a day. A reel takes about 10 to 20 minutes.</p>
+        <p className="text-[13px] text-mute">Up to 3 requests a day. You can leave Studio while your reel renders.</p>
       </div>
       <p className="text-[13px] text-mute">
-        Only send papers you are allowed to share. Reels from a link join the Reels feed for everyone; uploaded PDFs stay private to you. Every number in the reel is checked against the paper before it is made.
+        Use a source you can share. Link drafts wait for your review before they join Reels. PDF reels stay out of the feed. Anyone with the media link can view a rendered draft.
       </p>
     </form>
   );
@@ -168,15 +169,19 @@ function JobCard({ job, onRemoved }: { job: VideoJob; onRemoved: () => void }) {
           preload="metadata"
           poster={job.posterUrl ?? undefined}
           src={job.videoUrl}
-          className="aspect-video w-full max-w-[420px] border-2 border-black bg-black"
+          crossOrigin="anonymous"
+          className={`mx-auto w-full border-2 border-black bg-black ${job.vertical ? "aspect-[9/16] max-w-[320px]" : "aspect-video max-w-[420px]"}`}
         >
           {job.captionsUrl && <track kind="captions" src={job.captionsUrl} srcLang="en" label="English" default />}
         </video>
       )}
       {job.status === "done" && (
-        <p className="text-[13px] text-mute">{job.isPublic ? "Shared in the Reels feed" : "Private to you"}</p>
+        <p className="text-[13px] text-mute">{job.isPublic ? "Shared in the Reels feed" : job.plan ? "Draft · awaiting your review" : "Unlisted"}</p>
       )}
-      {job.status === "failed" && job.error && <p className="text-[13px] text-mute">{job.error}</p>}
+      {job.status === "done" && job.kind === "link" && !job.isPublic && job.plan && (
+        <Review key={job.revision} job={job} plan={job.plan} refresh={onRemoved} />
+      )}
+      {job.error && <p className="text-[13px] text-mute">{job.error}</p>}
       {(job.status === "queued" || job.status === "working") && (
         <div className="mac-progress w-full max-w-[260px]" aria-label="In progress" />
       )}
@@ -232,7 +237,7 @@ export function StudioView() {
           <p className="text-[14px]">Accounts are not switched on for this site yet.</p>
         ) : (
           <div className="flex flex-col items-start gap-3">
-            <p className="text-[14px]">Turn any paper into a reel. Paste a link or upload a PDF, and it appears here when it is ready.</p>
+            <p className="text-[14px]">Turn a research paper or article into a vertical reel. Paste a link or upload a PDF, and it appears here when it is ready.</p>
             <Link href="/login?next=/studio" className="mac-btn mac-btn-default">
               Sign in to start
             </Link>

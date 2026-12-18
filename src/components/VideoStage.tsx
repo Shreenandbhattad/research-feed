@@ -67,7 +67,7 @@ function savedPosition(src: string): number | null {
 }
 
 function setCaptionMode(video: HTMLVideoElement | null, mode: TextTrackMode) {
-  const track = video?.textTracks[0];
+  const track = video?.querySelector("track")?.track ?? video?.textTracks[0];
   if (track) track.mode = mode;
 }
 

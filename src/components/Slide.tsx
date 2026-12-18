@@ -40,12 +40,12 @@ export const Slide = memo(function Slide({
   onAutoplayBlocked,
   onNotify,
 }: Props) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(item.explainer?.vertical === true);
   const [held, setHeld] = useState(false);
   const [wasActive, setWasActive] = useState(active);
   if (wasActive !== active) {
     setWasActive(active);
-    setCollapsed(false);
+    setCollapsed(item.explainer?.vertical === true);
     setHeld(false);
   }
 

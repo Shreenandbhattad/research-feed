@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fixture } from "./load-fixture";
 
+// This fixture exercises the paper providers in isolation from the bundled reading shelf.
+vi.mock("@/lib/feed/reading", () => ({ readingShelf: async () => [] }));
+
 const API = "https://api.alphaxiv.org/papers/v3/feed";
 
 function respond(url: URL): Response {

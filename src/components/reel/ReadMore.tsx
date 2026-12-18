@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import type { FeedItem } from "@/lib/feed/types";
-import { similarPath } from "@/lib/feed/similar-path";
+import { similarPath, trailPath } from "@/lib/feed/similar-path";
 
 export function readMoreText(item: FeedItem): string | null {
   const details = item.details?.trim();
@@ -36,7 +36,7 @@ export function ReadMore({ item, onDark = false, onOpenChange }: Props) {
         {open ? "Hide summary" : "Read summary"}
       </button>
       {open && (
-        <p
+        <div
           id={id}
           className={`text-[14px] leading-relaxed whitespace-pre-line ${
             onDark
@@ -44,8 +44,18 @@ export function ReadMore({ item, onDark = false, onOpenChange }: Props) {
               : "border-l-2 border-black pl-3"
           }`}
         >
-          {text}
-        </p>
+          <p>{text}</p>
+          {!!item.explainer?.credits?.length && (
+            <ul className="mt-2 grid gap-1 text-xs" aria-label="Photo credits">
+              {item.explainer.credits.map(({ source, caption, license }, i) => (
+                <li key={i}>
+                  <a className="underline" href={source} target="_blank" rel="noopener noreferrer">{caption} ↗</a>
+                  {license && <> · <a className="underline" href={license} target="_blank" rel="noopener noreferrer">License</a></>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </div>
   );
@@ -54,8 +64,11 @@ export function ReadMore({ item, onDark = false, onOpenChange }: Props) {
 export function SimilarLink({ item, className = "mac-btn w-fit" }: { item: FeedItem; className?: string }) {
   if (!item.explainer) return null;
   return (
-    <Link href={similarPath(item.id)} className={className} title="Explore reels on papers like this one">
-      Similar reels
-    </Link>
+    <>
+      <Link prefetch={false} href={trailPath(item.id)} className={className}>Research trail ↗</Link>
+      <Link href={similarPath(item.id)} className={className} title="Watch more on this topic">
+        Similar reels
+      </Link>
+    </>
   );
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { authorPath } from "@/lib/authors/path";
+import { trailPath } from "@/lib/feed/similar-path";
 import { formatCount } from "@/lib/format";
 import { SOURCE_TYPE_LABELS, type FeedItem } from "@/lib/feed/types";
 import { ExpandableText } from "./ExpandableText";
@@ -28,6 +29,12 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand, on
 
   if (collapsed) {
     return (
+      <div className="pointer-events-auto flex flex-col items-start gap-1.5">
+        {item.explainer?.vertical && (
+          <Link prefetch={false} href={trailPath(item.id)} className="mac-chip bg-mac-yellow font-bold">
+            Research trail ↗
+          </Link>
+        )}
       <button
         type="button"
         onClick={onExpand}
@@ -37,6 +44,7 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand, on
         <span className="min-w-0 truncate text-[13px] font-bold">{item.title}</span>
         <span className="flex-none text-[13px] font-semibold underline">More</span>
       </button>
+      </div>
     );
   }
 

@@ -136,7 +136,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
   }, [personalise]);
 
   useEffect(() => {
-    if (hasTaste(tasteStore.get())) void personaliseRef.current();
+    if (hasTaste(tasteStore.get()) || Object.keys(seenCounts()).length) void personaliseRef.current();
   }, []);
 
   const friends = useFriendLikes();
