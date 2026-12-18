@@ -1,5 +1,6 @@
 "use client";
 
+import { type Answer, pilotFor, questionPath } from "@/lib/pilot";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -13,15 +14,22 @@ import { Loading } from "../Skeleton";
 
 type Props = {
   item: FeedItem;
+  question?: Answer;
+  response?: string;
   onClose: () => void;
   notify: (message: string) => void;
 };
 
-export function ShareSheet({ item, onClose, notify }: Props) {
+export function ShareSheet({ item, onClose, notify, question, response }: Props) {
+  const pilot = pilotFor(item.id);
+  const shared = question ?? pilot?.call;
+  const url = pilot && shared ? window.location.origin + questionPath(pilot, shared) : item.canonicalUrl;
+  const title = shared?.question ?? item.title;
   const { status, account } = useAuth();
   const me = status === "signed-in" ? (account?.id ?? null) : null;
   const [friends, setFriends] = useState<PublicProfile[] | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [includeResponse, setIncludeResponse] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +65,7 @@ export function ShareSheet({ item, onClose, notify }: Props) {
     if (picked.size === 0) return;
     setBusy(true);
     setError(null);
-    const problem = await sendShare([...picked], item, note);
+    const problem = await sendShare([...picked], item, note, shared?.key, includeResponse ? response : undefined);
     setBusy(false);
     if (problem) {
       setError(problem);
@@ -70,18 +78,18 @@ export function ShareSheet({ item, onClose, notify }: Props) {
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(item.canonicalUrl);
+      await navigator.clipboard.writeText(url);
       taste.signal("share", item);
       notify("Link copied");
       onClose();
     } catch {
-      window.prompt("Copy this link", item.canonicalUrl);
+      window.prompt("Copy this link", url);
     }
   };
 
   const native = async () => {
     try {
-      await navigator.share({ title: item.title, url: item.canonicalUrl });
+      await navigator.share({ title, url });
       taste.signal("share", item);
       onClose();
     } catch (problem) {
@@ -112,7 +120,15 @@ export function ShareSheet({ item, onClose, notify }: Props) {
           <h2 className="mac-title">Share</h2>
         </div>
         <div className="flex flex-col gap-4 overflow-y-auto p-4">
-          <p className="line-clamp-2 text-[13px] font-semibold">{item.title}</p>
+          <p className="line-clamp-2 text-[13px] font-semibold">{title}</p>
+          {shared && (
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={copy} className="mac-btn">Copy question</button>
+              <a className="mac-btn bg-mac-green" target="_blank" rel="noopener noreferrer"
+                href={"https://wa.me/?text=" + encodeURIComponent(title + " " + url)}>WhatsApp ↗</a>
+              {canNativeShare && <button type="button" onClick={native} className="mac-btn">More options</button>}
+            </div>
+          )}
 
           {status !== "disabled" && (
             <section aria-label="Send to friends" className="flex flex-col gap-2">
@@ -160,11 +176,20 @@ export function ShareSheet({ item, onClose, notify }: Props) {
                       );
                     })}
                   </ul>
+                  {response && (
+                    <label className="flex items-start gap-2 border border-black p-2 text-sm">
+                      <input type="checkbox" checked={includeResponse} className="mt-1 accent-black"
+                        onChange={e => setIncludeResponse(e.target.checked)} />
+                      <span>Include my guess and reason for these friends after they reveal the answer
+                        <span className="block font-semibold break-words">{response}</span>
+                      </span>
+                    </label>
+                  )}
                   <input
                     value={note}
                     maxLength={280}
                     onChange={(event) => setNote(event.target.value)}
-                    placeholder="Add a note (optional)"
+                    placeholder={shared ? "Note visible before reveal (optional)" : "Add a note (optional)"}
                     className="mac-input"
                     aria-label="Note"
                   />
@@ -181,7 +206,7 @@ export function ShareSheet({ item, onClose, notify }: Props) {
             </section>
           )}
 
-          <section aria-label="Other ways to share" className="flex flex-wrap gap-3 border-t-2 border-dotted border-black pt-4">
+          {!shared && <section aria-label="Other ways to share" className="flex flex-wrap gap-3 border-t-2 border-dotted border-black pt-4">
             <button type="button" onClick={copy} className="mac-btn">
               Copy link
             </button>
@@ -190,7 +215,7 @@ export function ShareSheet({ item, onClose, notify }: Props) {
                 More options
               </button>
             )}
-          </section>
+          </section>}
         </div>
       </div>
     </div>,

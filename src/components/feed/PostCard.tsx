@@ -21,6 +21,8 @@ import { ShareSheet } from "../social/ShareSheet";
 import { FeedbackMenu } from "./FeedbackMenu";
 import { Cover } from "./Cover";
 import { FeatureCover } from "./FeatureCover";
+import { pilotFor } from "@/lib/pilot";
+import { FilmCover, QuestionLinks } from "./QuestionLinks";
 import { featureFor } from "@/lib/feed/opening";
 
 const DOUBLE_TAP_MS = 320;
@@ -32,7 +34,7 @@ type Props = {
 };
 
 function byline(item: FeedItem): { name: string; detail: string } {
-  const first = item.authors[0]?.name;
+  const first = item.authors[0]?.name?.split(" | ")[0];
   if (!first) return { name: item.publisher ?? item.origin.label, detail: "" };
   const others = item.authors.length - 1;
   return { name: first, detail: others > 0 ? `and ${others} other${others === 1 ? "" : "s"}` : "" };
@@ -49,6 +51,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
   const [burst, setBurst] = useState(0);
   const lastTap = useRef(0);
   const author = byline(item);
+  const pilot = pilotFor(item.id);
   const feature = item.explainer ? undefined : featureFor(item.id);
   const date = formatDate(item.publishedAt);
   const poster = item.explainer?.poster ?? item.thumbnailUrl;
@@ -100,7 +103,7 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] leading-tight font-semibold">
             {item.authors[0] ? (
-              <Link href={authorPath(author.name)} className="hover:underline">
+              <Link href={authorPath(item.authors[0].name)} className="hover:underline">
                 {author.name}
               </Link>
             ) : (
@@ -109,7 +112,8 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
             <span className="font-sans text-[13px] font-normal text-mute">{author.detail}</span>
           </p>
           <p className="flex gap-2 truncate text-[13px] text-mute">
-            {item.publisher && <span>{item.publisher}</span>}
+            {pilot ? <a href={item.canonicalUrl} title={item.title} target="_blank" rel="noopener noreferrer" className="underline">{item.publisher} ↗</a>
+              : item.publisher && <span>{item.publisher}</span>}
             {date && <time dateTime={item.publishedAt ?? undefined}>{date}</time>}
           </p>
         </div>
@@ -119,7 +123,15 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
         </button>
       </header>
 
-      {item.explainer ? (
+      {pilot ? (
+        <>
+          <FilmCover pilot={pilot} />
+          <div className="grid gap-1 px-3 pt-3">
+            <p className="text-[15px] leading-snug">{pilot.start.answer}</p>
+            <QuestionLinks pilot={pilot} />
+          </div>
+        </>
+      ) : item.explainer ? (
         <Link
           href={`/reels?start=${encodeURIComponent(item.id)}`}
           className={`group relative block border-b-2 border-black bg-black ${item.explainer.vertical ? "aspect-[4/5]" : "aspect-video"}`}
@@ -192,8 +204,8 @@ export const PostCard = memo(function PostCard({ item, onTopic }: Props) {
           </p>
         )}
 
-        {(item.explainer || feature) && <h2 className="text-[15px] leading-snug font-bold text-balance">{item.title}</h2>}
-        <ExpandableText text={feature?.intro ?? item.summary} lines={3} tone="dark" />
+        {!pilot && (item.explainer || feature) && <h2 className="text-[15px] leading-snug font-bold text-balance">{item.title}</h2>}
+        {!pilot && <ExpandableText text={feature?.intro ?? item.summary} lines={3} tone="dark" />}
 
         <div className="flex flex-wrap items-center gap-1.5">
           {item.whyRecommended && <span className="mac-chip bg-mac-yellow">{item.whyRecommended}</span>}

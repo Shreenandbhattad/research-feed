@@ -14,6 +14,8 @@ export type Relationship = { iFollow: boolean; followsMe: boolean };
 export type Share = {
   id: string;
   item: FeedItem;
+  questionStep?: string;
+  response?: string;
   note: string | null;
   createdAt: string;
   readAt: string | null;
@@ -184,11 +186,14 @@ export async function listFriends(id: string): Promise<PublicProfile[]> {
   return mutual(followers, following);
 }
 
-export async function sendShare(recipientIds: string[], item: FeedItem, note: string): Promise<string | null> {
+export async function sendShare(recipientIds: string[], item: FeedItem, note: string, questionStep?: string, response?: string): Promise<string | null> {
   const supabase = await getSupabase();
   if (!supabase) return NOT_SET_UP;
   const cleanNote = note.trim().slice(0, 280) || null;
-  const rows = recipientIds.map((recipient_id) => ({ recipient_id, item, note: cleanNote }));
+  // These fields live only on the inbox snapshot. feedItemSchema removes them
+  // before a recipient can save the article or share it with someone else.
+  const snapshot = questionStep ? { ...item, questionStep, response: response?.slice(0, 280) } : item;
+  const rows = recipientIds.map((recipient_id) => ({ recipient_id, item: snapshot, note: cleanNote }));
   const { error } = await supabase.from("shares").insert(rows);
   return error ? problem(error) : null;
 }
@@ -209,6 +214,8 @@ export async function loadInbox(me: string): Promise<Share[]> {
     shares.push({
       id: row.id,
       item: item.data,
+      questionStep: text((row.item as Row).questionStep) ?? undefined,
+      response: text((row.item as Row).response)?.slice(0, 280),
       note: text(row.note),
       createdAt: String(row.created_at),
       readAt: text(row.read_at),

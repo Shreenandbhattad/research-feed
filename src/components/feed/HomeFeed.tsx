@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchRankedPage } from "@/lib/client/api";
 import { friendSocial, useFriendLikes } from "@/lib/client/friend-likes";
 import { seenCounts } from "@/lib/client/impressions";
@@ -19,6 +19,7 @@ import {
   type SourceType,
   type TopicCount,
 } from "@/lib/feed/types";
+import { SavedQuestions } from "./SavedQuestions";
 import { PostCard } from "./PostCard";
 import { StoriesRow } from "./StoriesRow";
 import { TasteSetup } from "./TasteSetup";
@@ -136,7 +137,8 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
   }, [personalise]);
 
   useEffect(() => {
-    if (hasTaste(tasteStore.get()) || Object.keys(seenCounts()).length) void personaliseRef.current();
+    // The server renders the local pilot instantly. Fetch the live catalog after paint.
+    void personaliseRef.current();
   }, []);
 
   const friends = useFriendLikes();
@@ -204,10 +206,13 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
           </div>
         )}
 
-        {!filtered && !hasTaste(profile) && <TasteSetup topics={topics} onDone={() => void personalise()} />}
-
-        {visible.map((item) => (
-          <PostCard key={item.id} item={item} onTopic={selectTopic} />
+        {!filtered && <SavedQuestions />}
+        {visible.map((item, index) => (
+          <Fragment key={item.id}>
+            <PostCard item={item} onTopic={selectTopic} />
+            {index === Math.min(2, visible.length - 1) && !filtered && !hasTaste(profile) &&
+              <TasteSetup topics={topics} onDone={() => void personalise()} />}
+          </Fragment>
         ))}
 
         <div ref={sentinelRef} aria-hidden="true" />

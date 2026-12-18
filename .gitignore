@@ -1,3 +1,7 @@
+# Local pilot narration and intermediate frames
+.pilot-cache/
+scripts/pilot/__pycache__/
+
 # dependencies
 node_modules/
 

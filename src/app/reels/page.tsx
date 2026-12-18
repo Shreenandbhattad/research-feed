@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Wallpaper } from "@/components/desktop/Wallpaper";
 import { Feed } from "@/components/Feed";
+import { pilotPage } from "@/lib/feed/reading";
 import { getFeedPage, getFeedPageAt } from "@/lib/feed/catalog";
 import { VIDEO_FILTER, type FeedFilter, type FeedPage } from "@/lib/feed/types";
 
@@ -19,10 +20,10 @@ export default async function Reels({ searchParams }: Props) {
   const { start, similar } = await searchParams;
   const similarTo = typeof similar === "string" && similar !== "" && similar.length <= MAX_ID_LENGTH ? similar : null;
   const filter: FeedFilter = { ...VIDEO_FILTER, similarTo };
-  let initialPage: FeedPage | null = null;
+  let initialPage: FeedPage | null = similarTo ? null : pilotPage(true, typeof start === "string" ? start : undefined);
   let initialError: string | null = null;
   try {
-    initialPage =
+    initialPage ??=
       typeof start === "string" && start !== ""
         ? await getFeedPageAt(start, PAGE_SIZE, filter)
         : await getFeedPage(0, PAGE_SIZE, filter);

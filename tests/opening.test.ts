@@ -24,12 +24,12 @@ it("opens with the launch articles and keeps pages stable when no remote sources
   const page = (start: number, limit: number) => getRankedPage(EMPTY_PROFILE, start, limit, EMPTY_FILTER, 5, 0);
   const first = await page(0, 6);
   const second = await page(6, 6);
-  expect(featureFor(first.items[0]!.id)?.topic).toBe("Space");
+  expect(featureFor(first.items[0]!.id)?.topic).toBe("Design");
   const both = [...first.items, ...second.items];
   expect(both).toEqual((await page(0, 12)).items);
   expect(new Set(both.map(item => item.id)).size).toBe(12);
   expect(openingPicks(both)).toHaveLength(6);
-  expect((await getRankedPage(EMPTY_PROFILE, 0, 6, VIDEO_FILTER, 5, 0)).items).toHaveLength(0);
+  expect((await getRankedPage(EMPTY_PROFILE, 0, 6, VIDEO_FILTER, 5, 0)).items.map(item => item.id)).toEqual(first.items.slice(0, 3).map(item => item.id));
   const returning = await getRankedPage({ ...EMPTY_PROFILE, mass: 2 }, 0, 6, EMPTY_FILTER, 5, 0);
   expect(returning.items.some(item => item.whyRecommended === "Editor’s pick")).toBe(false);
 });
@@ -37,10 +37,11 @@ it("opens with the launch articles and keeps pages stable when no remote sources
 it("leaves approved videos out of production and rotates publishers after launch", async () => {
   const { readingShelf } = await import("@/lib/feed/reading");
   const posts = await readingShelf();
-  const first = openingPicks(posts)[0]!;
+  const first = openingPicks(posts).find(item => !item.explainer)!;
   first.explainer = { src: "https://example.org/video.mp4", poster: null, captions: null };
   const queue = productionList(posts);
   expect(queue).not.toContain(first);
-  expect(featureFor(queue[0]!.id)?.topic).toBe("Design");
-  expect(new Set(queue.slice(5, 9).map(item => item.publisher)).size).toBe(4);
+  expect(featureFor(queue[0]!.id)?.topic).toBe("Wildlife");
+  expect(queue.every(item => !item.explainer)).toBe(true);
+  expect(new Set(queue.slice(2, 6).map(item => item.publisher)).size).toBe(4);
 });

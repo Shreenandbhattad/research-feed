@@ -1,5 +1,6 @@
 "use client";
 
+import { pilotFor, questionPath, steps } from "@/lib/pilot";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -98,6 +99,8 @@ export function InboxView() {
               const sender = share.sender;
               const senderName = sender?.displayName ?? sender?.username ?? "A friend";
               const poster = share.item.explainer?.poster ?? share.item.thumbnailUrl;
+              const pilot = pilotFor(share.item.id);
+              const question = pilot && steps(pilot).find(q => q.key === share.questionStep);
               const watch = watchHref(share.item);
               const isSaved = share.item.id in saved;
               return (
@@ -112,7 +115,7 @@ export function InboxView() {
                       ) : (
                         <span className="font-semibold">{senderName}</span>
                       )}{" "}
-                      sent you a post
+                      sent you a {question ? "question" : "post"}
                     </p>
                     <span className="flex-none text-[13px] text-mute">{timeAgo(share.createdAt)}</span>
                     {!share.readAt && <span className="mac-chip !bg-mac-blue !text-white">New</span>}
@@ -127,9 +130,13 @@ export function InboxView() {
                       )}
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col gap-2">
-                      <p className="line-clamp-3 text-[14px] leading-snug font-semibold">{share.item.title}</p>
+                      <p className="line-clamp-3 text-[14px] leading-snug font-semibold">{question?.question ?? share.item.title}</p>
                       <div className="mt-auto flex flex-wrap gap-2">
-                        {watch && (
+                        {pilot && question ? (
+                          <Link href={questionPath(pilot, question)} className="mac-btn mac-btn-default">
+                            {question === pilot.call ? "Make a call" : "Open question"}
+                          </Link>
+                        ) : watch && (
                           <Link href={watch} className="mac-btn mac-btn-default">
                             Watch
                           </Link>

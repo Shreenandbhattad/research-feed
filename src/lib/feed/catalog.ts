@@ -14,6 +14,7 @@ import type { Profile } from "../reco/profile";
 import { recommend } from "../reco/recommend";
 import { applyFeedFilter, sourceTypesIn } from "./filter";
 import { dedupeItems, interleave } from "./merge";
+import { pilotFor } from "../pilot";
 import { openingPicks } from "./opening";
 import { readingShelf } from "./reading";
 import { topTopics } from "./topics";
@@ -109,7 +110,7 @@ async function loadShared(config: AppConfig): Promise<Catalog> {
   if (!process.env.NEXT_RUNTIME || config.cacheTtlMs === 0) return loadCatalog(config);
   const packed = unstable_cache(
     async () => gzipSync(JSON.stringify(await loadCatalog(config))).toString("base64"),
-    ["catalog-v3", cacheKey(config)],
+    ["catalog-v4", cacheKey(config)],
     { revalidate: Math.max(60, Math.round(config.cacheTtlMs / 1000)), tags: ["catalog"] },
   );
   return JSON.parse(gunzipSync(Buffer.from(await packed(), "base64")).toString("utf8")) as Catalog;
@@ -169,6 +170,7 @@ async function getFullCatalog(): Promise<Prepared> {
     const video = videos.get(key(item));
     if (!video) return item;
     videos.delete(key(item));
+    if (pilotFor(item.id)) return item;
     return { ...item, explainer: video.explainer, thumbnailUrl: video.thumbnailUrl,
       summary: video.summary, details: video.details, topics: [...new Set([...item.topics, ...video.topics])] };
   });
@@ -283,7 +285,7 @@ export async function getRankedPage(
   const start = Math.max(0, cursor);
   const end = start + limit;
   const ordered = ranked.map((entry) => ({ ...entry.doc.item, whyRecommended: entry.reason }));
-  opening.forEach((item, i) => ordered.splice(i + Math.floor(i / 2), 0, { ...item, whyRecommended: "Editor’s pick" }));
+  opening.forEach((item, i) => ordered.splice(i + Math.floor(i / 3), 0, { ...item, whyRecommended: "Editor’s pick" }));
   const items = ordered.slice(start, Math.min(end, MAX_RANKED));
   return {
     items,

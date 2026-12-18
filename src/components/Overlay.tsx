@@ -1,5 +1,6 @@
 "use client";
 
+import { pilotFor, questionPath } from "@/lib/pilot";
 import Link from "next/link";
 import { useState } from "react";
 import { authorPath } from "@/lib/authors/path";
@@ -27,10 +28,16 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand, on
   const authors = showAllAuthors ? item.authors : item.authors.slice(0, visible);
   const hiddenAuthors = item.authors.length - visible;
 
+  const pilot = pilotFor(item.id);
   if (collapsed) {
     return (
       <div className="pointer-events-auto flex flex-col items-start gap-1.5">
-        {item.explainer?.vertical && (
+        {pilot ? (
+          <div className="flex flex-wrap gap-2 text-black">
+            <Link className="mac-chip font-bold" style={{ backgroundColor: pilot.color }} href={questionPath(pilot)}>Explore this question</Link>
+            <Link className="mac-chip bg-white font-bold" href={questionPath(pilot, pilot.call)}>Make a call ↗</Link>
+          </div>
+        ) : item.explainer?.vertical && (
           <Link prefetch={false} href={trailPath(item.id)} className="mac-chip bg-mac-yellow font-bold">
             Research trail ↗
           </Link>
