@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Wallpaper } from "@/components/desktop/Wallpaper";
 import { Feed } from "@/components/Feed";
 import { pilotPage } from "@/lib/feed/reading";
 import { getFeedPage, getFeedPageAt } from "@/lib/feed/catalog";
@@ -32,8 +31,7 @@ export default async function Reels({ searchParams }: Props) {
   }
 
   return (
-    <>
-      <Wallpaper />
+    <div className="min-h-dvh bg-black">
       <Feed
         key={similarTo ?? "all"}
         initialPage={initialPage}
@@ -41,6 +39,6 @@ export default async function Reels({ searchParams }: Props) {
         pageSize={PAGE_SIZE}
         filter={filter}
       />
-    </>
+    </div>
   );
 }

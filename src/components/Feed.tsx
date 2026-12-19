@@ -1,14 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { useMore } from "@/lib/client/more";
 import { fetchFeedPage } from "@/lib/client/api";
 import { sidewaysStore, useSideways } from "@/lib/client/view-prefs";
 import type { FeedFilter, FeedItem, FeedPage } from "@/lib/feed/types";
 import { useActiveIndex } from "@/hooks/useActiveIndex";
 import { Slide } from "./Slide";
-import { DepthControl } from "./desktop/DepthControl";
-import { BackIcon, VolumeOffIcon } from "./icons";
+import { BackIcon, RotateIcon, VolumeOffIcon } from "./icons";
 
 type Props = {
   initialPage: FeedPage | null;
@@ -31,7 +39,11 @@ function useMediaQuery(query: string, serverValue: boolean) {
     },
     [query],
   );
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => serverValue);
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => serverValue,
+  );
 }
 
 export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
@@ -39,9 +51,7 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
   const { activeIndex, observe } = useActiveIndex(scrollerRef);
 
   const [items, setItems] = useState<FeedItem[]>(initialPage?.items ?? []);
-  const [nextCursor, setNextCursor] = useState<number | null>(
-    initialPage ? initialPage.nextCursor : 0,
-  );
+  const [nextCursor, setNextCursor] = useState<number | null>(initialPage ? initialPage.nextCursor : 0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
   const [muted, setMuted] = useState(false);
@@ -112,7 +122,10 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
   const [toast, setToast] = useState<string | null>(null);
   const request = useRef<AbortController | null>(null);
 
+  const { load: extend, busy: extending, error: paused, done } = useMore("video", "", false);
+  const canExtend = nextCursor === null && !filter.similarTo && !done;
   const loadMore = useCallback(async () => {
+    if (canExtend) return extend(items, (rows) => setItems((prev) => [...prev, ...rows]));
     if (request.current || nextCursor === null) return;
     const controller = new AbortController();
     request.current = controller;
@@ -135,18 +148,18 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
         setLoading(false);
       }
     }
-  }, [nextCursor, pageSize, filter]);
+  }, [nextCursor, pageSize, filter, canExtend, extend, items]);
 
   useEffect(() => () => request.current?.abort(), []);
 
   // Load the first page client-side if the server render failed, and keep the
   // buffer topped up as the viewer approaches the end.
   useEffect(() => {
-    if (error) return;
-    if (items.length - activeIndex > PREFETCH_THRESHOLD || nextCursor === null) return;
+    if (error || paused || extending) return;
+    if (items.length - activeIndex > PREFETCH_THRESHOLD || (nextCursor === null && !canExtend)) return;
     const timer = setTimeout(() => void loadMore(), 0);
     return () => clearTimeout(timer);
-  }, [activeIndex, items.length, nextCursor, loadMore, error]);
+  }, [activeIndex, items.length, nextCursor, loadMore, error, paused, extending, canExtend]);
 
   // Only one video may ever play: if any video other than the active slide's
   // starts (a stray tap, a late play() promise), stop it immediately.
@@ -207,7 +220,7 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
 
   const activeHasVideo = items[activeIndex]?.explainer != null;
   const branch = filter.similarTo ? (items.find((item) => item.id === filter.similarTo) ?? null) : null;
-  const exhausted = nextCursor === null && !loading;
+  const exhausted = nextCursor === null && !loading && !canExtend;
   const showEndCard = items.length > 0 && exhausted;
   const isEmpty = items.length === 0 && exhausted && !error;
 
@@ -269,7 +282,7 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
           ? "rotated-shell bg-black"
           : landscape
             ? "safe-x relative h-dvh w-full bg-black"
-            : "relative mx-auto h-dvh w-full max-w-[calc(100dvh*9/16)] bg-black sm:border-x-2 sm:border-black sm:shadow-[6px_0_0_#000]"
+            : "relative mx-auto h-dvh w-full max-w-[calc(100dvh*9/16)] bg-black"
       }`}
       onContextMenu={(event) => event.preventDefault()}
       style={{ "--feed-h": rotated ? "100vw" : "100dvh" } as React.CSSProperties}
@@ -304,33 +317,35 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
           )}
         </>
       ) : (
-        <header className="safe-top pointer-events-none absolute inset-x-0 top-0 z-40 bg-plat text-black">
-          <div className="mac-tbar pointer-events-auto relative !mx-0">
-            <Link href="/" className="mac-box block" aria-label="Close Reels" />
-            {!filter.similarTo && <DepthControl />}
-            <h1 className="mac-title max-w-[60%] truncate" title={branch?.title}>
-              {filter.similarTo ? "Similar reels" : "Reels"}
-            </h1>
-            {filter.similarTo && (
-              <Link href="/reels" className="ml-auto text-[13px] font-semibold underline">
-                All reels
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={toggleLandscape}
-              aria-pressed={false}
-              aria-label="Zoom window"
-              className={`mac-box mac-box-zoom ${filter.similarTo ? "ml-3" : "ml-auto"}`}
-            />
-          </div>
+        <header className="safe-top pointer-events-none absolute inset-x-0 top-0 z-40 flex items-center justify-between px-3 text-white">
+          <Link
+            href="/"
+            className="pointer-events-auto mt-3 grid size-9 place-items-center rounded-full bg-black/55"
+            aria-label="Back to the feed"
+          >
+            <BackIcon size={20} />
+          </Link>
+          <h1 className="sr-only">{filter.similarTo ? "Similar reels" : "Reels"}</h1>
+          {filter.similarTo && (
+            <Link href="/reels" className="pointer-events-auto mt-3 rounded-full bg-black/60 px-3 py-2 text-sm">
+              All reels
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={toggleLandscape}
+            aria-label="Rotate video"
+            className="pointer-events-auto mt-3 grid size-9 place-items-center rounded-full bg-black/55"
+          >
+            <RotateIcon size={18} />
+          </button>
         </header>
       )}
       {muted && activeHasVideo && !landscape && (
         <button
           type="button"
           onClick={toggleMute}
-          className="safe-top absolute top-9 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1.5 border-2 border-black bg-white px-3 py-0.5 text-[13px] font-semibold text-black shadow-[2px_2px_0_#000]"
+          className="safe-top absolute top-14 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1.5 border-2 border-black bg-white px-3 py-0.5 text-[13px] font-semibold text-black shadow-[2px_2px_0_#000]"
         >
           <VolumeOffIcon size={14} />
           Tap for sound
@@ -340,29 +355,44 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
       <div ref={scrollerRef} className="feed-scroller" aria-live="polite">
         {slides}
 
-        {loading && (
-          <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8">
-            <div className="mac-card flex w-full max-w-[260px] flex-col items-center gap-3 p-4 text-black" role="status">
+        {(loading || extending) && (
+          <div
+            ref={observe(items.length)}
+            data-index={items.length}
+            className="feed-slide grid place-items-center px-8"
+          >
+            <div
+              className="mac-card flex w-full max-w-[260px] flex-col items-center gap-3 p-4 text-black"
+              role="status"
+            >
               <p className="text-[15px] font-semibold">Loading reels</p>
               <div className="mac-progress w-full" />
             </div>
           </div>
         )}
 
-        {error && !loading && (
-          <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8">
+        {(error || paused) && !loading && !extending && (
+          <div
+            ref={observe(items.length)}
+            data-index={items.length}
+            className="feed-slide grid place-items-center px-8"
+          >
             <div className="mac-card flex max-w-sm flex-col gap-3 p-4 text-black" role="alert">
-              <p className="text-[17px] font-bold">Could not load reels</p>
+              <p className="text-[17px] font-bold">{paused ? "Keep exploring" : "Could not load reels"}</p>
               <p className="text-[13px] text-mute">{error}</p>
               <button type="button" onClick={() => void loadMore()} className="mac-btn mac-btn-default w-fit">
-                Try again
+                {paused ? "Load more reels" : "Try again"}
               </button>
             </div>
           </div>
         )}
 
         {isEmpty && (
-          <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8">
+          <div
+            ref={observe(items.length)}
+            data-index={items.length}
+            className="feed-slide grid place-items-center px-8"
+          >
             <div className="mac-card flex max-w-sm flex-col gap-2 p-4 text-black">
               <p className="text-[17px] font-bold">No reels right now</p>
               <p className="text-[13px] text-mute">
@@ -378,7 +408,11 @@ export function Feed({ initialPage, initialError, pageSize, filter }: Props) {
         )}
 
         {showEndCard && (
-          <div ref={observe(items.length)} data-index={items.length} className="feed-slide grid place-items-center px-8">
+          <div
+            ref={observe(items.length)}
+            data-index={items.length}
+            className="feed-slide grid place-items-center px-8"
+          >
             <div className="mac-card flex max-w-sm flex-col items-center gap-3 p-5 text-center text-black">
               <span className="mac-rainbow-v block h-6 w-7 border-2 border-black" aria-hidden="true" />
               <p className="text-[17px] font-bold">You are all caught up</p>

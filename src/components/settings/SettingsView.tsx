@@ -17,11 +17,7 @@ export function SettingsView() {
   return (
     <div className="account-pane mac-dither grid gap-4 p-3 sm:p-5">
       <section className="account-sheet">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2>Reading depth</h2>
-          <DepthControl />
-        </div>
-        <p>Quick favors explainers. Deep favors original papers. Standard mixes both.</p>
+        <DepthControl />
         <details>
           <summary>How Auto works</summary>
           <p>

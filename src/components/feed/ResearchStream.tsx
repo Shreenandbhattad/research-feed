@@ -7,6 +7,9 @@ import { useLibrary } from "@/lib/client/library";
 import { createLocalStore, useLocalStore } from "@/lib/client/local-store";
 import { taste } from "@/lib/client/taste";
 import type { FeedItem } from "@/lib/feed/types";
+import { PeopleView } from "../social/PeopleView";
+import { MoreSources } from "./MoreSources";
+import { tokens } from "@/lib/reco/text";
 import { PostCard } from "./PostCard";
 
 export type Branch = { query: string; id?: string; position: number; recent?: boolean };
@@ -190,41 +193,52 @@ export function ResearchStream({ branch, open, back, active, ancestors }: Props)
           {id ? "Related · " : ""}
           {query}
         </h2>
-        {!id && (
+        {!id && !query.startsWith("@") && (
           <button type="button" className="mac-btn" aria-pressed={!!follow} onClick={toggle}>
             {follow ? "Following" : "＋ Follow"}
           </button>
         )}
       </div>
+      {!id && active && <PeopleView key={query} query={query} />}
       <div className="story-stack mac-dither flex flex-col gap-5">
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
-          <span>{page.total === undefined ? "Searching…" : page.total + " sources"}</span>
-          <button
-            className="ml-auto underline"
-            onClick={() => {
-              pending.current?.abort();
-              pending.current = null;
-              setLoading(false);
-              setError(false);
-              setPage({ items: [], next: 0 });
-              setRecent(!recent);
-            }}
-          >
-            {recent ? "Sort by relevance" : "Newest first"}
-          </button>
-          {follow && (
+        {!query.startsWith("@") && (
+          <div className="flex flex-wrap items-center gap-2 px-4 py-2 text-[13px]">
+            <span>
+              {query.startsWith("@") && !page.total
+                ? ""
+                : page.total === undefined
+                  ? "Searching…"
+                  : page.total
+                    ? page.total + " in library"
+                    : "Searching beyond the library"}
+            </span>
             <button
-              className="underline"
-              onClick={() =>
-                store.update((rows) =>
-                  rows.map((r) => (r.topic === follow.topic ? { ...r, checked: Date.now() } : r)),
-                )
-              }
+              className="ml-auto underline"
+              onClick={() => {
+                pending.current?.abort();
+                pending.current = null;
+                setLoading(false);
+                setError(false);
+                setPage({ items: [], next: 0 });
+                setRecent(!recent);
+              }}
             >
-              Mark caught up
+              {recent ? "Sort by relevance" : "Newest first"}
             </button>
-          )}
-        </div>
+            {follow && (
+              <button
+                className="underline"
+                onClick={() =>
+                  store.update((rows) =>
+                    rows.map((r) => (r.topic === follow.topic ? { ...r, checked: Date.now() } : r)),
+                  )
+                }
+              >
+                Mark caught up
+              </button>
+            )}
+          </div>
+        )}
         {visible.map((item) => (
           <div key={item.id}>
             {follow && Date.parse(item.publishedAt ?? "") > follow.checked && (
@@ -240,15 +254,27 @@ export function ResearchStream({ branch, open, back, active, ancestors }: Props)
             Couldn’t load sources · Retry
           </button>
         )}
-        {next === null && (
-          <p className="mac-card p-4 text-sm">
-            {visible.length
-              ? "You’ve reached the end of this branch."
-              : "No close matches yet. Try a broader subject."}{" "}
-            <button className="underline" onClick={back}>
-              Go back
-            </button>
-          </p>
+        {next === null && !query.startsWith("@") && (
+          <MoreSources
+            key={String(recent)}
+            active={active}
+            existing={page.items}
+            ancestors={ancestors}
+            checked={follow?.checked}
+            kind="paper"
+            recent={recent}
+            query={
+              id
+                ? query
+                    .split(/\s+/)
+                    .filter((word) => tokens(word).length)
+                    .slice(0, 3)
+                    .join(" ") || query
+                : query
+            }
+            onTopic={(q) => open(q)}
+            onExplore={(post) => open(post.topics[0] || post.title, post.id)}
+          />
         )}
       </div>
     </section>

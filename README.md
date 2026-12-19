@@ -15,8 +15,10 @@ paper into a fact-checked two minute animation. Around it, the feed reads recent
 journal research from OpenAlex (finance, economics, politics, psychology and history) and trending
 AI papers from arXiv listings. Everything is converted into one general item model.
 
-The app looks like a classic Macintosh desktop: a menu bar, Platinum windows with pinstripe title
-bars, a colourful dock and changeable desktop pictures.
+The feed fills the screen. A classic Mac-style dock sits over a customizable desktop strip.
+One search field finds profiles, authors, articles and papers. The Topics menu contains
+fields and followed subjects. Profile → Settings stores difficulty on this device.
+The player keeps seeking outside the film. Single-cut videos play at their original depth.
 
 What works today:
 
@@ -164,7 +166,7 @@ src/
     settings/page.tsx         Settings, with desktop, whats-new, founders and research subpages
     layout.tsx, globals.css   fonts and the Platinum theme classes
   components/
-    desktop/                  menu bar, window, dock, wallpaper and toast alerts
+    desktop/                  screen, dock, wallpaper and toast alerts
     feed/                     For You feed, post card, generated cover, topic stories row
     library/SavedView.tsx     saved and liked grid
     reel/                     paper panel, Read summary and Similar reels

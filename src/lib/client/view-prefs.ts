@@ -11,12 +11,7 @@ function flag(key: string) {
   );
 }
 
-export const windowZoomStore = flag("rf-window-zoom-v1");
 export const sidewaysStore = flag("rf-reels-sideways-v1");
-
-export function useWindowZoom(): boolean {
-  return useLocalStore(windowZoomStore);
-}
 
 export function useSideways(): boolean {
   return useLocalStore(sidewaysStore);

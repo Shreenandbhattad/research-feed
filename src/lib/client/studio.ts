@@ -81,6 +81,7 @@ function problem(message: string): string {
 export async function requestFromLink(link: string, title: string): Promise<string | null> {
   const supabase = await getSupabase();
   if (!supabase) return NOT_SET_UP;
+  if (link.trim().length > 500) return "Use a link under 500 characters or upload the PDF.";
   const sourceUrl = normalizeLink(link);
   if (!sourceUrl) return "Paste a paper or article link, an arXiv id or a DOI.";
   const { error } = await supabase
@@ -96,6 +97,7 @@ export async function requestFromPdf(userId: string, file: File, title: string):
   if (!supabase) return NOT_SET_UP;
   if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return "Choose a PDF file.";
   if (file.size > MAX_PDF_BYTES) return "That PDF is over 20 MB.";
+  if (!(await file.slice(0, 1024).text()).includes("%PDF-")) return "That file doesn’t appear to be a PDF.";
   const path = `${userId}/${crypto.randomUUID()}.pdf`;
   const upload = await supabase.storage.from("paper-uploads").upload(path, file, { contentType: "application/pdf", upsert: false });
   if (upload.error) return "Could not upload that PDF. Try again.";

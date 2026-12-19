@@ -52,14 +52,13 @@ export function TasteSetup({ topics, onDone }: { topics: TopicCount[]; onDone: (
     for (const seed of seeds) {
       taste.signal("seed", { id: seed.id, title: seed.title, summary: seed.summary, topics: seed.topics, authors: seed.authors });
     }
+    dismissed.set(true);
     onDone();
   };
 
   return (
-    <section className="rise-in mac-card overflow-hidden" aria-label="Tune your feed">
-      <div className="mac-tbar !mx-0">
-        <h2 className="mac-title">Tune your feed</h2>
-      </div>
+    <details className="border-b border-neutral-200 bg-white" aria-label="Tune your feed">
+      <summary className="cursor-pointer p-4 text-sm font-semibold text-blue-800">Choose your interests</summary>
       <div className="flex flex-col gap-4 p-4">
         <p className="text-[14px] leading-snug">
           Pick a few fields, or add papers you love. After that, the feed learns from what you save, open and watch.
@@ -156,6 +155,6 @@ export function TasteSetup({ topics, onDone }: { topics: TopicCount[]; onDone: (
           </button>
         </div>
       </div>
-    </section>
+    </details>
   );
 }

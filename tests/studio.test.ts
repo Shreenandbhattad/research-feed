@@ -63,3 +63,11 @@ describe("dispatchRequest", () => {
     expect(dispatchRequest("owner/repo/../x", "token")).toBeNull();
   });
 });
+
+it("keeps PDF query parameters and accepts pasted publication identifiers", () => {
+  expect(normalizeLink("doi: 10.2196/63806")).toBe("https://doi.org/10.2196/63806");
+  expect(normalizeLink("arXiv: 1706.03762")).toBe("https://arxiv.org/abs/1706.03762");
+  expect(normalizeLink("example.org/p.pdf?id=2#page=4")).toBe("https://example.org/p.pdf?id=2");
+  expect(normalizeLink("https://example.org/" + "x".repeat(500))).toBeNull();
+  expect(normalizeLink("https://user:pass@example.org/")).toBeNull();
+});

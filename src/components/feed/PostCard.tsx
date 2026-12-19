@@ -1,5 +1,6 @@
 "use client";
 
+import { Movie } from "../Playback";
 import dynamic from "next/dynamic";
 import { videoFor } from "@/lib/editions";
 import Image from "next/image";
@@ -38,6 +39,7 @@ type Props = {
   item: FeedItem;
   onTopic: (topic: string) => void;
   onExplore?: (item: FeedItem) => void;
+  extended?: boolean;
 };
 
 function byline(item: FeedItem): { name: string; detail: string } {
@@ -47,7 +49,7 @@ function byline(item: FeedItem): { name: string; detail: string } {
   return { name: first, detail: others > 0 ? `and ${others} other${others === 1 ? "" : "s"}` : "" };
 }
 
-export const PostCard = memo(function PostCard({ item, onTopic, onExplore }: Props) {
+export const PostCard = memo(function PostCard({ item, onTopic, onExplore, extended }: Props) {
   const { liked: isLiked, saved: isSaved } = useLibraryFlags(item.id);
   const cardRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -65,17 +67,7 @@ export const PostCard = memo(function PostCard({ item, onTopic, onExplore }: Pro
   const [watching, setWatching] = useState(false);
   const [panel, setPanel] = useState<"read" | "discuss" | null>(null);
   const video = videoFor(item, level);
-  const player = useRef<HTMLVideoElement>(null);
   const poster = video?.poster ?? item.thumbnailUrl;
-  useEffect(() => {
-    const media = player.current;
-    if (!watching || !media) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) media.pause();
-    });
-    observer.observe(media);
-    return () => observer.disconnect();
-  }, [watching, video?.src]);
   const watch = () => {
     setWatching(true);
     taste.signal("open", item);
@@ -118,6 +110,7 @@ export const PostCard = memo(function PostCard({ item, onTopic, onExplore }: Pro
   return (
     <article
       ref={cardRef}
+      data-story={item.id}
       className={
         "story-card mac-card overflow-hidden [contain-intrinsic-size:auto_560px] [content-visibility:auto]" +
         (pilot ? " story-pilot" : "")
@@ -168,23 +161,19 @@ export const PostCard = memo(function PostCard({ item, onTopic, onExplore }: Pro
 
       {watching && video ? (
         <div className="bg-black">
-          <video
-            ref={player}
+          <Movie
             key={video.src}
-            autoPlay
-            controls
-            playsInline
-            crossOrigin="anonymous"
-            className="mx-auto max-h-[63dvh] w-full"
+            title={item.title}
             src={video.src}
-            poster={poster ?? undefined}
+            poster={poster}
+            autoPlay
+            className="mx-auto max-h-[63dvh] w-full"
+            captions={video.captions}
             onEnded={() => taste.signal("complete", item)}
-          >
-            {video.captions && <track kind="captions" srcLang="en" src={video.captions} default />}
-          </video>
+          />
           <div className="flex justify-between p-2 text-sm text-white">
             <button onClick={() => setWatching(false)}>↑ Close video</button>
-            <Link href={"/reels?start=" + encodeURIComponent(item.id)}>Open Reels ↗</Link>
+            {!extended && <Link href={"/reels?start=" + encodeURIComponent(item.id)}>Open Reels ↗</Link>}
           </div>
         </div>
       ) : pilot ? (
@@ -318,9 +307,11 @@ export const PostCard = memo(function PostCard({ item, onTopic, onExplore }: Pro
           <a href={item.canonicalUrl} target="_blank" rel="noopener noreferrer">
             Original source ↗
           </a>
-          <Link href={trailPath(item.id)} prefetch={false}>
-            Research trail ↗
-          </Link>
+          {!extended && (
+            <Link href={trailPath(item.id)} prefetch={false}>
+              Research trail ↗
+            </Link>
+          )}
           {!!video?.credits?.length && (
             <details>
               <summary className="cursor-pointer">Image credits</summary>
@@ -393,9 +384,11 @@ export const PostCard = memo(function PostCard({ item, onTopic, onExplore }: Pro
             <PaperIcon size={16} />
             Read original
           </a>
-          <Link prefetch={false} href={trailPath(item.id)} className="mac-btn">
-            Research trail ↗
-          </Link>
+          {!extended && (
+            <Link prefetch={false} href={trailPath(item.id)} className="mac-btn">
+              Research trail ↗
+            </Link>
+          )}
         </div>
       </div>
     </article>

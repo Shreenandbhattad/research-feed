@@ -32,27 +32,14 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand, on
   const pilot = usePilot(item);
   if (collapsed) {
     return (
-      <div className="reel-brief pointer-events-auto flex flex-col items-start gap-1.5">
-        {pilot ? (
-          <div className="flex flex-wrap gap-2 text-black">
-            <Link className="mac-chip font-bold" style={{ backgroundColor: pilot.color }} href={questionPath(pilot)}>Explore this question</Link>
-            <Link className="mac-chip bg-white font-bold" href={questionPath(pilot, pilot.call)}>Make a call ↗</Link>
-          </div>
-        ) : item.explainer?.vertical && (
-          <Link prefetch={false} href={trailPath(item.id)} className="mac-chip bg-mac-yellow font-bold">
-            Research trail ↗
-          </Link>
-        )}
       <button
         type="button"
         onClick={onExpand}
         aria-label={`Show details for ${item.title}`}
         className="reel-collapse pointer-events-auto flex max-w-full items-center gap-2 border-2 border-black bg-white/90 px-2 py-1 text-left text-black shadow-[2px_2px_0_#000]"
       >
-        <span className="min-w-0 truncate text-[13px] font-bold">{pilot ? item.publisher + " · " + pilot.topic : item.title}</span>
-        <span className="flex-none text-[13px] font-semibold underline">More</span>
+        Details
       </button>
-      </div>
     );
   }
 
@@ -110,6 +97,26 @@ export function Overlay({ item, compact = false, collapsed = false, onExpand, on
         </ul>
       )}
 
+      {pilot ? (
+        <div className="flex flex-wrap gap-2 text-black">
+          <Link
+            className="mac-chip font-bold"
+            style={{ backgroundColor: pilot.color }}
+            href={questionPath(pilot)}
+          >
+            Explore this question
+          </Link>
+          <Link className="mac-chip bg-white font-bold" href={questionPath(pilot, pilot.call)}>
+            Make a call ↗
+          </Link>
+        </div>
+      ) : (
+        item.explainer?.vertical && (
+          <Link prefetch={false} href={trailPath(item.id)} className="mac-chip bg-mac-yellow font-bold">
+            Research trail ↗
+          </Link>
+        )
+      )}
       {!compact && <ExpandableText text={pilot?.start.answer ?? item.summary} lines={2} />}
       <div className="flex flex-wrap items-start gap-3">
         <ReadMore item={item} onDark onOpenChange={onHold} />

@@ -42,12 +42,12 @@ export const Slide = memo(function Slide({
   onAutoplayBlocked,
   onNotify,
 }: Props) {
-  const [collapsed, setCollapsed] = useState(item.explainer?.vertical === true);
+  const [collapsed, setCollapsed] = useState(true);
   const [held, setHeld] = useState(false);
   const [wasActive, setWasActive] = useState(active);
   if (wasActive !== active) {
     setWasActive(active);
-    setCollapsed(item.explainer?.vertical === true);
+    setCollapsed(true);
     setHeld(false);
   }
 
@@ -142,12 +142,12 @@ export const Slide = memo(function Slide({
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/45 to-transparent ${
-          collapsed ? "h-[22%]" : landscape ? "h-[40%]" : "h-[55%]"
+          collapsed ? "hidden" : landscape ? "h-[40%]" : "h-[55%]"
         }`}
       />
 
       <div
-        className={`safe-bottom pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end gap-3 px-3 ${
+        className={`safe-bottom pointer-events-none absolute inset-x-0 bottom-7 z-20 flex items-end gap-3 px-3 ${
           landscape ? "pb-3" : "pb-5"
         }`}
       >

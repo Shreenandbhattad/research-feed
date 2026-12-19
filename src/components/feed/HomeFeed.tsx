@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { SearchView } from "../search/SearchView";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchRankedPage } from "@/lib/client/api";
@@ -25,10 +24,9 @@ import { useBranches, useSubscriptions } from "./ResearchStream";
 import { Discovery, fields } from "./Discovery";
 import { useDepth } from "@/lib/client/depth";
 import { SavedQuestions } from "./SavedQuestions";
+import { MoreSources } from "./MoreSources";
 import { PostCard } from "./PostCard";
 import { TasteSetup } from "./TasteSetup";
-
-const PeopleView = dynamic(() => import("../social/PeopleView").then((m) => m.PeopleView));
 
 type Props = {
   initialPage: FeedPage | null;
@@ -54,17 +52,7 @@ function tabsFor(sourceTypes: SourceType[]): Tab[] {
 export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
   const { level } = useDepth();
   const { follows } = useSubscriptions();
-  const { results, topRef, searching: inBranch, open, search, current } = useBranches();
-  const [people, setPeople] = useState(false);
-  const [term, setTerm] = useState("");
-  const searching = people || inBranch;
-  const showField = useCallback(
-    (name: string) => {
-      setPeople(false);
-      search(name);
-    },
-    [search],
-  );
+  const { results, topRef, searching, open, search, current } = useBranches();
   const [filter, setFilter] = useState<FeedFilter>(EMPTY_FILTER);
   const [items, setItems] = useState<FeedItem[]>(initialPage?.items ?? []);
   const [nextCursor, setNextCursor] = useState<number | null>(initialPage ? initialPage.nextCursor : 0);
@@ -220,25 +208,10 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
   const filtered = !sameFilter(filter, EMPTY_FILTER);
 
   return (
-    <div className="cite-layout">
+    <div className={searching ? "cite-layout is-searching" : "cite-layout"}>
       <div className="min-w-0">
         <div ref={topRef} />
-        <SearchView search={search} current={current} people={people} onPeople={setPeople} onTerm={setTerm} />
-        {people && <PeopleView query={term} />}
-        {!searching && (
-          <div className="field-strip no-scrollbar">
-            {follows.map((f) => (
-              <button key={f.topic} onClick={() => open(f.topic, undefined, true)}>
-                ★ {f.topic}
-              </button>
-            ))}
-            {fields.map((name) => (
-              <button key={name} className="field-suggestion" onClick={() => open(name)}>
-                {name}
-              </button>
-            ))}
-          </div>
-        )}
+        <SearchView search={search} current={current} />
         {results}
         <div hidden={searching}>
           <div className="feed-filters">
@@ -285,14 +258,37 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
               <select
                 aria-label="Filter topics"
                 value={filter.topic || ""}
-                onChange={(e) => selectTopic(e.currentTarget.value || null)}
+                onChange={(e) => {
+                  const value = e.currentTarget.value;
+                  if (value.startsWith("field:")) search(value.slice(6));
+                  else if (value.startsWith("follow:")) open(value.slice(7), undefined, true);
+                  else selectTopic(value || null);
+                }}
               >
                 <option value="">All topics</option>
-                {topics.map((t) => (
-                  <option key={t.name} value={t.name}>
-                    {topicLabel(t.name)}
-                  </option>
-                ))}
+                {follows.length > 0 && (
+                  <optgroup label="Following">
+                    {follows.map(({ topic }) => (
+                      <option key={topic} value={"follow:" + topic}>
+                        {topic}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                <optgroup label="Fields">
+                  {fields.map((name) => (
+                    <option key={name} value={"field:" + name}>
+                      {name}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Filter this feed">
+                  {topics.map((t) => (
+                    <option key={t.name} value={t.name}>
+                      {topicLabel(t.name)}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </label>
           </div>
@@ -343,38 +339,34 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
             )}
 
             {exhausted && !error && (
-              <div className="mac-card flex flex-col items-center gap-3 p-5 text-center">
-                <span className="mac-rainbow-v block h-6 w-7 border-2 border-black" aria-hidden="true" />
-                <p className="text-[17px] font-bold">
-                  {visible.length === 0 ? "Nothing here yet" : "You are all caught up"}
-                </p>
-                <p className="text-[13px] text-mute">
-                  {visible.length === 0 && filtered
-                    ? "No posts match this view right now. Try another topic or tab."
-                    : "That is everything in your feed for now."}
-                </p>
-                <div className="flex gap-3">
-                  {filtered && (
-                    <button type="button" className="mac-btn" onClick={() => changeFilter(EMPTY_FILTER)}>
-                      Show everything
-                    </button>
-                  )}
-                  {visible.length > 0 && (
-                    <button
-                      type="button"
-                      className="mac-btn"
-                      onClick={() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                    >
-                      Back to top
-                    </button>
-                  )}
-                </div>
-              </div>
+              <MoreSources
+                key={JSON.stringify(filter)}
+                active={!searching}
+                existing={items}
+                kind={
+                  filter.videoOnly
+                    ? "video"
+                    : filter.sourceTypes[0] === "article" || filter.sourceTypes[0] === "newsletter"
+                      ? filter.sourceTypes[0]
+                      : "paper"
+                }
+                query={
+                  filter.topic
+                    ? filter.videoOnly ||
+                      filter.sourceTypes[0] === "article" ||
+                      filter.sourceTypes[0] === "newsletter"
+                      ? filter.topic
+                      : topicLabel(filter.topic)
+                    : ""
+                }
+                onTopic={selectTopic}
+                onExplore={explore}
+              />
             )}
           </div>
         </div>
       </div>
-      <Discovery posts={visible} search={showField} />
+      {!searching && <Discovery posts={visible} active explore={explore} />}
     </div>
   );
 }

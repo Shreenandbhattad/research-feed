@@ -8,19 +8,32 @@ import type { FeedItem, FeedPage } from "./types";
 
 const starter = [...original, ...domains];
 
-async function latest(): Promise<typeof starter> {
+async function readRows(params: URLSearchParams): Promise<typeof starter> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return [];
+  const response = await fetch(url.replace(/\/$/, "") + "/rest/v1/reading_items?" + params, {
+    headers: { apikey: key, Authorization: "Bearer " + key },
+    cache: "no-store", signal: AbortSignal.timeout(4000),
+  });
+  if (!response.ok) throw new Error("reading_items " + response.status);
+  const rows: unknown = await response.json();
+  if (!Array.isArray(rows)) throw new Error("Invalid reading shelf");
+  return rows;
+}
+
+export async function archive(offset: number, kind: "article" | "newsletter" | "all", topic: string) {
+  const limit = 64;
+  const params = new URLSearchParams({ select:"*", order:"published_at.desc,id.asc", offset:String(offset), limit:String(limit) });
+  if (kind !== "all") params.set("kind", "eq." + kind);
+  if (topic) params.set("topics", "cs.{" + JSON.stringify(topic) + "}");
+  const rows = await readRows(params);
+  return {items: asPosts(rows), next: rows.length === limit ? String(offset + limit) : null};
+}
+
+async function latest(): Promise<typeof starter> {
   try {
-    const response = await fetch(url.replace(/\/$/, "") + "/rest/v1/reading_items?select=*&order=published_at.desc&limit=800", {
-      headers: { apikey: key, Authorization: "Bearer " + key },
-      cache: "no-store", signal: AbortSignal.timeout(4000),
-    });
-    if (!response.ok) throw new Error("reading_items " + response.status);
-    const rows: unknown = await response.json();
-    if (!Array.isArray(rows)) return [];
-    return rows;
+    return await readRows(new URLSearchParams({select:"*", order:"published_at.desc,id.asc", limit:"800"}));
   } catch (error) {
     console.warn("[feed] Reading shelf unavailable", error);
     return [];

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Movie } from "../Playback";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { levels, type Level } from "@/lib/depth";
@@ -45,13 +46,18 @@ function MakeReel({ userId, onSent }: { userId: string; onSent: () => void }) {
     event.preventDefault();
     setBusy(true);
     setError(null);
-    const problem =
-      mode === "link"
+    let problem: string | null;
+    try {
+      problem = mode === "link"
         ? await requestFromLink(link, title)
         : file
           ? await requestFromPdf(userId, file, title)
           : "Choose a PDF first.";
-    setBusy(false);
+    } catch {
+      problem = "Couldn’t reach Studio. Check your connection and try again.";
+    } finally {
+      setBusy(false);
+    }
     if (problem) {
       setError(problem);
       return;
@@ -170,17 +176,9 @@ function JobCard({ job, onRemoved }: { job: VideoJob; onRemoved: () => void }) {
           onClick={() => setLevel(v)}>{v} · {Math.round(job.editions![v].seconds)}s</button>
       )}</div>}
       {job.status === "done" && job.videoUrl && (
-        <video
-          controls
-          playsInline
-          preload="none"
-          poster={cut?.poster ?? job.posterUrl ?? undefined}
-          src={cut?.src ?? job.videoUrl}
-          crossOrigin="anonymous"
-          className={`mx-auto w-full border-2 border-black bg-black ${job.vertical ? "aspect-[9/16] max-w-[320px]" : "aspect-video max-w-[420px]"}`}
-        >
-          {job.captionsUrl && <track kind="captions" src={job.captionsUrl} srcLang="en" label="English" default />}
-        </video>
+        <Movie key={cut?.src ?? job.videoUrl} title={name} src={cut?.src ?? job.videoUrl}
+          poster={cut?.poster ?? job.posterUrl} captions={cut ? null : job.captionsUrl}
+          className={`mx-auto w-full bg-black ${job.vertical ? "aspect-[9/16] max-w-[320px]" : "aspect-video max-w-[420px]"}`} />
       )}
       {cut && <details className="text-sm">
         <summary className="cursor-pointer font-bold">Review {level} narration and questions</summary>

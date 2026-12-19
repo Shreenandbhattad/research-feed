@@ -344,7 +344,7 @@ def render(slug):
     beats = json.loads((cache / f"{slug}.json").read_text())
     wav = soundtrack(slug, beats)
     bg = backdrop(slug)
-    accent, section = palette[slug][2:]
+    accent = palette[slug][2]
     draw = {"seaweed": seaweed, "rover": rover, "spin": spin}[slug]
     out.mkdir(exist_ok=True, parents=True)
     encoder = subprocess.Popen(
@@ -385,15 +385,10 @@ def render(slug):
         ],
         stdin=subprocess.PIPE,
     )
-    for i, ((title, tag, script), beat) in enumerate(zip(films[slug], beats)):
+    for i, ((_, _, script), beat) in enumerate(zip(films[slug], beats)):
         print(slug, i, flush=True)
         base = bg.copy()
         d = ImageDraw.Draw(base)
-        label(d, 74, 143, "cite   /   " + section, 34, accent, 2)
-        label(d, 904, 143, f"0{i + 1} / 07", 34, white, 2, anchor="rm")
-        for n, line in enumerate(title.splitlines()):
-            label(d, 66, 267 + 109 * n, line, 105, white if not n else accent, n)
-        label(d, 478, 1250, tag, 44, accent, 2, anchor="mm")
         words = beat["words"]
         # Keep punctuation when the speech engine preserves the original word count.
         if len(script.split()) == len(words):
@@ -412,11 +407,6 @@ def render(slug):
             im = base.copy()
             d = ImageDraw.Draw(im, "RGBA")
             draw(d, i, t, u)
-            for k in range(7):
-                x = 74 + 121 * k
-                d.line((x, 193, x + 110, 193), "#ffffff3b", 7)
-                if k <= i:
-                    d.line((x, 193, x + 110 * (u if k == i else 1), 193), accent, 7)
             active = max([j for j, (_, start) in enumerate(words) if start <= t + 0.045], default=0)
             group = next(g for g in groups if active in g)
             x = 482 - font(63).getlength(" ".join(words[j][0] for j in group)) / 2

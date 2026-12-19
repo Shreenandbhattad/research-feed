@@ -5,6 +5,7 @@ import type { VideoExplainer } from "@/lib/feed/types";
 import { useSpeed } from "@/lib/client/speed";
 import { primeVideosOnGesture } from "@/lib/media-unlock";
 import { PlayIcon, RotateIcon, VolumeOffIcon, VolumeOnIcon } from "./icons";
+import { SeekTrack } from "./Playback";
 import { SpeedControl } from "./SpeedControl";
 
 type Props = {
@@ -93,7 +94,6 @@ export function VideoStage({
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
   const [buffering, setBuffering] = useState(false);
   const [failed, setFailed] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -244,23 +244,6 @@ export function VideoStage({
   }, [captionsOn, active]);
 
   useEffect(() => {
-    if (!active) {
-      if (progressRef.current) progressRef.current.style.transform = "scaleX(0)";
-      return;
-    }
-    let frame = 0;
-    const tick = () => {
-      const video = videoRef.current;
-      if (video && progressRef.current && video.duration > 0 && !video.paused) {
-        progressRef.current.style.transform = `scaleX(${video.currentTime / video.duration})`;
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [active]);
-
-  useEffect(() => {
     const rate = hold ? FAST_RATE : speed;
     if (videoRef.current) videoRef.current.playbackRate = rate;
   }, [hold, speed, active]);
@@ -316,14 +299,6 @@ export function VideoStage({
     togglePause();
   }, [togglePause]);
 
-  const seek = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
-    const video = videoRef.current;
-    if (!video || !(video.duration > 0)) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-    video.currentTime = ratio * video.duration;
-  }, []);
-
   const backdropImage = explainer.poster ? `url("${explainer.poster}")` : undefined;
   // Where the 16:9 frame sits: nudged up in portrait (room for the caption), centered sideways.
   const tall = explainer.vertical === true;
@@ -334,6 +309,7 @@ export function VideoStage({
 
   return (
     <div ref={rootRef} className="absolute inset-0 isolate overflow-hidden bg-neutral-950">
+      <div className="absolute inset-x-0 top-0 overflow-hidden" style={{bottom:"calc(28px + env(safe-area-inset-bottom))"}}>
       {!tall && active && backdropImage && (
         <div
           aria-hidden="true"
@@ -472,15 +448,9 @@ export function VideoStage({
         </div>
       )}
 
-      {/* Subtle progress bar, also a seek target. */}
-      <div
-        className="safe-bottom absolute inset-x-0 bottom-0 z-30 cursor-pointer pt-3"
-        onPointerDown={seek}
-        role="presentation"
-      >
-        <div className="h-[3px] w-full bg-white/20">
-          <div ref={progressRef} className="h-full origin-left bg-white/90" style={{ transform: "scaleX(0)" }} />
-        </div>
+      </div>
+      <div className="absolute inset-x-0 bottom-0 z-30 flex bg-black px-3 pt-0.5" style={{paddingBottom:"calc(2px + env(safe-area-inset-bottom))"}}>
+        <SeekTrack media={videoRef} />
       </div>
     </div>
   );
