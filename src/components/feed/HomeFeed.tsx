@@ -362,7 +362,9 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
                     ? "video"
                     : filter.sourceTypes[0] === "article" || filter.sourceTypes[0] === "newsletter"
                       ? filter.sourceTypes[0]
-                      : "paper"
+                      : filter.sourceTypes.length
+                        ? "paper"
+                        : "mixed"
                 }
                 query={
                   filter.topic

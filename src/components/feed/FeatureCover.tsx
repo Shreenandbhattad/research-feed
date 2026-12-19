@@ -6,6 +6,12 @@ const colors = {
   Work: ["#3e2172", "#ffaacb"],
   Wildlife: ["#382113", "#ffc158"],
   Robotics: ["#132e60", "#92dfff"],
+  Archaeology: ["#092f43", "#67ded4"],
+  Education: ["#153933", "#fbd56b"],
+  Culture: ["#531e30", "#ffac63"],
+  Geology: ["#182f56", "#7ed6fb"],
+  Architecture: ["#342865", "#f8bca8"],
+  Music: ["#421537", "#facb60"],
   Physics: ["#301238", "#d6b3ff"],
 };
 
@@ -14,6 +20,47 @@ type Topic = keyof typeof colors;
 function Drawing({ topic }: { topic: Topic }) {
   const [ink, paper] = colors[topic];
   switch (topic) {
+    case "Archaeology":
+      return <g fill="none" stroke={paper}>
+        {[0,1,2].map(i=><path key={i} d={"M8 "+(34+i*10)+"q18 -11 36 0t36 0t36 0t36 0"} opacity={1-i*.24} strokeWidth="3"/>)}
+        <path d="M12 127L50 119L93 131L148 116" strokeWidth="4"/>
+        <path d="M66 63L96 63L120 118L42 118Z" fill="#e3b775" stroke={ink} strokeWidth="4"/>
+        <circle cx="81" cy="81" r="8" fill={ink} stroke="none"/>
+      </g>;
+    case "Education":
+      return <g transform="rotate(-10 80 80)" strokeWidth="3">
+        <rect x="19" y="25" width="122" height="107" fill="#f9f7eb" rx="4" stroke={paper}/>
+        <path d="M24 49H136M24 65H136M24 81H136M24 97H136M24 113H136" stroke="#bcd3de" strokeWidth="1.5"/>
+        <path d="M41 27V130" stroke="#ec8974" strokeWidth="1.5"/>
+        <path d="M63 107L69 83L134 18L150 34L85 99Z" fill={paper} stroke={ink}/>
+        <path d="M63 107L67 92L77 103Z" fill={ink}/>
+      </g>;
+    case "Culture":
+      return <g transform="rotate(12 80 80)">
+        {Array.from({length:11},(_,i)=><g key={i}>
+          <path d={"M"+(20+i*12)+" 9v142"} stroke={i%3 ? paper : "#f77172"} strokeWidth="7"/>
+          <path d={"M10 "+(19+i*12)+"h140"} stroke="#ffe6ca" strokeWidth="6" strokeDasharray="14 10" strokeDashoffset={i%2?8:20}/>
+        </g>)}
+      </g>;
+    case "Geology":
+      return <g fill="none" stroke={paper} strokeWidth="3">
+        {[0,1,2,3].map(i=><path key={i} d={"M4 "+(54+i*11)+"q16 -9 32 0t32 0t32 0t32 0"}/>)}
+        <path d="M0 92L64 76L84 135L0 151ZM90 96L160 64V150L109 149Z" fill="#ec9967" stroke={ink}/>
+        <path d="M117 17V66M104 53L117 66L130 53" stroke="white" strokeWidth="5"/>
+      </g>;
+    case "Architecture":
+      return <g stroke={paper} strokeWidth="2" fill="none">
+        <path d="M3 130L47 47L64 75L91 18L156 130ZM47 47L34 130L64 75L98 130L91 18L134 130M3 130L64 75L91 18L110 80L156 130"/>
+        <path d="M47 47L34 130L64 75ZM91 18L110 80L98 130Z" fill={paper}/>
+        <path d="M24 142H140" stroke="white"/>
+      </g>;
+    case "Music":
+      return <g stroke={paper} strokeWidth="3" strokeLinecap="round">
+        {Array.from({length:36},(_,i)=>{
+          const h=4+Math.abs(Math.sin(i*.37))*Math.sin(i*Math.PI/36)*60;
+          return <path key={i} d={"M"+(8+i*4)+" "+(80-h)+"V"+(80+h)} stroke={i<18?paper:"#ff899c"}/>;
+        })}
+      </g>;
     case "Space":
       return <g transform="rotate(-20 80 80)">
         <ellipse cx="80" cy="80" rx="78" ry="21" fill="none" stroke={paper} strokeWidth="3" />

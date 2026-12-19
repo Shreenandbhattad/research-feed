@@ -10,22 +10,11 @@ import { trailPath } from "@/lib/feed/similar-path";
 import { topicLabel } from "@/lib/feed/topics";
 
 export const fields = [
-  "Space",
-  "Climate",
-  "Economics",
-  "History",
-  "Engineering",
-  "Psychology",
-  "Art",
-  "Health",
-  "AI",
-  "Literature",
-  "Philosophy",
-  "Society",
-  "Physics",
-  "Education",
-  "Biology",
-  "Mathematics",
+  "AI", "Anthropology", "Archaeology", "Architecture", "Art", "Biology", "Chemistry", "Cities",
+  "Climate", "Culture", "Ecology", "Economics", "Education", "Energy", "Engineering", "Environment",
+  "Finance", "Food", "Geography", "Geology", "Health", "History", "Linguistics", "Literature",
+  "Mathematics", "Medicine", "Music", "Neuroscience", "Philosophy", "Physics", "Politics",
+  "Psychology", "Society", "Sociology", "Space",
 ];
 
 type Props = { posts: FeedItem[]; active: boolean; explore: (post: FeedItem) => void };

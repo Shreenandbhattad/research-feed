@@ -254,7 +254,7 @@ Every variable is optional. See [`.env.example`](.env.example).
 | ------------------- | --------------------------------- | ------- |
 | `FEED_*`, `ALPHAXIV_*`, `HOT_FEED_LIMIT` | see `.env.example` | Settings for the arXiv listings adapter |
 | `CACHE_TTL_SECONDS` | `1800` | How long the server keeps the built catalog |
-| `OPENALEX_FIELDS`   | `finance,economics,politics,psychology,history` | Academic fields read from OpenAlex, in order, or `none` to turn OpenAlex off |
+| `OPENALEX_FIELDS`   | `finance,economics,politics,psychology,history,biology,arts,chemistry,earth,energy,engineering,environment,mathematics,medicine,neuroscience,physics,society` | Academic fields read from OpenAlex, in order, or `none` to turn OpenAlex off |
 | `OPENALEX_PER_FIELD`| `30`                              | Papers per field (1 to 100) |
 | `OPENALEX_DAYS`     | `120`                             | How far back to look for new papers (7 to 730 days) |
 | `NEXT_PUBLIC_SUPABASE_URL` | none                     | Supabase project URL. With the key below, turns on sign in and synced libraries |

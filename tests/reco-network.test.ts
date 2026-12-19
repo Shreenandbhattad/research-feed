@@ -149,3 +149,17 @@ describe("social summary", () => {
     expect(friendsPhrase(["Asha", "Ben", "Cy"], 3)).toBe("Liked by Asha and 2 other friends");
   });
 });
+
+it("mixes fields beyond the preprint pool without displacing filtered or muted topics", () => {
+  const many = Array.from({length: 30},(_,i)=>paper("p"+i,"Computing results "+i,["Computer Science"],["Author"],{citations:8000}));
+  const others = ["Energy","Education","Ecology","History"].map((topic,i)=>paper("other"+i,topic+" research",[topic],["Researcher"],{
+    summary:"An investigation with a descriptive summary long enough for a feed preview.",
+    origin:{ provider:"openalex",label:topic,rank:1 },
+  }));
+  const index = buildIndex([...many,...others]);
+  const results = recommend(index,{...EMPTY_PROFILE, muted:["Education"]},{now:NOW,seed:5,count:6,mixFields:true});
+  const topics = results.map(row=>row.doc.item.topics[0]);
+  expect(topics).not.toContain("Education");
+  expect(new Set(topics).size).toBeGreaterThanOrEqual(3);
+  expect(new Set(results.map(row=>row.doc.item.id)).size).toEqual(6);
+});

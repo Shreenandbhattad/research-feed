@@ -30,6 +30,7 @@ export type RecommendOptions = {
   now: number;
   seed: number;
   count: number;
+  mixFields?: boolean;
   allow?: (doc: Doc) => boolean;
   config?: RecoConfig;
   social?: Social;
@@ -334,6 +335,38 @@ export function recommend(index: Index, profile: Profile, options: RecommendOpti
     });
   };
 
+  // Only use the ranked, filtered pool. Never bring an excluded story back for variety.
+  // Rotate publications as well as fields, since papers from one preprint site can
+  // carry hundreds of different topic tags while still covering the same subject.
+  const recentFields = new Set<string>();
+  const publishers = new Set<string>();
+  const field = (doc: Doc) => doc.item.origin.provider === "alphaxiv" ? "alphaXiv"
+    : doc.item.topics[0] || doc.item.origin.label;
+  const publication = (doc: Doc) => doc.item.publisher || doc.item.origin.label;
+  const mix = options.depth === "deep"
+    ? ["openalex", "best", "rss", "openalex", "best", "openalex"]
+    : options.depth === "quick"
+      ? ["rss", "openalex", "best", "rss", "newsletter", "best"]
+      : ["rss", "openalex", "best", "newsletter", "openalex", "best"];
+  const discovery = options.mixFields ? scored.filter(({doc,parts}) =>
+    doc.item.summary.length >= 40 && !parts.repeat && !seen[doc.item.id]
+  ) : [];
+  const sources = new Set(discovery.map(({ doc }) => doc.item.origin.provider));
+  function fieldSlot(position: number) {
+    if (confident) return position % 3 === 1 ? mix[Math.floor(position / 3) % mix.length] : "best";
+    if (!sources.has("rss")) return position % 2 === 0 ? "openalex" : "best";
+    if (!sources.has("openalex") && !sources.has("alphaxiv")) return "rss";
+    return mix[position % mix.length];
+  }
+  const refreshFields = () => {
+    recentFields.clear();
+    publishers.clear();
+    for (const row of order.slice(-10)) {
+      recentFields.add(field(row.doc));
+      publishers.add(publication(row.doc));
+    }
+  };
+
   while (order.length < options.count) {
     const position = order.length;
     // Give one unseen post from someone the reader follows a place near the top.
@@ -345,6 +378,19 @@ export function recommend(index: Index, profile: Profile, options: RecommendOpti
       );
       if (liked) {
         pick(liked, false);
+        continue;
+      }
+    }
+    // Leave most of a personalized feed to the reader's own interests.
+    const slot = fieldSlot(position);
+    if (discovery.length && slot !== "best") {
+      refreshFields();
+      const next = discovery.find(({doc}) =>
+        (doc.item.origin.provider === slot || doc.item.sourceType === slot) &&
+        !taken.has(doc.item.id) && !recentFields.has(field(doc)) && !publishers.has(publication(doc))
+      );
+      if (next) {
+        pick(next, false);
         continue;
       }
     }

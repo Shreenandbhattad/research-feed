@@ -28,7 +28,7 @@ it("opens with the launch articles and keeps pages stable when no remote sources
   const both = [...first.items, ...second.items];
   expect(both).toEqual((await page(0, 12)).items);
   expect(new Set(both.map(item => item.id)).size).toBe(12);
-  expect(openingPicks(both)).toHaveLength(6);
+  expect(both.filter(item => item.whyRecommended === "Editor’s pick")).toHaveLength(6);
   expect((await getRankedPage(EMPTY_PROFILE, 0, 6, VIDEO_FILTER, 5, 0)).items.map(item => item.id)).toEqual(first.items.slice(0, 3).map(item => item.id));
   const returning = await getRankedPage({ ...EMPTY_PROFILE, mass: 2 }, 0, 6, EMPTY_FILTER, 5, 0);
   expect(returning.items.some(item => item.whyRecommended === "Editor’s pick")).toBe(false);
@@ -44,4 +44,20 @@ it("leaves approved videos out of production and rotates publishers after launch
   expect(featureFor(queue[0]!.id)?.topic).toBe("Wildlife");
   expect(queue.every(item => !item.explainer)).toBe(true);
   expect(new Set(queue.slice(2, 6).map(item => item.publisher)).size).toBe(4);
+});
+
+it("rotates illustrated reads without changing shared film links", async () => {
+  const { readingShelf } = await import("@/lib/feed/reading");
+  const stories = await readingShelf();
+  const today = openingPicks(stories, 2);
+  const tomorrow = openingPicks(stories, 3);
+  expect(today.slice(0, 3)).toEqual(tomorrow.slice(0, 3));
+  expect(today.slice(3)).not.toEqual(tomorrow.slice(3));
+  const subjects = new Set(Array.from({length:9}, (_,day) =>
+    openingPicks(stories,day).slice(3).map(item=>featureFor(item.id)?.topic)
+  ).flat());
+  expect(subjects.size).toBe(9);
+  for (const story of openingPicks(stories)) {
+    expect(featureFor(story.id)?.intro ?? story.summary).toBeTruthy();
+  }
 });

@@ -4,7 +4,7 @@ import { fetchJson, mapWithConcurrency, redact, UpstreamError } from "../alphaxi
 import type { FeedItem } from "../feed/types";
 import { buildWorksUrl, parseWorksResponse, workToItem } from "./works";
 
-const CONCURRENCY = 3;
+const CONCURRENCY = 5;
 
 export async function loadOpenAlexBuckets(config: AppConfig): Promise<(FeedItem[] | null)[]> {
   const { fields, perField, days, apiKey } = config.openAlex;
@@ -13,7 +13,7 @@ export async function loadOpenAlexBuckets(config: AppConfig): Promise<(FeedItem[
     const url = buildWorksUrl(field, { perField, days, apiKey, today });
     try {
       const works = parseWorksResponse(
-        await fetchJson(url, { revalidateSeconds: config.cacheTtlMs / 1000, timeoutMs: 15_000 }),
+        await fetchJson(url, { revalidateSeconds: config.cacheTtlMs / 1000, timeoutMs: 4200, retries: 0 }),
       );
       if (works === null) {
         throw new UpstreamError("The OpenAlex response had no results list", null, redact(url));

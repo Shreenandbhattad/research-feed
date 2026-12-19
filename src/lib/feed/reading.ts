@@ -4,7 +4,7 @@ import original from "./reading-seed.json";
 import domains from "./domain-seed.json";
 import spin from "./spin.json";
 import { topTopics } from "./topics";
-import type { FeedItem, FeedPage } from "./types";
+import type { FeedItem, FeedPage, SourceStatus } from "./types";
 
 const starter = [...original, ...domains];
 
@@ -72,6 +72,19 @@ export function pilotPage(reels = false, start?: string): FeedPage | null {
   };
 }
 
+const essays = new Set([
+  "The Gradient", "Marginal Revolution", "Aeon", "Psyche", "Public Books", "The Conversation",
+  "LSE South Asia", "Africa at LSE", "LSE British Politics", "LSE Business Review", "Language Log",
+  "The Public Domain Review", "The Society Pages", "Liberty Street Economics", "Behavioral Scientist",
+]);
+
+function publicationStatus(row: (typeof starter)[number]): SourceStatus {
+  if (/^(?:opinion|op-ed|editorial)\b/i.test(row.title)) return "opinion";
+  if (row.publisher === "NASA" || row.publisher === "Pew Research Center") return "primary-statement";
+  if (row.kind === "newsletter" || essays.has(row.publisher)) return "unknown";
+  return "reporting";
+}
+
 function asPosts(rows: typeof starter): FeedItem[] {
   return rows.sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))
     .flatMap((row, rank): FeedItem[] => {
@@ -80,7 +93,7 @@ function asPosts(rows: typeof starter): FeedItem[] {
       const media = pilot && "/premade/" + pilot.slug;
       return [{
         id: "reading:" + row.id, sourceType: row.kind === "newsletter" ? "newsletter" : "article",
-        sourceStatus: row.publisher === "NASA" ? "primary-statement" : row.kind === "newsletter" || ["The Gradient","Marginal Revolution","Aeon","Psyche","Public Books","The Conversation"].includes(row.publisher) ? "unknown" : "reporting",
+        sourceStatus: publicationStatus(row),
         title: row.title, summary: pilot?.start.answer ?? row.summary, publisher: row.publisher,
         authors: row.byline ? [{ name: row.byline, profileUrl: null, affiliation: null }] : [],
         canonicalUrl: row.url, publishedAt: row.published_at, topics: row.topics.filter(t=>t && t.toLowerCase()!=="uncategorized"),

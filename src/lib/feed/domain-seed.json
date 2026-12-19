@@ -326,5 +326,96 @@
       "Royal Institution",
       "Physics"
     ]
+  },
+  {
+    "id": "11a6873665596be87a86049e76942949",
+    "url": "https://archaeology.org/news/2026/12/16/submerged-bronze-age-harbor-town-mapped/",
+    "title": "Submerged Bronze Age Harbor Town Mapped",
+    "summary": "Underwater at Tel Nami, archaeologists found ten stone anchors near two walls of boulders. Their positions offer clues to where boats once came in.",
+    "publisher": "Archaeology Magazine",
+    "byline": "Jessica Esther Saraceni",
+    "published_at": "2026-12-16T19:00:00+00:00",
+    "topics": [
+      "Archaeology",
+      "Bronze Age",
+      "Marine archaeology"
+    ],
+    "kind": "article"
+  },
+  {
+    "id": "cefab6c75365bed42d62e3003f996cf2",
+    "url": "https://hechingerreport.org/turning-back-the-clock-on-screens-in-school/",
+    "title": "Turning back the clock on screens in school",
+    "summary": "A Pennsylvania district that handed out Chromebooks is bringing back handwriting and small whiteboards. Jackie Mader visits classrooms to see what changes when students put the screens away.",
+    "publisher": "The Hechinger Report",
+    "byline": "Jackie Mader",
+    "published_at": "2026-12-16T06:00:00+00:00",
+    "topics": [
+      "Education",
+      "Teaching",
+      "Screen time"
+    ],
+    "kind": "article"
+  },
+  {
+    "id": "671bdd8a95bda612ffcdc3a7241ef23e",
+    "url": "https://blogs.lse.ac.uk/southasia/2026/12/07/who-carries-culture-gender-weaving-and-social-reproduction-in-nagaland/",
+    "title": "Who Carries Culture? Gender, Weaving and Social Reproduction in Nagaland",
+    "summary": "In Nagaland, master weavers make cloth, earn a living and pass on knowledge. Researchers trace the work behind that tradition and ask how much of it goes unrecognized.",
+    "publisher": "LSE South Asia",
+    "byline": "Saptadha, Vishnupriya Narayanan and Rohit K. Dasgupta",
+    "published_at": "2026-12-07T03:22:37+00:00",
+    "topics": [
+      "Culture",
+      "India",
+      "Textiles",
+      "Labour"
+    ],
+    "kind": "article"
+  },
+  {
+    "id": "8594d0db11359f3e9ebee29443a10f87",
+    "url": "https://eos.org/articles/coastal-erosion-could-drastically-increase-after-cascadia-quake",
+    "title": "Coastal Erosion Could Drastically Increase After Cascadia Quake",
+    "summary": "A large Cascadia earthquake could lower the shoreline. Researchers model how that sudden drop, combined with rising seas, could let more powerful waves reach farther inland.",
+    "publisher": "Eos",
+    "byline": "Paige Francis",
+    "published_at": "2026-12-18T14:15:48+00:00",
+    "topics": [
+      "Geology",
+      "Climate",
+      "Coastal erosion"
+    ],
+    "kind": "article"
+  },
+  {
+    "id": "038aa5f5fd4ab91620138cd28e7d668d",
+    "url": "https://publicdomainreview.org/collection/alpine-architecture",
+    "title": "Demanding the Impossible: Bruno Taut’s Alpine Architektur (1919)",
+    "summary": "In 1919, architect Bruno Taut drew a plan to remake a mountain range. His unbuilt designs show how an architect could use a drawing to ask what a society should build together.",
+    "publisher": "The Public Domain Review",
+    "byline": null,
+    "published_at": "2026-12-09T15:25:00+00:00",
+    "topics": [
+      "Architecture",
+      "Art",
+      "History"
+    ],
+    "kind": "article"
+  },
+  {
+    "id": "a352ab7b1c795bac2518d05b1a409162",
+    "url": "https://icareifyoulisten.com/2026/12/mattie-barbier-on-slowness-and-possibility/",
+    "title": "Mattie Barbier on Slowness and Possibility",
+    "summary": "Composer Mattie Barbier stretches low brass sounds over time. Listen for small changes in texture that might slip past in a faster piece.",
+    "publisher": "I CARE IF YOU LISTEN",
+    "byline": "Amanda Cook",
+    "published_at": "2026-12-15T10:00:00+00:00",
+    "topics": [
+      "Music",
+      "Sound",
+      "Improvisation"
+    ],
+    "kind": "article"
   }
 ]

@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/more/route";
-import { novelItems } from "@/lib/client/more";
+import { novelItems, nextSources } from "@/lib/client/more";
 import { makeItem } from "./make-item";
 
 const query = (params: string) => GET(new Request("https://example.com/api/more?" + params));
@@ -59,4 +59,30 @@ it("deduplicates across publisher pages, mirrors and titles", () => {
       ],
     ).map((i) => i.id),
   ).toEqual(["d"]);
+});
+
+it("continues papers and reads independently after the ranked feed", async () => {
+  const signal = new AbortController().signal;
+  vi.stubGlobal("fetch", async (input: string) => {
+    const params = new URL(input, "https://example.org").searchParams;
+    const kind = params.get("kind");
+    if (kind === "paper" && params.get("cursor") === "2") return new Response("", { status: 503 });
+    return Response.json({
+      items: [makeItem(kind + "1"), makeItem(kind + "2")],
+      next: kind === "paper" ? "2" : params.has("cursor") ? null : "64",
+    });
+  });
+  const first = await nextSources(
+    [
+      { kind: "paper", cursor: "" },
+      { kind: "all", cursor: "" },
+    ],
+    "",
+    false,
+    signal,
+  );
+  expect(first.items.map((i) => i.id)).toEqual(["paper1", "all1", "paper2", "all2"]);
+  const second = await nextSources(first.next, "", false, signal);
+  expect(second.next).toEqual([{ kind: "paper", cursor: "2" }]);
+  expect(second.items).toHaveLength(2);
 });

@@ -10,6 +10,18 @@ export const FIELDS: Field[] = [
   { key: "politics", label: "Politics", filter: "primary_topic.subfield.id:3320" },
   { key: "psychology", label: "Psychology", filter: "primary_topic.field.id:32" },
   { key: "history", label: "History", filter: "primary_topic.subfield.id:1202" },
+  { key: "biology", label: "Biology", filter: "primary_topic.field.id:11" },
+  { key: "arts", label: "Arts and Humanities", filter: "primary_topic.field.id:12" },
+  { key: "chemistry", label: "Chemistry", filter: "primary_topic.field.id:16" },
+  { key: "earth", label: "Earth Sciences", filter: "primary_topic.field.id:19" },
+  { key: "energy", label: "Energy", filter: "primary_topic.field.id:21" },
+  { key: "engineering", label: "Engineering", filter: "primary_topic.field.id:22" },
+  { key: "environment", label: "Environment", filter: "primary_topic.field.id:23" },
+  { key: "mathematics", label: "Mathematics", filter: "primary_topic.field.id:26" },
+  { key: "medicine", label: "Medicine", filter: "primary_topic.field.id:27" },
+  { key: "neuroscience", label: "Neuroscience", filter: "primary_topic.field.id:28" },
+  { key: "physics", label: "Physics and Astronomy", filter: "primary_topic.field.id:31" },
+  { key: "society", label: "Social Sciences", filter: "primary_topic.field.id:33" },
 ];
 
 export const DEFAULT_FIELDS = FIELDS.map((field) => field.key).join(",");

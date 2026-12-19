@@ -27,7 +27,8 @@ export async function GET(request: NextRequest) {
     for (let i = 0; i < Math.min(24, papers.length); i++) {
       queue.splice(i * 4 + (day % 4), 0, papers[(day + i) % papers.length]!);
     }
-    const items = [...picks, ...queue]
+    const lead = day % Math.max(1,picks.length);
+    const items = [...picks.slice(lead), ...picks.slice(0,lead), ...queue]
       .slice(0, 120)
       .map(({ id, title, canonicalUrl }) => ({ id, title, canonicalUrl, hook: featureFor(id)?.hook }));
     return Response.json({ items }, { headers: { "Cache-Control": "public, s-maxage=300" } });
