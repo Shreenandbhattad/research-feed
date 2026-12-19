@@ -3,11 +3,11 @@ import Link from "next/link";
 import { type Pilot, questionPath } from "@/lib/pilot";
 import { PlayIcon } from "../icons";
 
-export function FilmCover({ pilot, watch }: { pilot: Pilot; watch:()=>void }) {
+export function FilmCover({ pilot, watch, ready }: { pilot: Pilot; watch: () => void; ready: boolean }) {
   const words = pilot.start.question.split(" ");
   const ending = words.splice(pilot.slug === "seaweed" ? -1 : -2).join(" ");
   return (
-    <button type="button" onClick={watch}
+    <button type="button" disabled={!ready} onClick={watch}
       className={
         "w-full text-left film-cover film-" +
         (pilot.art ? "generated" : pilot.slug) +

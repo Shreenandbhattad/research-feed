@@ -20,10 +20,11 @@ export function depthStore(account: string | undefined) {
 }
 
 export function useDepth() {
-  const { account } = useAuth();
+  const { account, status } = useAuth();
   const store = depthStore(account?.id);
   const value = useLocalStore(store);
-  return { store, value, level: effectiveLevel(value) };
+  // The server and first hydration pass still have the guest default.
+  return { store, value, level: effectiveLevel(value), ready: status !== "loading" };
 }
 
 export function usePilot(item: FeedItem) {

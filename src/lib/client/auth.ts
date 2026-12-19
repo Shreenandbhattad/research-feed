@@ -48,6 +48,10 @@ function apply(session: Session | null) {
   notify();
 }
 
+function finishLoading() {
+  if (state.status === "loading") apply(null);
+}
+
 function start() {
   if (started) return;
   started = true;
@@ -57,10 +61,10 @@ function start() {
     return;
   }
   void getSupabase().then((supabase) => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => apply(data.session));
+    if (!supabase) return apply(null);
+    void supabase.auth.getSession().then(({ data }) => apply(data.session)).catch(finishLoading);
     supabase.auth.onAuthStateChange((_event, session) => apply(session));
-  });
+  }).catch(finishLoading);
 }
 
 function subscribe(listener: () => void) {

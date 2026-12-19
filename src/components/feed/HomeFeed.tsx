@@ -36,6 +36,11 @@ type Props = {
 
 type Tab = { label: string; filter: Omit<FeedFilter, "topic"> };
 
+function appendPage(current: FeedItem[], page: FeedPage) {
+  const seen = new Set(current.map((item) => item.id));
+  return [...current, ...page.items.filter((item) => !seen.has(item.id))];
+}
+
 function tabsFor(sourceTypes: SourceType[]): Tab[] {
   const tabs: Tab[] = [
     { label: "All posts", filter: EMPTY_FILTER },
@@ -50,7 +55,7 @@ function tabsFor(sourceTypes: SourceType[]): Tab[] {
 }
 
 export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
-  const { level } = useDepth();
+  const { level, ready } = useDepth();
   const { follows } = useSubscriptions();
   const { results, topRef, searching, open, search, current } = useBranches();
   const [filter, setFilter] = useState<FeedFilter>(EMPTY_FILTER);
@@ -89,10 +94,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
         level,
       );
       if (controller.signal.aborted) return;
-      setItems((current) => {
-        const seen = new Set(current.map((item) => item.id));
-        return [...current, ...page.items.filter((item) => !seen.has(item.id))];
-      });
+      setItems((current) => appendPage(current, page));
       setNextCursor(page.nextCursor);
       setTopics(page.topics);
       setSourceTypes(page.sourceTypes);
@@ -114,7 +116,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
-    if (searching || !sentinel || error || nextCursor === null) return;
+    if (!ready || searching || !sentinel || error || nextCursor === null) return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) void loadMoreRef.current();
@@ -123,7 +125,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [error, nextCursor, visible.length, searching]);
+  }, [error, nextCursor, visible.length, searching, ready]);
 
   useEffect(() => () => request.current?.abort(), []);
 
@@ -146,7 +148,13 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
         level,
       );
       if (controller.signal.aborted) return;
-      setItems(page.items);
+      // Playback or scrolling may have started while the first page was in flight.
+      const feed = topRef.current?.closest(".mac-body");
+      if (feed?.querySelector("video") || feed?.scrollTop) {
+        setItems((current) => appendPage(current, page));
+      } else {
+        setItems(page.items);
+      }
       setNextCursor(page.nextCursor);
       setTopics(page.topics);
       setSourceTypes(page.sourceTypes);
@@ -157,7 +165,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
     } finally {
       if (request.current === controller) request.current = null;
     }
-  }, [filter, pageSize, level]);
+  }, [filter, pageSize, level, topRef]);
 
   const personaliseRef = useRef(personalise);
   useEffect(() => {
@@ -168,19 +176,19 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
     // The server renders the local pilot instantly. Fetch the live catalog after paint.
     // Switching narration should never remove a playing card or reset a long scroll.
     const feed = topRef.current?.closest(".mac-body");
-    if (!feed?.querySelector("video") && !feed?.scrollTop) void personaliseRef.current();
-  }, [level, topRef]);
+    if (ready && !feed?.querySelector("video") && !feed?.scrollTop) void personaliseRef.current();
+  }, [level, ready, topRef]);
 
   const friends = useFriendLikes();
   const appliedFriends = useRef(0);
   useEffect(() => {
-    if (friends.status !== "ready" || friends.loadedAt === appliedFriends.current) return;
+    if (!ready || friends.status !== "ready" || friends.loadedAt === appliedFriends.current) return;
     const first = appliedFriends.current === 0;
     appliedFriends.current = friends.loadedAt;
     const hasFriends =
       Object.keys(friends.social.items).length > 0 || Object.keys(friends.social.topics).length > 0;
     if (first && hasFriends) void personaliseRef.current();
-  }, [friends]);
+  }, [friends, ready]);
 
   const changeFilter = useCallback(
     (next: FeedFilter) => {

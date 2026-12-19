@@ -61,7 +61,7 @@ export const PostCard = memo(function PostCard({ item, onTopic, onExplore, exten
   const lastTap = useRef(0);
   const author = byline(item);
   const pilot = usePilot(item);
-  const { level } = useDepth();
+  const { level, ready } = useDepth();
   const feature = item.explainer ? undefined : featureFor(item.id);
   const date = formatDate(item.publishedAt);
   const [watching, setWatching] = useState(false);
@@ -178,7 +178,7 @@ export const PostCard = memo(function PostCard({ item, onTopic, onExplore, exten
         </div>
       ) : pilot ? (
         <>
-          <FilmCover pilot={pilot} watch={watch} />
+          <FilmCover pilot={pilot} watch={watch} ready={ready} />
           <div className="story-text grid gap-1 px-3 pt-3">
             <p className="text-[15px] leading-snug">{pilot.start.answer}</p>
             <Link

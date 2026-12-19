@@ -11,9 +11,9 @@ const choices: { mode: Depth["mode"]; name: string; detail: string }[] = [
 ];
 
 export function DepthControl() {
-  const { level, value, store } = useDepth();
+  const { level, value, store, ready } = useDepth();
   return (
-    <fieldset className="grid gap-3">
+    <fieldset disabled={!ready} className="grid gap-3">
       <legend className="mb-3 text-base font-bold">Difficulty</legend>
       <div className="difficulty-options">
         {choices.map(({ mode, name }) => (

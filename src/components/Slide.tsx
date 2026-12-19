@@ -67,9 +67,19 @@ export const Slide = memo(function Slide({
     [item],
   );
 
-  const { level } = useDepth();
+  const { level, ready } = useDepth();
   const explainer = videoFor(item, level);
   if (!explainer || !item.explainer) return null;
+  // Keep the browser preload scanner from fetching the wrong edition before hydration.
+  if (!ready && (item.editions || item.explainer.src === "/premade/spin.mp4")) {
+    return (
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-black bg-contain bg-center bg-no-repeat"
+        style={item.editions ? undefined : { backgroundImage: "url(/premade/spin.jpg)" }}
+      />
+    );
+  }
   const stage = (videoProps: Partial<React.ComponentProps<typeof VideoStage>> = {}) => (
     <VideoStage
       key={explainer.src}
