@@ -162,13 +162,40 @@
 div:fullscreen:has(>video) {display:flex; flex-direction:column; justify-content:center;}
 div:fullscreen>video {height:calc(100% - 40px); max-height:none; max-width:none; object-fit:contain;}
 
-/* The wallpaper only shows through the strip occupied by the dock. */
-.reader-screen {
-  position:fixed;
-  inset:0 0 calc(84px + env(safe-area-inset-bottom)) 0;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-  background:white;
+/* Keep the dock and scroll pane inside one small desktop frame. */
+.reader-frame {
+  --rim: clamp(3px, .6vw, 8px);
+  position: fixed;
+  inset: max(var(--rim), env(safe-area-inset-top)) max(var(--rim), env(safe-area-inset-right))
+    var(--rim) max(var(--rim), env(safe-area-inset-left));
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: white;
+  border: 1px solid #222831;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px #00142455;
+  overflow: clip;
 }
+.reader-screen { min-width: 0; min-height: 0; }
+.reader-dock {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid #8c929b;
+  background: linear-gradient(#f8f9fa, #d9dce0);
+  box-shadow: inset 0 1px white;
+  padding-bottom: max(0px, env(safe-area-inset-bottom) - var(--rim));
+}
+.reader-dock .mac-dock {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 6px 0 11px;
+  gap: clamp(16px, 6vw, 32px);
+}
+.reader-dock .mac-dock-icon { width: 44px; height: 44px; }
+.reader-dock .mac-dock-item:focus-visible .mac-dock-icon { outline: 2px solid #174ba8; outline-offset: 2px; }
 .reader-screen .mac-body {
   border:0;
   scrollbar-width:thin;
@@ -176,7 +203,13 @@ div:fullscreen>video {height:calc(100% - 40px); max-height:none; max-width:none;
 }
 .reader-page > * { max-width:780px; margin-inline:auto; }
 .reader-page > .mac-dither {background:#fff}
-.reader-home .cite-layout {max-width:1250px;margin:0 auto;background:white}
+.reader-home {container-type:size; background:#e9ebee}
+.reader-home .cite-layout {
+  max-width: 1360px;
+  margin: 0 auto;
+  background: white;
+  box-shadow: 0 0 0 1px #cdd1d6;
+}
 .reader-home .story-stack {padding:0; gap:0; background:white}
 .reader-home .story-card {
   background:white; border:0; border-radius:0; box-shadow:none;
@@ -202,7 +235,7 @@ div:fullscreen>video {height:calc(100% - 40px); max-height:none; max-width:none;
 .difficulty-options label:focus-within{outline:2px solid #2468c4}
 @media(min-width:1020px){
  .reader-home .cite-layout {grid-template-columns:minmax(0,1fr) clamp(324px,29vw,380px)}
- .reader-home .discovery {border:0;background:white;padding:22px 28px;gap:28px}
+ .reader-home .discovery {border-left:1px solid #d3d5d8;background:#fafbfc;padding:22px 28px;gap:28px}
  .reader-home .story-card > header {padding:18px 22px}
  .reader-home .story-pilot .story-text {padding-inline:22px}
  .reader-home .film-cover {min-height:clamp(300px,26vw,380px); padding:36px}
@@ -210,8 +243,6 @@ div:fullscreen>video {height:calc(100% - 40px); max-height:none; max-width:none;
  .reader-home .story-actions {padding-inline:18px}
 }
 @media(max-width:620px){
- .reader-screen{bottom:calc(78px + env(safe-area-inset-bottom))}
- .mac-dock{padding-block:5px 9px}
  .reader-home .story-actions {padding:5px}
  .reader-home .film-cover{min-height:clamp(196px,60vw,300px);padding:20px}
  .reader-home .film-cover h2 {font-size:clamp(24px,7.6vw,38px)}
@@ -219,7 +250,7 @@ div:fullscreen>video {height:calc(100% - 40px); max-height:none; max-width:none;
 @media(max-width:360px){.difficulty-options{font-size:12px}}
 .reader-home .cite-layout.is-searching {display:block;max-width:860px}
 .reader-home .discovery {
-  max-height:calc(100dvh - 84px - env(safe-area-inset-bottom));
+  height:100cqh;
   min-height:0; overflow:auto; scrollbar-width:thin;
 }
 .reading-context {display:grid;gap:24px}

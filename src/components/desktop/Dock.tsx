@@ -13,11 +13,8 @@ const APPS: { key: DockKey; href: string; label: string; color: string; Icon: ty
 
 export function Dock({ active }: { active: DockKey }) {
   return (
-    <nav
-      aria-label="Dock"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[max(8px,env(safe-area-inset-bottom))]"
-    >
-      <div className="mac-dock pointer-events-auto">
+    <nav aria-label="Dock" className="reader-dock">
+      <div className="mac-dock">
         {APPS.map(({ key, href, label, color, Icon }) => (
           <div key={key} className="flex items-end gap-[10px]">
             <Link

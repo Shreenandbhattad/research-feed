@@ -15,14 +15,16 @@ export function Desktop({ title, active, closeHref, children }: Props) {
   return (
     <ToastProvider>
       <Wallpaper />
-      <main className="reader-screen">
-        <ViewTransition enter="win-in" exit="win-out" default="none">
-          <Window title={title} closeHref={closeHref}>
-            {children}
-          </Window>
-        </ViewTransition>
-      </main>
-      <Dock active={active} />
+      <div className="reader-frame">
+        <main className="reader-screen">
+          <ViewTransition enter="win-in" exit="win-out" default="none">
+            <Window title={title} closeHref={closeHref}>
+              {children}
+            </Window>
+          </ViewTransition>
+        </main>
+        <Dock active={active} />
+      </div>
     </ToastProvider>
   );
 }
