@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { mergeLibraries, parseLibrary, sameLibrary, serializeLibrary, type Library } from "../library/state";
 import { OWNER_KEY, useAuth } from "./auth";
 import { libraryStore } from "./library";
@@ -23,6 +23,7 @@ function writeOwner(userId: string) {
 }
 
 export function useLibrarySync() {
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const { status, account } = useAuth();
   const userId = status === "signed-in" ? (account?.id ?? null) : null;
 
@@ -63,6 +64,8 @@ export function useLibrarySync() {
         libraryStore.set(next);
         applying = false;
       }
+      // The local library can be empty while a different device holds the latest likes.
+      setLoadedFor(userId);
       await push(next);
     };
 
@@ -91,9 +94,11 @@ export function useLibrarySync() {
 
     return () => {
       cancelled = true;
+      setLoadedFor(null);
       if (timer) clearTimeout(timer);
       unsubscribe();
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [userId]);
+  return loadedFor === userId && !!userId;
 }

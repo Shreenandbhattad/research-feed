@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useState, useEffect, useRef } from "react";
+import type { PublicProfile } from "@/lib/client/profile-row";
 import type { FeedItem } from "@/lib/feed/types";
 import { useLibrary } from "@/lib/client/library";
 import { useMore, type Kind } from "@/lib/client/more";
@@ -7,6 +8,7 @@ import { PostCard } from "./PostCard";
 
 type Props = {
   existing: FeedItem[];
+  likes?: Map<string, PublicProfile[]>;
   kind: Kind;
   query?: string;
   recent?: boolean;
@@ -19,6 +21,7 @@ type Props = {
 
 export function MoreSources({
   existing,
+  likes,
   kind,
   query = "",
   recent = false,
@@ -55,7 +58,13 @@ export function MoreSources({
           {checked && Date.parse(item.publishedAt ?? "") > checked && (
             <span className="mac-chip bg-mac-note">New since you caught up</span>
           )}
-          <PostCard extended item={item} onTopic={onTopic} onExplore={onExplore} />
+          <PostCard
+            extended
+            item={item}
+            likedBy={likes?.get(item.id)}
+            onTopic={onTopic}
+            onExplore={onExplore}
+          />
         </div>
       ))}
       <div ref={sentinel} aria-hidden />

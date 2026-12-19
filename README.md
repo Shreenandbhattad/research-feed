@@ -212,7 +212,8 @@ supabase/social.sql           usernames, follows and shares, with their security
 supabase/discussions.sql      discussions, comments and votes, with their security rules
 supabase/performance.sql      search indexes and the friends_of function
 supabase/discussion-labels.sql the Question, Evidence and Take labels
-supabase/friend-likes.sql     likes shared with friends, readable only by mutual friends
+supabase/friend-likes.sql     mutual friend likes
+supabase/follower-likes.sql   optional follower attribution on For You
 supabase/studio.sql           Studio reel requests, PDF uploads and finished reels
 supabase/portfolio.sql        saves and top interests shared with friends, for portfolios
 supabase/invites.sql          scrambled record of invites sent, with the 5 a day limit
@@ -278,7 +279,7 @@ rows, which the database enforces.
    friends list, then [`supabase/discussion-labels.sql`](supabase/discussion-labels.sql) to move
    discussions to the three labels Question, Evidence and Take, then
    [`supabase/friend-likes.sql`](supabase/friend-likes.sql) so friends' likes can shape each other's
-   feeds, [`supabase/portfolio.sql`](supabase/portfolio.sql) for friends' portfolios, [`supabase/invites.sql`](supabase/invites.sql) for email invites, then [`supabase/studio.sql`](supabase/studio.sql) for the Studio app (reel requests,
+   feeds, [`supabase/follower-likes.sql`](supabase/follower-likes.sql) for followers to see opted-in likes on For You, [`supabase/portfolio.sql`](supabase/portfolio.sql) for friends' portfolios, [`supabase/invites.sql`](supabase/invites.sql) for email invites, then [`supabase/studio.sql`](supabase/studio.sql) for the Studio app (reel requests,
    private PDF uploads and the public reels bucket), followed by [supabase/trails.sql](supabase/trails.sql) for imports and review. Reels are made by `tools/worker.py` in the
    paper-videos repo. All files are safe to run again.
 3. **Authentication, Emails, Templates.** In both **Magic link** and **Confirm signup**, put the

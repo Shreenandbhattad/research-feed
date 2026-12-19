@@ -3,7 +3,7 @@
 import { SearchView } from "../search/SearchView";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchRankedPage } from "@/lib/client/api";
-import { friendSocial, useFriendLikes } from "@/lib/client/friend-likes";
+import { useFriendLikes } from "@/lib/client/friend-likes";
 import { seenCounts } from "@/lib/client/impressions";
 import { useLibrary } from "@/lib/client/library";
 import { hasTaste, tasteStore, useTaste } from "@/lib/client/taste";
@@ -56,6 +56,7 @@ function tabsFor(sourceTypes: SourceType[]): Tab[] {
 
 export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
   const { level, ready } = useDepth();
+  const friends = useFriendLikes();
   const { follows } = useSubscriptions();
   const { results, topRef, searching, open, search, current } = useBranches();
   const [filter, setFilter] = useState<FeedFilter>(EMPTY_FILTER);
@@ -89,7 +90,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
         filter,
         day.current,
         controller.signal,
-        friendSocial(),
+        friends.social,
         seenCounts(),
         level,
       );
@@ -107,7 +108,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
         setLoading(false);
       }
     }
-  }, [nextCursor, pageSize, filter, level]);
+  }, [nextCursor, pageSize, filter, level, friends.social]);
 
   const loadMoreRef = useRef(loadMore);
   useEffect(() => {
@@ -143,7 +144,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
         filter,
         day.current,
         controller.signal,
-        friendSocial(),
+        friends.social,
         seenCounts(),
         level,
       );
@@ -165,7 +166,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
     } finally {
       if (request.current === controller) request.current = null;
     }
-  }, [filter, pageSize, level, topRef]);
+  }, [filter, pageSize, level, topRef, friends.social]);
 
   const personaliseRef = useRef(personalise);
   useEffect(() => {
@@ -179,7 +180,6 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
     if (ready && !feed?.querySelector("video") && !feed?.scrollTop) void personaliseRef.current();
   }, [level, ready, topRef]);
 
-  const friends = useFriendLikes();
   const appliedFriends = useRef(0);
   useEffect(() => {
     if (!ready || friends.status !== "ready" || friends.loadedAt === appliedFriends.current) return;
@@ -317,7 +317,12 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
             {!filtered && <SavedQuestions />}
             {visible.map((item, index) => (
               <Fragment key={item.id}>
-                <PostCard item={item} onTopic={selectTopic} onExplore={explore} />
+                <PostCard
+                  item={item}
+                  likedBy={friends.byItem.get(item.id)}
+                  onTopic={selectTopic}
+                  onExplore={explore}
+                />
                 {index === Math.min(2, visible.length - 1) && !filtered && !hasTaste(profile) && (
                   <TasteSetup topics={topics} onDone={() => void personalise()} />
                 )}
@@ -351,6 +356,7 @@ export function HomeFeed({ initialPage, initialError, pageSize }: Props) {
                 key={JSON.stringify(filter)}
                 active={!searching}
                 existing={items}
+                likes={friends.byItem}
                 kind={
                   filter.videoOnly
                     ? "video"

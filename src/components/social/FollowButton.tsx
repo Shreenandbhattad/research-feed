@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { refreshFriendLikes } from "@/lib/client/friend-likes";
 import { follow, getRelationship, unfollow, type PublicProfile, type Relationship } from "@/lib/client/social";
 
 type Props = {
@@ -54,6 +55,7 @@ export function FollowButton({ me, person, initial, onChange, onError }: Props) 
       return;
     }
     const next = { ...relationship, iFollow: !relationship.iFollow };
+    void refreshFriendLikes(me, true);
     setRelationship(next);
     onChange?.(next);
   };

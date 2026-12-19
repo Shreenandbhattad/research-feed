@@ -336,6 +336,18 @@ export function recommend(index: Index, profile: Profile, options: RecommendOpti
 
   while (order.length < options.count) {
     const position = order.length;
+    // Give one unseen post from someone the reader follows a place near the top.
+    // The scored pool already excludes hidden posts, muted topics and other filters.
+    if (position === 2 && !order.some((entry) => entry.because.friends.length)) {
+      const liked = scored.find((entry) =>
+        entry.because.friends.length && !seen[entry.doc.item.id] && !justSeen.has(entry.doc.item.id)
+        && !taken.has(entry.doc.item.id) && !capped(entry.doc)
+      );
+      if (liked) {
+        pick(liked, false);
+        continue;
+      }
+    }
     const exploreSlot =
       confident && position >= config.explorationFirst && (position + 1) % config.explorationEvery === 0;
     if (exploreSlot) {

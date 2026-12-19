@@ -26,6 +26,8 @@ import { Cover } from "./Cover";
 import { FeatureCover } from "./FeatureCover";
 import { useDepth, usePilot } from "@/lib/client/depth";
 import { questionPath } from "@/lib/pilot";
+import { LikedBy } from "./LikedBy";
+import type { PublicProfile } from "@/lib/client/profile-row";
 import { FilmCover } from "./QuestionLinks";
 import { featureFor } from "@/lib/feed/opening";
 
@@ -40,6 +42,7 @@ type Props = {
   onTopic: (topic: string) => void;
   onExplore?: (item: FeedItem) => void;
   extended?: boolean;
+  likedBy?: PublicProfile[];
 };
 
 function byline(item: FeedItem): { name: string; detail: string } {
@@ -49,7 +52,7 @@ function byline(item: FeedItem): { name: string; detail: string } {
   return { name: first, detail: others > 0 ? `and ${others} other${others === 1 ? "" : "s"}` : "" };
 }
 
-export const PostCard = memo(function PostCard({ item, onTopic, onExplore, extended }: Props) {
+export const PostCard = memo(function PostCard({ item, onTopic, onExplore, extended, likedBy }: Props) {
   const { liked: isLiked, saved: isSaved } = useLibraryFlags(item.id);
   const cardRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -230,6 +233,7 @@ export const PostCard = memo(function PostCard({ item, onTopic, onExplore, exten
         </div>
       )}
 
+      <LikedBy people={likedBy} />
       <div className="story-actions flex items-center gap-1 px-1.5 pt-1.5">
         <button
           type="button"

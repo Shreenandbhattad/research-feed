@@ -280,12 +280,14 @@ export async function getRankedPage(
   const catalog = await getFullCatalog();
   const allowed = new Set(applyFeedFilter(catalog.items, filter).map((item) => item.id));
   const cold = !profile.mass && !profile.seeds && !profile.follows.length && !profile.muted.length &&
-    !profile.hidden.length && !Object.keys(social?.items ?? {}).length && !Object.keys(social?.topics ?? {}).length;
+    !profile.hidden.length;
   const opening = cold && !filter.topic && !filter.similarTo && !filter.sourceTypes.length
     ? openingPicks(catalog.items).filter(item => allowed.has(item.id) && !seen?.[item.id])
     : [];
   const latest = catalog.items.find(item => item.editions && allowed.has(item.id) && !seen?.[item.id]);
   if (latest && opening.length && !opening.includes(latest)) opening.unshift(latest);
+  // Keep the first film for newcomers, then make room for followed accounts.
+  if (Object.keys(social?.items ?? {}).length) opening.splice(1);
   // Reserve positions before paging so loading page two never repeats a feature.
   const reserved = new Set(opening.map(item => item.id));
   const window = Math.min(MAX_RANKED, Math.max(0, cursor) + limit);
@@ -300,7 +302,7 @@ export async function getRankedPage(
   });
   const start = Math.max(0, cursor);
   const end = start + limit;
-  const ordered = ranked.map((entry) => ({ ...entry.doc.item, whyRecommended: entry.reason }));
+  const ordered = ranked.map((entry) => ({ ...entry.doc.item, whyRecommended: entry.because.friends.length ? null : entry.reason }));
   opening.forEach((item, i) => ordered.splice(i + Math.floor(i / 3), 0, { ...item, whyRecommended: "Editor’s pick" }));
   const items = ordered.slice(start, Math.min(end, MAX_RANKED));
   return {

@@ -59,6 +59,7 @@ describe("authors in the profile", () => {
 
   it("reads an old profile without authors", () => {
     const { authors: _authors, ...old } = applyEvent(EMPTY_PROFILE, { type: "save" }, subject(ITEMS[0]!), NOW);
+    expect(_authors).toHaveProperty("ada lovelace");
     expect(parseProfile(old).authors).toEqual({});
   });
 });
@@ -90,6 +91,14 @@ describe("recommend with people and topics", () => {
     expect(p4.reason).toBe("Liked by Asha and 1 other friend");
     const baseline = recommend(index, EMPTY_PROFILE, options).map((entry) => entry.doc.item.id);
     expect(ranked.findIndex((entry) => entry.doc.item.id === "p4")).toBeLessThan(baseline.indexOf("p4"));
+  });
+
+  it("surfaces an eligible liked post early and respects exclusions", () => {
+    const social = buildSocial([{itemId:"p4", friend:"Ana", topics:[], at:NOW}], NOW);
+    const first = recommend(index, EMPTY_PROFILE, {...options, social, count:3});
+    expect(first.map((row) => row.doc.item.id)).toContain("p4");
+    const filtered = recommend(index, EMPTY_PROFILE, {...options, social, allow: doc => doc.item.id !== "p4"});
+    expect(filtered.map((row) => row.doc.item.id)).not.toContain("p4");
   });
 
   it("leans toward topics friends like, even on papers they have not liked", () => {

@@ -54,7 +54,7 @@ export function SettingsView() {
         </details>
         <details>
           <summary>Privacy & library</summary>
-          {account && <ShareLikesToggle userId={account.id} />}
+          {account && <ShareLikesToggle key={account.id} userId={account.id} />}
           <p>Clear saved posts, likes and hidden posts from your library.</p>
           <button
             className="mt-2 text-sm font-semibold text-[#9b2924] underline"
