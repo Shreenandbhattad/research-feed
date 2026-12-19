@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { RELEASES } from "@/lib/changelog/releases";
 import { formatDate } from "@/lib/format";
+import { PlayIcon } from "../icons";
 
 const SWIPE_PX = 40;
 
@@ -49,6 +51,21 @@ export function WhatsNew() {
             </li>
           ))}
         </ul>
+        {release.reels?.length ? (
+          <nav aria-label="Watch the new reels" className="mt-3 grid border-t border-black/15 pt-1">
+            {release.reels.map(({ id, title }) => (
+              <Link
+                key={id}
+                href={"/reels?start=" + encodeURIComponent(id)}
+                prefetch={false}
+                className="flex items-center gap-2 py-2 text-sm font-semibold text-blue-800 hover:underline"
+              >
+                <PlayIcon size={14} className="shrink-0" />
+                {title}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
       </article>
       <p className="text-center text-[13px] text-mute">
         {index + 1} of {RELEASES.length}

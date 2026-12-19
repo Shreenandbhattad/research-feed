@@ -3,9 +3,28 @@ export type Release = {
   date: string;
   title: string;
   highlights: string[];
+  reels?: { id: string; title: string }[];
 };
 
 export const RELEASES: Release[] = [
+  {
+    version: "0.24.0",
+    date: "2026-12-19",
+    title: "35 fields to explore and three new reels",
+    highlights: [
+      "One search on For You finds people, papers, articles and newsletters.",
+      "Pick a field in Topics or scroll through a wider mix of subjects and publications.",
+      "See which friends liked a post. Tap a name to open their profile.",
+      "Set Quick, Standard, Deep or Auto in Settings. Reels load your preferred version when available.",
+      "The playback bar now sits below the video, clear of the diagrams.",
+      "Studio accepts article and paper links, PDFs and readable scans.",
+    ],
+    reels: [
+      { id: "reading:11a6873665596be87a86049e76942949", title: "Mapping a submerged harbor" },
+      { id: "reading:cefab6c75365bed42d62e3003f996cf2", title: "What replaces screens in class?" },
+      { id: "reading:6602bb11663014e4d029d6f27608dc04", title: "Tracing childhood survival" },
+    ],
+  },
   {
     version: "0.23.0",
     date: "2026-12-18",

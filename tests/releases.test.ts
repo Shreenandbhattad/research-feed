@@ -2,12 +2,23 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { compareVersions, RELEASES } from "@/lib/changelog/releases";
+import { pilotPage } from "@/lib/feed/reading";
 
 const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")) as { version: string };
 
 describe("What's new", () => {
   it("has a note for the current app version, on top", () => {
     expect(RELEASES[0]?.version).toBe(pkg.version);
+  });
+
+  it("opens each featured reel at the intended film", () => {
+    for (const { reels } of RELEASES) {
+      for (const { id } of reels ?? []) {
+        const film = pilotPage(true, id)?.items[0];
+        expect(film?.id).toBe(id);
+        expect(film?.explainer?.src).toBeTruthy();
+      }
+    }
   });
 
   it("lists releases newest first, with unique versions and real dates", () => {

@@ -9,7 +9,7 @@ import { ShareLikesToggle } from "../social/FriendTaste";
 import { Rows } from "./Rows";
 import { TastePanel } from "./TastePanel";
 
-export function SettingsView() {
+export function SettingsView({ version }: { version: string }) {
   const { store } = useDepth();
   const { account } = useAuth();
   const { hidden } = useLibrary();
@@ -75,7 +75,7 @@ export function SettingsView() {
         <Rows
           rows={[
             { label: "Research and data", href: "/settings/research" },
-            { label: "What’s new", href: "/settings/whats-new" },
+            { label: "What’s new", detail: "v" + version, href: "/settings/whats-new" },
             { label: "Founders", href: "/settings/founders" },
           ]}
         />
