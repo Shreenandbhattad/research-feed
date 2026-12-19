@@ -44,11 +44,13 @@ it("ships a complete set of local films and stable question links", () => {
   expect(paths.size).toBe(30);
 });
 
-it("starts at the requested pilot reel and resumes after the same three in the catalog", () => {
-  for (const [index, pilot] of pilots.entries()) {
-    const page = pilotPage(true, pilot.id)!;
-    expect(page.items.map(item => item.id)).toEqual(pilots.slice(index).map(p => p.id));
-    expect(page.nextCursor).toBe(pilots.length);
+it("starts at each requested local reel and resumes after the local films in the catalog", async () => {
+  const { shortFilms } = await import("@/lib/feed/opening");
+  const ids = [...pilots.map(p => p.id), ...shortFilms.keys()];
+  for (const [index, id] of ids.entries()) {
+    const page = pilotPage(true, id)!;
+    expect(page.items.map(item => item.id)).toEqual(ids.slice(index));
+    expect(page.nextCursor).toBe(ids.length);
   }
   expect(pilotPage(true, "some-other-reel")).toBeNull();
   expect(pilotPage()?.nextCursor).toBe(0);
@@ -70,4 +72,17 @@ it("keeps a friend's opt-in response out of saved articles and subsequent shares
   expect(received.item).not.toHaveProperty("questionStep");
   await sendShare(["another"], received.item, "", "call");
   expect(JSON.stringify(insert.mock.calls[1])).not.toContain("My guess");
+});
+
+it("keeps the new films attached to their source and available in Reels", async () => {
+  const { shortFilms, openingPicks } = await import("@/lib/feed/opening");
+  const videos = openingPicks([...pilots.map(p => p.id), ...shortFilms.keys()].map(id => seedPost(id)!)).filter(item => item.explainer);
+  expect(videos.slice(0,3).map(item => item.id)).toEqual(pilots.map(p => p.id));
+  for (const [id, slug] of shortFilms) {
+    const post = feedItemSchema.parse(seedPost(id));
+    expect(post.explainer?.src).toBe("/premade/" + slug + ".mp4");
+    expect(existsSync("public" + post.explainer?.src)).toBe(true);
+    expect(existsSync("public" + post.explainer?.poster)).toBe(true);
+    expect(videos.some(video => video.id === id)).toBe(true);
+  }
 });

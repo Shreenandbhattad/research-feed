@@ -4,16 +4,23 @@ import type { FeedItem } from "./types";
 // Keep the original title, byline and publication URL on each post.
 const picks = [
   ...pilots.map(p => [p.id.slice("reading:".length), p.topic as "Design" | "Robotics" | "Space", p.start.question, p.start.answer] as const),
+  ["11a6873665596be87a86049e76942949", "Archaeology", "Can anchors reveal a lost harbor?", null],
+  ["cefab6c75365bed42d62e3003f996cf2", "Education", "What replaces a laptop in class?", null],
+  ["6602bb11663014e4d029d6f27608dc04", "History", "Who survived childhood before records began?", null],
   ["ee4f4765ef2148cf7589497e2f1daaee", "Work", "Why can faster teams slow work down?", "Ethan Mollick asks what happens when a tiny team using AI finishes work faster than the rest of the company can coordinate it."],
   ["40c380277f788ae2067f121ad939e8a8", "Wildlife", "What actually fell by 73%?", "The Living Planet Index tracks changes in monitored animal populations. What happens if you read that number as a count of every animal on Earth?"],
   ["ba8c8f2e862563dc19b217ddfcab2fd3", "Physics", "Could the universe invent your past?", "A strange thought experiment asks if a brain could briefly appear with a lifetime of memories. Physicists use it to put ideas about the universe to the test."],
-  ["11a6873665596be87a86049e76942949", "Archaeology", "Can anchors reveal a lost harbor?", null],
-  ["cefab6c75365bed42d62e3003f996cf2", "Education", "What replaces a laptop in class?", null],
   ["671bdd8a95bda612ffcdc3a7241ef23e", "Culture", "Who keeps a weaving tradition alive?", null],
   ["8594d0db11359f3e9ebee29443a10f87", "Geology", "What if the coast drops overnight?", null],
   ["038aa5f5fd4ab91620138cd28e7d668d", "Architecture", "Could you redesign the Alps?", null],
   ["a352ab7b1c795bac2518d05b1a409162", "Music", "How much can you hear in a single note?", null],
 ] as const;
+
+export const shortFilms = new Map([
+  ["reading:11a6873665596be87a86049e76942949", "harbor"],
+  ["reading:cefab6c75365bed42d62e3003f996cf2", "classroom"],
+  ["reading:6602bb11663014e4d029d6f27608dc04", "records"],
+]);
 
 const features = new Map(picks.map(([id, topic, hook, intro]) => ["reading:" + id, {topic, hook, intro}]));
 
@@ -26,9 +33,12 @@ export function openingPicks(items: FeedItem[], day?: number): FeedItem[] {
   const keys = [...features.keys()];
   // Keep the three films stable for shared links. Rotate the illustrated reads daily.
   if (day !== undefined) {
-    const reads = keys.splice(pilots.length);
-    const start = (day * 2) % reads.length;
-    keys.push(...[...reads.slice(start), ...reads.slice(0,start)].filter(id => byId.has(id)).slice(0,3));
+    const rest = keys.splice(pilots.length);
+    const films = rest.filter(id => shortFilms.has(id) && byId.has(id));
+    if (films.length) keys.push(films[day % films.length]!);
+    const reads = rest.filter(id => !shortFilms.has(id));
+    const start = day % reads.length;
+    keys.push(...[...reads.slice(start), ...reads.slice(0,start)].filter(id => byId.has(id)).slice(0,2));
   }
   return keys.flatMap(id => {
     const item = byId.get(id);

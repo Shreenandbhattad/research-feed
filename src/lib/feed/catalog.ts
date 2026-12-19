@@ -15,7 +15,7 @@ import { recommend } from "../reco/recommend";
 import { applyFeedFilter, sourceTypesIn } from "./filter";
 import { dedupeItems, interleave } from "./merge";
 import { pilotFor } from "../pilot";
-import { openingPicks } from "./opening";
+import { openingPicks, shortFilms } from "./opening";
 import { readingShelf } from "./reading";
 import { topTopics } from "./topics";
 import {
@@ -110,7 +110,7 @@ async function loadShared(config: AppConfig): Promise<Catalog> {
   if (!process.env.NEXT_RUNTIME || config.cacheTtlMs === 0) return loadCatalog(config);
   const packed = unstable_cache(
     async () => gzipSync(JSON.stringify(await loadCatalog(config))).toString("base64"),
-    ["catalog-v7", cacheKey(config)],
+    ["catalog-v8", cacheKey(config)],
     { revalidate: Math.max(60, Math.round(config.cacheTtlMs / 1000)), tags: ["catalog"] },
   );
   return JSON.parse(gunzipSync(Buffer.from(await packed(), "base64")).toString("utf8")) as Catalog;
@@ -170,7 +170,7 @@ async function getFullCatalog(): Promise<Prepared> {
     const video = videos.get(key(item));
     if (!video) return item;
     videos.delete(key(item));
-    if (pilotFor(item.id)) return item;
+    if (pilotFor(item.id) || shortFilms.has(item.id)) return item;
     return { ...item, editions: video.editions, editionId: video.editionId, explainer: video.explainer, thumbnailUrl: video.thumbnailUrl,
       summary: video.summary, details: video.details, topics: [...new Set([...item.topics, ...video.topics])] };
   });
@@ -282,7 +282,7 @@ export async function getRankedPage(
   const cold = !profile.mass && !profile.seeds && !profile.follows.length && !profile.muted.length &&
     !profile.hidden.length;
   const opening = cold && !filter.topic && !filter.similarTo && !filter.sourceTypes.length
-    ? openingPicks(catalog.items, seed).filter(item => allowed.has(item.id) && !seen?.[item.id])
+    ? openingPicks(catalog.items, filter.videoOnly ? undefined : seed).filter(item => allowed.has(item.id) && !seen?.[item.id])
     : [];
   const latest = catalog.items.find(item => item.editions && allowed.has(item.id) && !seen?.[item.id]);
   if (latest && opening.length && !opening.includes(latest)) opening.unshift(latest);

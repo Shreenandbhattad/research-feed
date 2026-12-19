@@ -29,7 +29,7 @@ import { questionPath } from "@/lib/pilot";
 import { LikedBy } from "./LikedBy";
 import type { PublicProfile } from "@/lib/client/profile-row";
 import { FilmCover } from "./QuestionLinks";
-import { featureFor } from "@/lib/feed/opening";
+import { featureFor, shortFilms } from "@/lib/feed/opening";
 
 const Discussion = dynamic(() => import("../discuss/DiscussionView").then((m) => m.DiscussionView), {
   loading: () => <p className="p-3">Opening discussion…</p>,
@@ -65,7 +65,7 @@ export const PostCard = memo(function PostCard({ item, onTopic, onExplore, exten
   const author = byline(item);
   const pilot = usePilot(item);
   const { level, ready } = useDepth();
-  const feature = item.explainer ? undefined : featureFor(item.id);
+  const feature = !item.explainer || shortFilms.has(item.id) ? featureFor(item.id) : undefined;
   const date = formatDate(item.publishedAt);
   const [watching, setWatching] = useState(false);
   const [panel, setPanel] = useState<"read" | "discuss" | null>(null);
@@ -193,6 +193,19 @@ export const PostCard = memo(function PostCard({ item, onTopic, onExplore, exten
             </Link>
           </div>
         </>
+      ) : item.explainer && feature ? (
+        <button
+          type="button"
+          disabled={!ready}
+          onClick={watch}
+          className="relative block h-[212px] w-full text-left sm:h-[260px]"
+          aria-label={"Watch " + feature.hook}
+        >
+          <FeatureCover feature={feature} />
+          <span className="absolute bottom-3 left-4 flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold">
+            <PlayIcon size={14} /> Watch
+          </span>
+        </button>
       ) : item.explainer ? (
         <button
           type="button"

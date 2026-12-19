@@ -3,6 +3,7 @@ import { pilotFor, pilots } from "../pilot";
 import original from "./reading-seed.json";
 import domains from "./domain-seed.json";
 import spin from "./spin.json";
+import { shortFilms } from "./opening";
 import { topTopics } from "./topics";
 import type { FeedItem, FeedPage, SourceStatus } from "./types";
 
@@ -58,12 +59,14 @@ export function seedPost(id: string) {
   return asPosts(starter.filter(row => "reading:" + row.id === id))[0];
 }
 
-// The first three unfiltered reels are also pinned by catalog.filtered.
+// These local films are also pinned in this order by catalog.filtered.
 // Home merges the ranked response from cursor zero, since personal rankings vary.
 export function pilotPage(reels = false, start?: string): FeedPage | null {
-  const posts = pilots.flatMap(p => seedPost(p.id) ?? []);
+  const ids = pilots.map(p => p.id);
+  if (reels) ids.push(...shortFilms.keys());
+  const posts = ids.flatMap(id => seedPost(id) ?? []);
   const index = start ? posts.findIndex(item => item.id === start) : 0;
-  if (index < 0 || posts.length !== pilots.length) return null;
+  if (index < 0 || posts.length !== ids.length) return null;
   const items = posts.slice(index).map(item => ({ ...item, whyRecommended: "Editor’s pick" }));
   return {
     items, nextCursor: reels ? posts.length : 0, total: posts.length, scanned: posts.length,
@@ -90,7 +93,8 @@ function asPosts(rows: typeof starter): FeedItem[] {
     .flatMap((row, rank): FeedItem[] => {
       if (!row || typeof row.id !== "string" || !row.title || !/^https:\/\//i.test(row.url)) return [];
       const pilot = pilotFor("reading:" + row.id);
-      const media = pilot && "/premade/" + pilot.slug;
+      const slug = pilot?.slug ?? shortFilms.get("reading:" + row.id);
+      const media = slug && "/premade/" + slug;
       return [{
         id: "reading:" + row.id, sourceType: row.kind === "newsletter" ? "newsletter" : "article",
         sourceStatus: publicationStatus(row),
@@ -98,7 +102,7 @@ function asPosts(rows: typeof starter): FeedItem[] {
         authors: row.byline ? [{ name: row.byline, profileUrl: null, affiliation: null }] : [],
         canonicalUrl: row.url, publishedAt: row.published_at, topics: row.topics.filter(t=>t && t.toLowerCase()!=="uncategorized"),
         details: pilot?.slug === "spin" ? spin.details : undefined,
-        thumbnailUrl: media ? media + "-art.webp" : null,
+        thumbnailUrl: media ? media + (pilot ? "-art.webp" : ".jpg") : null,
         explainer: media ? { src: media + ".mp4", poster: media + ".jpg", credits: pilot?.slug==="spin" ? spin.credits : undefined, vertical: true, captions: null } : null,
         entities: [], storyIds: [], community: null,
         whyRecommended: null, origin: { provider: "rss", label: row.publisher, rank: rank + 1 },

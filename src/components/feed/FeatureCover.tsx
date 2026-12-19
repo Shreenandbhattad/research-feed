@@ -11,6 +11,7 @@ const colors = {
   Culture: ["#531e30", "#ffac63"],
   Geology: ["#182f56", "#7ed6fb"],
   Architecture: ["#342865", "#f8bca8"],
+  History: ["#153d49", "#80e3da"],
   Music: ["#421537", "#facb60"],
   Physics: ["#301238", "#d6b3ff"],
 };
@@ -53,6 +54,10 @@ function Drawing({ topic }: { topic: Topic }) {
         <path d="M3 130L47 47L64 75L91 18L156 130ZM47 47L34 130L64 75L98 130L91 18L134 130M3 130L64 75L91 18L110 80L156 130"/>
         <path d="M47 47L34 130L64 75ZM91 18L110 80L98 130Z" fill={paper}/>
         <path d="M24 142H140" stroke="white"/>
+      </g>;
+    case "History":
+      return <g>
+        {Array.from({length:100},(_,i)=><circle key={i} cx={17+i%10*14} cy={17+Math.floor(i/10)*14} r="5" fill={i<50?paper:"#f3bc75"}/>)}
       </g>;
     case "Music":
       return <g stroke={paper} strokeWidth="3" strokeLinecap="round">

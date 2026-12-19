@@ -29,7 +29,9 @@ it("opens with the launch articles and keeps pages stable when no remote sources
   expect(both).toEqual((await page(0, 12)).items);
   expect(new Set(both.map(item => item.id)).size).toBe(12);
   expect(both.filter(item => item.whyRecommended === "Editor’s pick")).toHaveLength(6);
-  expect((await getRankedPage(EMPTY_PROFILE, 0, 6, VIDEO_FILTER, 5, 0)).items.map(item => item.id)).toEqual(first.items.slice(0, 3).map(item => item.id));
+  const reels = (await getRankedPage(EMPTY_PROFILE, 0, 6, VIDEO_FILTER, 5, 0)).items;
+  expect(reels.slice(0, 3).map(item => item.id)).toEqual(first.items.slice(0, 3).map(item => item.id));
+  expect(reels.slice(3).map(item => featureFor(item.id)?.topic)).toEqual(["Archaeology", "Education", "History"]);
   const returning = await getRankedPage({ ...EMPTY_PROFILE, mass: 2 }, 0, 6, EMPTY_FILTER, 5, 0);
   expect(returning.items.some(item => item.whyRecommended === "Editor’s pick")).toBe(false);
 });
@@ -56,7 +58,7 @@ it("rotates illustrated reads without changing shared film links", async () => {
   const subjects = new Set(Array.from({length:9}, (_,day) =>
     openingPicks(stories,day).slice(3).map(item=>featureFor(item.id)?.topic)
   ).flat());
-  expect(subjects.size).toBe(9);
+  expect(subjects.size).toBe(10);
   for (const story of openingPicks(stories)) {
     expect(featureFor(story.id)?.intro ?? story.summary).toBeTruthy();
   }

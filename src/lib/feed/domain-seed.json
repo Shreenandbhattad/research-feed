@@ -417,5 +417,20 @@
       "Improvisation"
     ],
     "kind": "article"
+  },
+  {
+    "id": "6602bb11663014e4d029d6f27608dc04",
+    "url": "https://ourworldindata.org/child-mortality-in-the-past",
+    "title": "Mortality in the past: every second child died",
+    "summary": "How do we estimate childhood survival before birth registers? Max Roser compares evidence from skeletal remains in Peru with Swedish population records and explains the gaps in the historical record.",
+    "kind": "article",
+    "publisher": "Our World in Data",
+    "byline": "Max Roser",
+    "published_at": "2019-06-01T00:00:00+00:00",
+    "topics": [
+      "History",
+      "Demography",
+      "Health"
+    ]
   }
 ]
